@@ -1,0 +1,234 @@
+﻿@model IEnumerable<EDF.Web.Models.QuaterlyLabourCompliance.QuaterlyLabourComplianceModel>
+
+@{
+    ViewBag.Title = "CMQuarterlyLabCompFormsList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int i = 1;
+}
+
+<style>
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 25px;
+    }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 25px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+    input:checked + .slider {
+        background-color: #28a745;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+    .inactive-row {
+        background-color: #E2E2E2 !important;
+    }
+
+    a.disabled {
+        pointer-events: none;
+        opacity: 0.6;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="card-title mb-0">CM - CM Quarterly Compliance Form List</h4>
+                    <a href="@Url.Action("Index", "CMQuarterlyLabComp")" class="btn btn-secondary mt-4">+</a>
+                </div>
+
+                <div class="card-body">
+                    <div class="table-responsive w-100">
+                        @*<table id="cmFormMasterTable" class="table table-hover table-bordered w-100">*@
+                        <table id="cmFormMasterTable"  class="table table-hover table-bordered nowrap"
+       style="width:100%">
+                            <thead>
+                                <tr style="background-color:#193984;color:white">
+                                    <th>S. No.</th>
+                                    <th>UFC</th>
+                                    <th>Employee Code</th>
+                                    <th>Employee Name</th>
+                                    <th>Designation</th>
+                                    <th>Department</th>
+                                    <th>Location</th>
+                                    <th>Role</th>
+                                    <th>Quarter</th>
+                                    <th>FY Year</th>
+                                    <th>Status</th>
+                                    @*<th>Action</th>*@
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        var rowClass = item.IsActive ? "" : "inactive-row";
+                                        var disabled = item.IsActive ? "" : "disabled";
+                                        <tr class="@rowClass">
+                                            <td>@(i++)</td>
+                                            <td>@item.Zone</td>
+
+                                            <td>
+                                                <a href="@Url.Action("EditCMQtrLabComForm", "CMQuarterlyLabComp", new { id = item.Id })" class="@disabled">
+                                                    @item.EmployeeCode
+                                                </a>
+                                            </td>
+                                            <td>@item.EmployeeName</td>
+                                            <td>@item.Designation</td>
+                                            <td>@item.Department</td>
+                                            <td>@item.Location</td>
+                                            <td>@item.Role</td>
+                                            <td>@item.SelectedQuarter</td>
+                                            <td>@item.FYYear</td>
+
+                                            @*<td>
+                                                    @(item.rh_is_approve == null? "Submitted": (item.rh_is_approve == true? "Approved": "Rejected"))
+                                                </td>*@
+                                            <td>
+                                                @{
+                                                    string statusText = "";
+
+                                                    if (item.rh_is_approve == null)
+                                                    {
+                                                        statusText = "Submitted";
+                                                    }
+                                                    else if (item.rh_is_approve == false)
+                                                    {
+                                                        statusText = "Rejected by RH";
+                                                    }
+                                                    else if (item.rh_is_approve == true && item.zh_is_approve == null)
+                                                    {
+                                                        statusText = "Sent to ZH for Approval";
+                                                    }
+                                                    else if (item.zh_is_approve == false)
+                                                    {
+                                                        statusText = "Rejected by ZH";
+                                                    }
+                                                    else if (item.zh_is_approve == true && item.hr_is_approve == null)
+                                                    {
+                                                        statusText = "Sent to HR for Approval";
+                                                    }
+                                                    else if (item.hr_is_approve == true)
+                                                    {
+                                                        statusText = "Approved";
+                                                    }
+                                                    else if (item.zh_is_approve == true && item.hr_is_approve == false)
+                                                    {
+                                                        statusText = "Rejected by HR";
+                                                    }
+                                                }
+                                                @statusText
+                                            </td>
+
+
+                                            @* Edit Button (optional) *@
+                                            @*<td>
+                                                    <a href="@Url.Action("EditCMQtrLabComForm", "CMQuarterlyLabComp", new { id = item.Id })"
+                                                       class="btn btn-sm btn-primary @disabled">
+                                                        Edit
+                                                    </a>
+                                                </td>*@
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="10" class="text-center text-danger fw-bold">No Data Found !!</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+
+<script>
+        $(document).ready(function () {
+
+            $("#cmFormMasterTable").DataTable({
+                searching: true,
+                scrollX: true,
+                info: true,
+                autoWidth: false,
+                responsive: true,
+                aLengthMenu: [[5, 10, 50, 100, -1], [5, 10, 50, 100, "All"]],
+                iDisplayLength: 10,
+                columnDefs: [{ targets: "_all", className: "text-center align-middle" }]
+            });
+
+            @*$(document).on("change", ".toggle-active", function () {
+                var checkbox = $(this);
+                var id = checkbox.data("id");
+                var status = checkbox.is(":checked");
+
+                var message = status
+                    ? "Are you sure you want to Activate this record?"
+                    : "Are you sure you want to Deactivate this record?";
+
+                if (!confirm(message)) {
+                    checkbox.prop("checked", !status);
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("ToggleCMQtrLabComForm", "CMQuarterlyLabComp")',
+                    type: "POST",
+                    data: { id: id, IsActive: status },
+                    success: function (response) {
+                        if (response.Status) {
+                            location.reload();
+                        } else {
+                            checkbox.prop("checked", !status);
+                            alert(response.Message || "Failed to update status.");
+                        }
+                    },
+                    error: function () {
+                        alert("Something went wrong!");
+                        checkbox.prop("checked", !status);
+                    }
+                });
+            });*@
+        });
+</script>

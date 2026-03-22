@@ -1,0 +1,142 @@
+﻿
+@{
+    ViewBag.Title = "UFCMasterForm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mt-4">
+    <div class="card" style="width:994px">
+        <div class="card-body">
+            <h5 class="card-title">Quarterly Labour Compliance UFC Creation</h5>
+            <hr>
+
+            <form id="regionForm">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="zone_name" class="form-label">Zone Name</label>
+                        <select class="form-select" id="zone_name" name="zone_name" required>
+                            <option value="">Select Zone</option>
+                            @foreach (var zone in ViewBag.GetZoneList)
+                            {
+                                <option value="@zone.zone_code">@zone.zone_name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="region_name" class="form-label">Region Name</label>
+                        <select class="form-select" id="region_name" name="region_name" required>
+                            <option value="">Select Region</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="ufc_name" class="form-label">UFC Name</label>
+                        <input type="text" class="form-control" id="ufc_name" name="ufc_name"
+                               placeholder="Enter ufc name" required>
+                    </div>
+                </div>
+
+                <div class="d-flex">
+                    <button type="button" class="btn btn-primary me-2" id="btnSubmit">Submit</button>
+                    <button type="reset" class="btn btn-danger" id="btnCancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+$(document).ready(function () {
+
+    // When zone changes
+    $("#zone_name").change(function () {
+        var zoneCode = $(this).val();
+
+        $("#region_name").html('<option value="">Loading...</option>');
+
+        if(zoneCode !== "") {
+            $.ajax({
+                url: '@Url.Action("GetRegionsByZone", "QuaterlyLabourComp")', 
+                type: 'GET',
+                data: { zoneCode: zoneCode },
+                success: function (data) {
+
+                    //console.log(data, "dataa");
+                    console.log("Response from server:", data);
+
+                    var options = '<option value="">Select Region</option>';
+                    $.each(data, function (i, region) {
+                        options += '<option value="' + region.Region_Name + '">' + region.Region_Name +'</option>';
+                    });
+                    $("#region_name").html(options);
+                },
+                error: function() {
+                    $("#region_name").html('<option value="">Error loading regions</option>');
+                }
+            });
+        } else {
+            $("#region_name").html('<option value="">Select Region</option>');
+        }
+    });
+
+    $("#btnSubmit").click(function () {
+        var zoneCode = $("#zone_name").val();
+        var regionName = $("#region_name").val();
+        //var Region_Code = $("#region_name").val();
+        var ufcName = $("#ufc_name").val().trim();
+
+        if (zoneCode === "") {
+            alert("Please select a Zone.");
+            $("#zone_name").focus();
+            return false;
+        }
+
+        if (regionName === "") {
+            alert("Please select a Region.");
+            $("#region_name").focus();
+            return false;
+        }
+
+        if (ufcName.length < 2) {
+            alert("UFC Name is required and must be at least 2 characters.");
+            $("#ufc_name").focus();
+            return false;
+        }
+
+        var model = {
+            zone_code: zoneCode,
+            region_code: regionName,
+            ufc_name: ufcName
+        };
+
+        $.ajax({
+            url: '@Url.Action("SaveUFC", "QuaterlyLabourComp")',
+            type: "POST",
+            data: JSON.stringify(model),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                if (response.Status) {
+                    alert(response.Message);
+                    window.location.href = '@Url.Action("UFCMasterList", "QuaterlyLabourComp")';
+                } else {
+                    alert(response.Message || "Failed to save UFC.");
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error(xhr, status, error);
+                alert("Something went wrong while saving the UFC!");
+            }
+        });
+    });
+
+    $("#btnCancel").click(function () {
+        if (confirm("Are you sure you want to cancel?")) {
+            window.location.href = '@Url.Action("UFCMasterList", "QuaterlyLabourComp")';
+        }
+    });
+});
+</script>

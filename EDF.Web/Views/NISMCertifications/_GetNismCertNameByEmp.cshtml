@@ -1,0 +1,57 @@
+﻿@model List<EDF.Web.Models.NISMCertification.EmployeesListModel>
+
+@{
+    int i = 1;
+}
+<div class="table-responsive w-100">
+    <table id="nismCertEmpListTable" class="table table-hover table-bordered w-100">
+        <thead>
+            <tr style="background-color:#193984;color:white">
+                @*<th>S. No.</th>*@
+                <th>Employee Code</th>
+                <th>Employee Name</th>
+                <th>Department</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                foreach (var item in Model)
+                {
+                    var rowClass = item.is_active ? "" : "inactive-row";
+                    var disabled = item.is_active ? "" : "disabled";
+
+                    <tr class="@rowClass">
+                        @*<td>@(i++)</td>*@
+                        <td>@item.employeecode</td>
+                        <td>@item.employeename</td>
+                        <td>@item.department</td>
+                        <!--<td>
+                        <input type="checkbox"
+                               class="employee-active-checkbox"-->
+                        @*data-empid="@item.employeeid"*@
+                        <!--data-empcode="@item.employeecode"
+                                   @(item.is_active ? "checked" : "") />
+                        </td>-->
+
+                        <td>
+                            <label class="switch">
+                                <input type="checkbox"
+                                       class="toggle-active"
+                                       data-empcode="@item.employeecode"
+                                       @(item.is_active ? "checked" : "") />
+                                <span class="slider round"></span>
+                            </label>
+                        </td>
+
+                    </tr>
+                }
+            }
+            else
+            {
+                <p>No Data Found!.</p>
+            }
+        </tbody>
+    </table>
+</div>

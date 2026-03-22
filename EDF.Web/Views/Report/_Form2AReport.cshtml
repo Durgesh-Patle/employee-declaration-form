@@ -1,0 +1,110 @@
+﻿@model IEnumerable<EDF.Web.Models.Form.PropertyDetails>
+
+
+<table class="table table-sm small" id="tblReport" cellspacing="0" width="100%">
+
+
+    <thead>
+        <tr>
+            <th scope="col">Employee Code</th>
+            <th scope="col">Employee Name</th>
+            <th scope="col">Submission Period</th>
+            <th scope="col">Created Date</th>
+            <th scope="col">Nature of Property</th>
+            <th scope="col">Present Market Value</th>
+            <th scope="col">Property Owned By</th>
+            <th scope="col">Name Of Spouse</th>
+            <th scope="col">Nature of Acuisition</th>
+            <th scope="col">Date of Acuisition</th>
+            <th scope="col">Country</th>
+            <th scope="col">State</th>
+            <th scope="col">City</th>
+            <th scope="col">Pin Code</th>
+            <th scope="col">Street Address</th>
+            <th scope="col">Acquired Name</th>
+            <th scope="col">Acquired Address</th>
+            <th scope="col">House Loan</th>
+            <th scope="col">PF Loan</th>
+            <th scope="col">Saving</th>
+            <th scope="col">Others</th>
+            <th scope="col">Total</th>
+            <th scope="col">Annual Income Property</th>
+            <th scope="col">Remarks</th>
+            <th scope="col">Action Date</th>
+            <th scope="col">As On Date</th>
+            <th scope="col">Is Submitted</th>
+            <th scope="col">Is Applicable</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+
+            <tr>
+                <td>@item.employeecode</td>
+                <td>@item.employeename</td>
+                @if (!string.IsNullOrWhiteSpace(@item.submission_period) && @item.submission_period != "NA")
+                {
+                    <td>
+                        @item.submission_period (@item.elg_period)
+                    </td>
+                }
+                else
+                {
+                    <td>
+                        @item.submission_period
+                    </td>
+                }
+                <td>@item.created_date2</td>
+                <td>@item.natureOfProperty</td>
+                <td>@item.presentMarketValue</td>
+                <td>@item.propertyOwnedBy</td>
+                <td>@item.nameOfSpouse</td>
+                <td>@item.natureOfAcuisition</td>
+                <td>@item.dateOfAcuisition2</td>
+                <td>@item.country</td>
+                <td>@item.state</td>
+                <td>@item.city</td>
+                <td>@item.pinCode</td>
+                <td>@item.streetAddress</td>
+                <td>@item.acquiredName</td>
+                <td>@item.acquiredAddress</td>
+                <td>@item.housingLoan</td>
+                <td>@item.pfLoan</td>
+                <td>@item.saving</td>
+                <td>@item.others</td>
+                <td>@item.total</td>
+                <td>@item.annualIncomeFromProperty</td>
+                <td>@item.remarks</td>
+                <td>@item.created_date2</td>
+                <td>@item.actionDate2</td>
+                <td>@item.is_submitted</td>
+                <td>@item.is_applicable</td>
+            </tr>
+        }
+
+    </tbody>
+
+</table>
+
+
+
+<script>
+
+    $(document).ready(function () {
+        // Initialize DataTable
+        var table = $('#tblformtworpt').DataTable({
+            searching: true,
+            scrollX: true,
+            scrollY: true,
+            aLengthMenu: [
+                [5, 10, 50, 100, -1],
+                [5, 10, 50, 100, "All"]
+            ],
+            iDisplayLength: 5
+        });
+    });
+
+
+</script>

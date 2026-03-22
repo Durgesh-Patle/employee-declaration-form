@@ -1,0 +1,162 @@
+﻿@model EDF.Web.Models.QuaterlyLabourCompliance.UFCMasterModel
+
+@{
+    ViewBag.Title = "EditUFCMaster";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="mt-4">
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Edit Quarterly Labour Compliance UFC</h5>
+            <hr>
+
+            <form id="editUFCForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="ufc_id" value="@Model.Id" />
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="zone_name" class="form-label">Zone Name</label>
+                        <select class="form-select" id="zone_name" name="zone_name" required>
+                            <option value="">Select Zone</option>
+                            @foreach (var zone in ViewBag.GetZoneList)
+                            {
+                                <option value="@zone.zone_code" @(zone.zone_code == Model.zone_code ? "selected" : "")>
+                                    @zone.zone_name
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="region_name" class="form-label">Region Name</label>
+                        <select class="form-select" id="region_name" name="region_name" required>
+                            <option value="">Select Region</option>
+                        </select>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label for="ufc_name" class="form-label">UFC Name</label>
+                        <input type="text" class="form-control" id="ufc_name" name="ufc_name"
+                               placeholder="Enter ufc name" value="@Model.ufc_name" required>
+                    </div>
+                </div>
+
+                <div class="d-flex">
+                    <button type="button" class="btn btn-primary me-2" id="btnUpdate">Update</button>
+                    <button type="button" class="btn btn-danger" id="btnCancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+
+<script>
+
+    $(document).ready(function () {
+
+    // Get zone and region from Model
+    var selectedZone = "@Model.zone_code";
+    var selectedRegion = "@Model.region_code";
+
+    // Function to load regions for a given zone
+    function loadRegionsByZone(zoneCode, selectedRegionCode) {
+        if (zoneCode !== "") {
+            $("#region_name").html('<option value="">Loading...</option>');
+
+            $.ajax({
+                url: '@Url.Action("GetRegionsByZone", "QuaterlyLabourComp")',
+                type: 'GET',
+                data: { zoneCode: zoneCode },
+                success: function (data) {
+                    console.log("Regions:", data);
+
+                    var options = '<option value="">Select Region</option>';
+
+                    $.each(data, function (i, region) {
+                        // Use Region_Code as value, Region_Name as text
+                        var selected = (region.Region_Code === selectedRegionCode) ? "selected" : "";
+                        options += '<option value="' + region.Region_Code + '" ' + selected + '>' + region.Region_Name + '</option>';
+                    });
+
+                    $("#region_name").html(options);
+                },
+                error: function () {
+                    $("#region_name").html('<option value="">Error loading regions</option>');
+                }
+            });
+        } else {
+            $("#region_name").html('<option value="">Select Region</option>');
+        }
+    }
+
+    // When zone changes manually
+    $("#zone_name").change(function () {
+        var zoneCode = $(this).val();
+        loadRegionsByZone(zoneCode, ""); // no preselected region
+    });
+
+    // When editing existing UFC record
+    if (selectedZone !== "") {
+        loadRegionsByZone(selectedZone, selectedRegion); // auto populate on load
+        }
+
+
+        // ✅ Update button click handler
+    $("#btnUpdate").click(function () {
+        var ufcId = $("#ufc_id").val();
+        var zoneCode = $("#zone_name").val();
+        var regionCode = $("#region_name").val();
+        var ufcName = $("#ufc_name").val();
+
+        if (zoneCode === "" || regionCode === "" || ufcName.trim() === "") {
+            alert("Please fill in all required fields.");
+            return;
+        }
+
+        var formData = {
+            Id: ufcId,
+            zone_code: zoneCode,
+            region_code: regionCode,
+            ufc_code: ufcName
+        };
+
+        $.ajax({
+            url: '@Url.Action("UpdateUFCMaster", "QuaterlyLabourComp")',
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                console.log(response);
+                if (response.Status) {
+                    alert(response.Message);
+                    window.location.href = '@Url.Action("UFCMasterList", "QuaterlyLabourComp")';
+                } else {
+                    alert("Error: " + response.Message);
+                }
+            },
+            error: function () {
+                alert("An error occurred while updating the record.");
+            }
+        });
+    });
+
+    // ✅ Cancel button
+    $("#btnCancel").click(function () {
+        window.location.href = '@Url.Action("UFCMasterList", "QuaterlyLabourComp")';
+    });
+
+
+
+});
+
+
+</script>
+

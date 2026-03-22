@@ -1,0 +1,226 @@
+﻿@model EDF.Web.Models.NISMCertification.NismCertificationModel
+
+@{
+    ViewBag.Title = "Update NISM Certification";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .mdb-multiselect {
+        width: 100% !important;
+        max-width: 250px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 3px 5px;
+        background-color: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .btn-group > .multiselect {
+        width: 100% !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        padding: 6px 10px;
+        font-size: 14px;
+        color: #333;
+        background-color: #fff;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+    }
+
+    .btn-group .dropdown-menu {
+        max-height: 250px;
+        overflow-y: auto;
+        width: 100% !important;
+        border-radius: 4px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        padding: 5px 0;
+    }
+
+        .btn-group .dropdown-menu li a {
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .btn-group .dropdown-menu li.active a {
+            background-color: #007bff;
+            color: #fff;
+        }
+
+        .btn-group .dropdown-menu li a:hover {
+            background-color: #f1f1f1;
+            color: #333;
+        }
+    /* .btn-group .dropdown-menu::-webkit-scrollbar { width: 6px; } .btn-group .dropdown-menu::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,0.2); border-radius: 3px; }*/
+
+    .multiselect-container.dropdown-menu {
+        max-height: 145px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        width: 100% !important;
+        border-radius: 4px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        padding: 5px 0;
+        position: absolute !important;
+        z-index: 1050;
+    }
+
+        .multiselect-container.dropdown-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .multiselect-container.dropdown-menu::-webkit-scrollbar-thumb {
+            background-color: rgba(0,0,0,0.3);
+            border-radius: 3px;
+        }
+</style>
+
+<div class="mt-4">
+    <div class="card" style="width:994px">
+        <div class="card-body">
+            <h5 class="card-title">Update NISM Certification</h5>
+            <hr>
+
+            <form id="nismForm">
+                <input type="hidden" id="formId" value="@Model.Id" />
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="cert_name" class="form-label">Certification Name</label>
+                        <select class="form-select" id="cert_name" name="cert_name" required>
+                            <option value="">Select Certification</option>
+                            @foreach (var cert in ViewBag.NISMCertNames)
+                            {
+                                var selected = cert.cert_name_id == Model.Cert_Id ? "selected" : "";
+                                <option value="@cert.cert_name_id" @selected>@cert.cert_name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="department" class="form-label">Department Name</label>
+                        <input type="text" class="form-control" id="department" name="department" placeholder="Department Name" value="@Model.Department_Name" readonly />
+                        <input type="hidden" id="department_id" name="department_id" value="@Model.Department_Id" /> <!-- hidden for ID(s) -->
+
+                    </div>
+
+                    @*<div class="col-md-6">
+                        <label for="department">Department Name</label>
+                        <select class="form-control mdb-multiselect" multiple id="department">
+                            @{
+                                string deptIdsString = Convert.ToString(Model.Department_Id) ?? "";
+                                string[] selectedIds = deptIdsString.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                                var departments = (IEnumerable<dynamic>)ViewBag.Departments;
+                            }
+
+                            @foreach (var dept in departments)
+                            {
+                                if (dept.DepartmentName != "NA")
+                                {
+                                    string deptIdStr = Convert.ToString(dept.DepartmentId);
+                                    var selected = selectedIds.Contains(deptIdStr) ? "selected" : "";
+                                    <option value="@deptIdStr" @selected>@dept.DepartmentName</option>
+                                }
+                            }
+                        </select>
+                    </div>*@
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="cert_type" class="form-label">Certification Type</label>
+                        <input type="text" class="form-control" id="cert_type" name="cert_type"
+                               placeholder="Enter Certification Type" value="@Model.Cert_Type" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="cert_amount" class="form-label">Certification Amount</label>
+                        <input type="number" class="form-control" id="cert_amount" name="cert_amount"
+                               placeholder="Enter Amount" value="@Model.Cert_Amount" required>
+                    </div>
+                </div>
+
+                <div class="d-flex">
+                    <button type="button" class="btn btn-primary me-2" id="btnUpdate">Update</button>
+                    <button type="button" class="btn btn-danger" id="btnCancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-multiselect@1.1.0/dist/js/bootstrap-multiselect.min.js"></script>
+
+<script>
+$(document).ready(function () {
+
+    // Initialize multi-select
+    //$('#department').multiselect({
+    //    includeSelectAllOption: true,
+    //    enableFiltering: true,
+    //    buttonWidth: '100%',
+    //    nonSelectedText: 'Select Department'
+    //});
+
+    $("#btnUpdate").click(function () {
+        var certSelect = $("#cert_name");
+        var certId = certSelect.val();
+        var certText = certSelect.find("option:selected").text();
+
+        var certType = $.trim($("#cert_type").val());
+        var certAmount = parseFloat($("#cert_amount").val());
+        //var deptIds = $("#department").val() ? $("#department").val().join(",") : "";
+        //var deptNames = $("#department option:selected").map(function() { return $(this).text(); }).get().join(",");
+
+        var deptIds = $.trim($("#department_id").val());
+        var deptNames = $.trim($("#department").val());
+
+
+        // Validation
+        if (!certId) { alert("Please select a certification."); certSelect.focus(); return false; }
+        if (deptIds === "") { alert("Please select at least one Department."); $("#department").focus(); return false; }
+        if (certType.length < 2) { alert("Certification Type is required."); $("#cert_type").focus(); return false; }
+        if (isNaN(certAmount) || certAmount <= 0) { alert("Certification Amount must be greater than 0."); $("#cert_amount").focus(); return false; }
+
+        var model = {
+            Id: $("#formId").val(),
+            Cert_Id: certId,
+            Cert_Name: certText,
+            Department_Id: deptIds,
+            Department_Name: deptNames,
+            Cert_Type: certType,
+            Cert_Amount: certAmount
+        };
+
+        $.ajax({
+            url: '@Url.Action("UpdateNismCertificationPost", "NISMCertifications")',
+            type: "POST",
+            data: JSON.stringify(model),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                if (response.Status) {
+                    alert(response.Message);
+                    window.location.href = '@Url.Action("NISMCertificationsList", "NISMCertifications")';
+                } else {
+                    alert(response.Message || "Failed to update certification.");
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error(xhr, status, error);
+                alert("Something went wrong while updating the certification!");
+            }
+        });
+    });
+
+    $("#btnCancel").click(function () {
+        if (confirm("Are you sure you want to cancel?")) {
+            window.location.href = '@Url.Action("NISMCertificationsList", "NISMCertifications")';
+        }
+    });
+
+});
+</script>

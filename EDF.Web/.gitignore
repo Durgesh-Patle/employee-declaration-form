@@ -1,0 +1,46 @@
+## Ignore Visual Studio temporary files, build results, and log files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+
+## NuGet Packages
+*.nupkg
+packages/
+**/packages/*
+!**/packages/build/
+!**/packages/repositories.config
+
+## Visual Studio cache
+.vs/
+*.vscode/
+
+## Publish output
+project.lock.json
+project.fragment.lock.json
+
+## Resharper
+_ReSharper*/
+*.[Rr]e[Ss]harper
+
+## Backup files
+*.bak
+*.tmp
+*.temp
+
+## Others
+*.dbmdl
+*.jfm
+*.pdb
+*.cache
+*.config.user

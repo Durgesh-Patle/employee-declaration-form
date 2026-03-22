@@ -1,0 +1,65 @@
+﻿@model IEnumerable<EDF.Web.Models.Form.AntiBriberyDecModel>
+@{
+    ViewBag.Title = "GridView";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Conflict of Interest (HOD) List</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="antifraudTable" class="table table-hover table-bordered">
+                            <thead>
+                                <tr style="background-color:#193984;color:white">
+                                    <th scope="col">Emp Id</th>
+                                    <th scope="col">Employee Name</th>
+                                    <th scope="col">Submitted Perid</th>
+                                    <th scope="col">Submitted Date</th>
+                                    <th scope="col">Designation</th>
+                                    <th scope="col">Department</th>
+                                    <th scope="col">Is Submitted</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+
+                                    <tr>
+                                        <td>@item.employeecode</td>
+                                        <td>@item.employeename</td>
+                                        <td>@item.elg_period <br /> @item.submission_period</td>
+                                        <td>@item.created_date.ToString("dd/MM/yyyy")</td>
+                                        <td>@item.designation</td>
+                                        <td>@item.department</td>
+                                        <td>@item.is_submitted</td>
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+$(document).ready(function () {
+            $("#antifraudTable").DataTable({
+                "responsive": true,
+                "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+                "pageLength": 10,
+                "order": [[3, "desc"]]
+            });
+        });</script>
+}

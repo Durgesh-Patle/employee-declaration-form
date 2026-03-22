@@ -1,0 +1,446 @@
+﻿@{
+    ViewBag.Title = "ExitDeclarationFormCreation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h4><b>Exit Declaration Form Creation</b></h4>
+<hr />
+<div class="row">
+    <div class="col-md-12 mt-3">
+        <form class="p-3">
+            <div class="row">
+                <!-- Separation Type -->
+                <div class="form-group col-md-3">
+                    <label for="separationType">Separation Type</label>
+                    <select class="form-control select2" id="separationType">
+                        @foreach (var item in ViewBag.seprationType)
+                        {
+                            <option value="@item.dropdown_key">@item.dropdown_name</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Module Name -->
+                <div class="form-group col-md-3">
+                    <label>Module Name</label>
+                    <select class="form-control" id="moduleName">
+                        <option value=""> Select Module </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Dynamic Fields -->
+            <div id="fieldRows" class="mt-3">
+                <div class="row mb-2 fieldRow border p-2 rounded">
+
+                    @*<div class="form-group col-md-3">
+                            <label>Field Name</label>
+                            <input type="text" class="form-control fieldName" placeholder="Enter Field Name" required>
+                        </div>*@
+
+                    <div class="form-group col-md-4">
+                        <label for="fieldName">Field Name</label>
+                        <textarea id="fieldName" class="form-control fieldName" placeholder="Enter Field Name" required></textarea>
+                    </div>
+
+                    <div class="form-group col-md-2">
+                        <label>Field Type</label>
+                        <select class="form-control fieldType">
+                            <option value="" disabled selected>Select</option>
+                            @foreach (var item in ViewBag.fieldType)
+                            {
+                                if (item.dropdown_name != "Select")
+                                {
+                                    <option value="@item.dropdown_key">@item.dropdown_name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group col-md-4 mandatory-group" style="margin-top:3%;">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input isMandatory" type="radio" id="mandatory_true" name="mandatory_1" value="true">
+                            <label class="form-check-label" for="mandatory_true">Mandatory</label>
+                        </div>
+
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input isMandatory" type="radio" id="mandatory_false" name="mandatory_1" value="false" checked>
+                            <label class="form-check-label" for="mandatory_false">Not Mandatory</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group col-md-2 d-flex align-items-center mt-4">
+                        <button type="button" class="btn btn-primary btn-sm addRow me-2">+</button>
+                        <button type="button" class="btn btn-danger btn-sm removeRow">-</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Submit/Cancel -->
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <button type="button" class="btn btn-primary me-3" id="btnSaveExitDecCreationForm">Submit</button>
+                    @*<button type="button" class="btn btn-danger">Cancel</button>*@
+                    <a href="/ExitDeclaration/ExitDeclarationFormList" class="btn btn-danger">Cancel</a>
+
+                </div>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script>
+
+    $(document).ready(function () {
+
+        $("#moduleName").on("change", function () {
+            var selectedModule = $(this).find("option:selected").text().trim();
+            var fieldTypeDropdown = $(".fieldType");
+            var readonlyOption = fieldTypeDropdown.find("option[value='14']"); // ya value='readonlytable' agar value string hai
+
+            if (selectedModule === "APPLICATION FOR INCLUSION IN THE GROUP MEDICLAIM (FAMILY FLOATER) POLICY") {
+                readonlyOption.show();
+            } else {
+                readonlyOption.hide();
+
+                if (fieldTypeDropdown.val() === "14") {
+                    fieldTypeDropdown.val("");
+                }
+            }
+        });
+
+    });
+
+       $(document).on("change", ".fieldType, .subfield-type", function () {
+        var selectedVal = $(this).val();
+        var parentRow = $(this).closest(".fieldRow, .subfield-row");
+        var optionsDiv = parentRow.find("> .dropdown-options");
+
+        if (selectedVal == "Select (Dropdown)" || selectedVal == 11) {
+            if (optionsDiv.length === 0) {
+                var optionsHtml = `
+                    <div class="form-group col-md-12 mt-2 dropdown-options">
+                        <label>Dropdown Options</label>
+                        <div class="options-container"></div>
+                        <button type="button" class="btn btn-sm btn-success addOption">+ Add Option</button>
+                    </div>`;
+                parentRow.append(optionsHtml);
+            }
+            parentRow.find("> .dropdown-options").show();
+        } else {
+            parentRow.find("> .dropdown-options").remove();
+        }
+    });
+
+    // Add Option Row
+   // Add Option Row
+$(document).on("click", ".addOption", function () {
+    var container = $(this).closest(".dropdown-options").find(".options-container");
+    var uniq = Date.now();
+
+    //<div class="col-md-5 d-flex align-items-center">
+    //    <div class="form-check form-check-inline">
+    //        <input class="form-check-input option-mandatory" type="radio" name="optMandatory_${uniq}" value="true">
+    //            <label class="form-check-label">Mandatory</label>
+    //    </div>
+    //    <div class="form-check form-check-inline">
+    //        <input class="form-check-input option-mandatory" type="radio" name="optMandatory_${uniq}" value="false" checked>
+    //            <label class="form-check-label">Not Mandatory</label>
+    //    </div>
+    //</div>
+
+    var newOption = `
+    <div class="border p-2 mb-2 option-row">
+        <div class="row align-items-center mb-2">
+            <div class="col-md-10">
+                <textarea class="form-control option-value" placeholder="Option value" required></textarea>
+            </div>
+            <div class="col-md-2 d-flex justify-content-end">
+                <button type="button" class="btn btn-danger btn-sm removeOption">X</button>
+            </div>
+        </div>
+
+        <div class="subfields"></div>
+        <button type="button" class="btn btn-sm btn-info addSubField">+ Add SubField</button>
+    </div>`;
+    container.append(newOption);
+});
+
+    // Remove Option
+    $(document).on("click", ".removeOption", function () {
+        $(this).closest(".option-row").remove();
+    });
+
+ // Add SubField Row
+$(document).on("click", ".addSubField", function () {
+    var subfieldsContainer = $(this).siblings(".subfields");
+    var uniq = Date.now();
+
+    var newSubField = `
+        <div class="border p-2 mb-2 subfield-row">
+            <div class="row align-items-center mb-2">
+                <div class="col-md-4">
+                    <textarea class="form-control subfield-name" placeholder="Sub Field Name" required></textarea>
+                </div>
+
+                <div class="col-md-4">
+                    <select class="form-control subfield-type">
+                       <option value="" disabled selected>Select</option>
+@foreach (var item in ViewBag.fieldType)
+{
+    if (item.dropdown_name != "Select" && item.dropdown_name != "Select (Dropdown)" && item.dropdown_name !="readonlytable")
+    {
+        <option value="@item.dropdown_key">@item.dropdown_name</option>
+    }
+}
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex align-items-center">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input subfield-mandatory" type="radio"
+                               id="subMandatory_true_${uniq}"
+                               name="subMandatory_${uniq}" value="true">
+                        <label class="form-check-label" for="subMandatory_true_${uniq}">Mandatory</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input subfield-mandatory" type="radio"
+                               id="subMandatory_false_${uniq}"
+                               name="subMandatory_${uniq}" value="false" checked>
+                        <label class="form-check-label" for="subMandatory_false_${uniq}">Not Mandatory</label>
+                    </div>
+                </div>
+
+                <div class="col-md-1 text-end">
+                    <button type="button" class="btn btn-danger btn-sm removeSubField">X</button>
+                </div>
+            </div>
+        </div>`;
+
+    subfieldsContainer.append(newSubField);
+});
+
+
+
+    $(document).on("click", ".removeSubField", function () {
+        $(this).closest(".subfield-row").remove();
+    });
+
+    $(document).on("click", ".addRow", function () {
+        let row = $(this).closest('.fieldRow').clone();
+        let uniq = Date.now();
+
+        $(row).find("input[type=text], textarea").val("");
+        $(row).find(".dropdown-options").remove();
+
+        $(row).find("select.fieldType").val("");
+
+        $(row).find(".isMandatory").each(function (i) {
+            let val = $(this).val();
+            let newId = "mandatory_" + uniq + "_" + i;
+            $(this).attr("id", newId);
+            $(this).attr("name", "mandatory_" + uniq);
+            $(this).siblings("label").attr("for", newId);
+            $(this).prop("checked", val === "false");
+        });
+
+        $(this).closest('.fieldRow').after(row);
+    });
+
+    // Add/Remove Field Row
+    //$(document).on("click", ".addRow", function () {
+    //    let row = $(this).closest('.fieldRow').clone();
+    //    let uniq = Date.now();
+
+    //    // clear inputs
+    //    $(row).find("input[type=text], select, textarea").val("");
+    //    $(row).find(".dropdown-options").remove();
+
+    //    // fix radio groups for new row
+    //    $(row).find(".isMandatory").each(function () {
+    //        let val = $(this).val();
+    //        $(this).attr("name", "mandatory_" + uniq);
+    //        $(this).prop("checked", val === "false"); // default Not Mandatory
+    //    });
+
+    //    $("#fieldRows").append(row);
+    //});
+
+    $(document).on("click", ".removeRow", function () {
+        if ($(".fieldRow").length > 1) {
+            $(this).closest(".fieldRow").remove();
+        } else {
+            alert("At least one row is required.");
+        }
+    });
+
+    // Ajax Load Module
+    $("#separationType").change(function () {
+        var sepTypeId = $(this).val();
+        if (sepTypeId) {
+            $.ajax({
+                url: '@Url.Action("GetModuleTypeList", "ExitDeclaration")',
+                type: 'GET',
+                data: { id: sepTypeId },
+                success: function (data) {
+                    var moduleDropdown = $("#moduleName");
+                    moduleDropdown.empty();
+                    $.each(data, function (index, item) {
+                        moduleDropdown.append($("<option>").val(item.dropdown_key).text(item.dropdown_name));
+                    });
+                },
+                error: function () {
+                    alert("Error loading module names");
+                }
+            });
+        } else {
+            $("#moduleName").empty().append($("<option>").val("").text("- Select Module --"));
+        }
+    });
+
+    // Recursive function to extract fields
+    function extractFields(container) {
+        var fields = [];
+        container.find("> .subfield-row").each(function () {
+            var subName = $(this).find(".subfield-name").val();
+            var subType = $(this).find(".subfield-type").val();
+            var subMandatory = $(this).find(".subfield-mandatory:checked").val();
+            var subObj = {
+                SubFieldName: subName,
+                SubFieldType: subType,
+                IsMandatory: subMandatory,
+                Options: []
+            };
+
+            if (subType == "Select (Dropdown)" || subType == 11) {
+                $(this).find(".option-row").each(function () {
+                    var optionObj = {
+                        OptionValue: $(this).find(".option-value").val(),
+                        IsMandatory: $(this).find(".option-mandatory:checked").val(),
+                        SubFields: extractFields($(this).find(".subfields"))
+                    };
+                    subObj.Options.push(optionObj);
+                });
+            }
+            fields.push(subObj);
+        });
+        return fields;
+    }
+
+$("#btnSaveExitDecCreationForm").click(function () {
+    var separationId = $("#separationType").val();
+    var moduleId = $("#moduleName").val();
+
+    //if (!separationId) {
+    //    alert('Please select Separation Type.');
+    //    return;
+    //}
+
+    if (separationId == null || separationId === "" || separationId === "0" || separationId == 0) {
+        alert('Please select Separation Type.');
+        return;
+    }
+
+    //if (!moduleId) {
+    //    alert('Please select Module.');
+    //    return;
+    //}
+
+    if (moduleId == null || moduleId === "" || moduleId === "0" || moduleId == 0) {
+        alert('Please Select Module.');
+        return;
+    }
+
+
+    var model = {
+        SeparationId: separationId,
+        ModuleId: moduleId,
+        Fields: []
+    };
+
+    var isValid = true;
+
+    $("#fieldRows .fieldRow").each(function () {
+        var fieldName = $(this).find(".fieldName").val().trim();
+        var fieldTypeId = $(this).find(".fieldType").val();
+        var mandatory = $(this).find(".isMandatory:checked").val() === "true";
+
+        console.log(fieldTypeId, "fieldTypeId");
+
+        if (!fieldName) {
+            alert("Field Name is required.");
+            $(this).find(".fieldName").focus();
+            isValid = false;
+            return false;
+        }
+
+        if (fieldTypeId == null || fieldTypeId == "" || fieldTypeId == 0) {
+            alert("Please select Field Type for " + fieldName);
+            $(this).find(".fieldType").focus();
+            isValid = false;
+            return false;
+        }
+
+        var fieldObj = {
+            FieldName: fieldName,
+            FieldTypeId: fieldTypeId,
+            IsMandatory: mandatory,
+            Options: []
+        };
+
+        if (fieldTypeId == 11) {
+            var hasOption = false;
+            $(this).find(".option-row").each(function () {
+                var optionVal = $(this).find(".option-value").val().trim();
+                if (!optionVal) {
+                    alert("Dropdown option cannot be empty for field: " + fieldName);
+                    $(this).find(".option-value").focus();
+                    isValid = false;
+                    return false;
+                }
+                hasOption = true;
+                var optionObj = {
+                    OptionValue: optionVal,
+                    IsMandatory: $(this).find(".option-mandatory:checked").val(),
+                    SubFields: extractFields($(this).find(".subfields"))
+                };
+                fieldObj.Options.push(optionObj);
+            });
+
+            if (!hasOption) {
+                alert("Please add at least one option for dropdown field: " + fieldName);
+                isValid = false;
+                return false;
+            }
+        }
+
+        model.Fields.push(fieldObj);
+    });
+
+    if (!isValid) return;
+
+    $.ajax({
+        url: '@Url.Action("SaveCreationForm", "ExitDeclaration")',
+        type: "POST",
+        contentType: "application/json; charset=utf-8",
+        data: JSON.stringify(model),
+        success: function (response) {
+            if (response.success == true) {
+                alert("Form saved successfully!");
+                window.location.href = "/ExitDeclaration/ExitDeclarationFormList";
+            } else {
+                alert("Error: " + (response.message || "Unable to save form."));
+            }
+        },
+        error: function (xhr) {
+            alert("An error occurred: " + xhr.responseText);
+        }
+    });
+});
+
+</script>

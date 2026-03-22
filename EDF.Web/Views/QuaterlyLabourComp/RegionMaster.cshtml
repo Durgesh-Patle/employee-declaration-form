@@ -1,0 +1,97 @@
+﻿@{
+    ViewBag.Title = "RegionMaster";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mt-4">
+    <div class="card" style="width:994px">
+        <div class="card-body">
+            <h5 class="card-title">Quarterly Labour Compliance Region Creation</h5>
+            <hr>
+
+            <form id="regionForm">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="zone_name" class="form-label">Zone Name</label>
+                        <select class="form-select" id="zone_name" name="zone_name" required>
+                            <option value="">Select Zone</option>
+                            @foreach (var zone in ViewBag.GetZoneList)
+                            {
+                                <option value="@zone.zone_code">@zone.zone_name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="region_name" class="form-label">Region Name</label>
+                        <input type="text" class="form-control" id="region_name" name="region_name"
+                               placeholder="Enter region name" required>
+                    </div>
+                </div>
+
+                <div class="d-flex">
+                    <button type="button" class="btn btn-primary me-2" id="btnSubmit">Submit</button>
+                    <button type="reset" class="btn btn-danger" id="btnCancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        $("#btnSubmit").click(function () {
+
+            var zoneCode = $("#zone_name").val();
+            var zoneName = $("#zone_name option:selected").text();
+            var regionName = $.trim($("#region_name").val());
+
+            if (zoneCode === "") {
+                alert("Please select a Zone.");
+                $("#zone_name").focus();
+                return false;
+            }
+
+            if (regionName.length < 2) {
+                alert("Region Name is required and must be at least 2 characters.");
+                $("#region_name").focus();
+                return false;
+            }
+
+            var model = {
+                Zone_Code: zoneCode,
+                Region_Name: regionName
+            };
+
+            $.ajax({
+                url: '@Url.Action("SaveRegion", "QuaterlyLabourComp")',
+                type: "POST",
+                data: JSON.stringify(model),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    if (response.Status) {
+                        alert(response.Message);
+                        window.location.href = '@Url.Action("RegionMasterList", "QuaterlyLabourComp")';
+                    } else {
+                        alert(response.Message || "Failed to save region.");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error(xhr, status, error);
+                    alert("Something went wrong while saving the region!");
+                }
+            });
+        });
+
+        $("#btnCancel").click(function () {
+            if (confirm("Are you sure you want to cancel?")) {
+                window.location.href = '@Url.Action("RegionMasterList", "QuaterlyLabourComp")';
+            }
+        });
+    });
+</script>

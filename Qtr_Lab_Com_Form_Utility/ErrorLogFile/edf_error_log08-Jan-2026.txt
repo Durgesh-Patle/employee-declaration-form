@@ -1,0 +1,75 @@
+08-Jan-26 10:10:36	loginid :2941
+08-Jan-26 10:10:46	loginid :34320
+08-Jan-26 10:11:04	loginid :1320
+08-Jan-26 10:11:04	loginid :33689
+08-Jan-26 12:36:13	loginid :2941
+08-Jan-26 12:36:15	loginid :34320
+08-Jan-26 12:59:18	loginid :2941
+08-Jan-26 12:59:20	loginid :34320
+08-Jan-26 12:59:31	======================================
+08-Jan-26 12:59:31	PDF START | Id=46
+08-Jan-26 12:59:31	Time=1/8/2026 12:59:31 PM
+08-Jan-26 12:59:31	Machine=DURGESH-PATLE
+08-Jan-26 12:59:31	Is64BitProcess=True
+08-Jan-26 12:59:31	BaseDirectory=D:\Cylsys Private Limited Projects\EDF\EDF.Web\
+08-Jan-26 12:59:31	TempPath=C:\Users\SYS002\AppData\Local\Temp\
+08-Jan-26 12:59:31	Step 1: Fetching JSON data from DB
+08-Jan-26 12:59:31	Step 2: JSON Length = 4785
+08-Jan-26 12:59:31	Step 2.1: JSON Preview = {"employee_details": {"id": 46, "is_active": true, "created_by": "2941", "department": "IT and Digital", "approved_by": null, "designation": "Senior Vice President1", "is_approved": null, "modified_by": null, "rejected_by": null, "created_date": "2026-01-07T05:49:55.510958", "employeecode": "2941", 
+08-Jan-26 12:59:31	Step 3: PDF FileName = UndertakingForm_08Jan2026.pdf
+08-Jan-26 12:59:31	Step 4: Loading ViewBag data
+08-Jan-26 12:59:31	Step 5: Deserializing JSON to ViewModel
+08-Jan-26 12:59:31	Step 6: Creating Rotativa ViewAsPdf object
+08-Jan-26 12:59:31	Step 7: Returning PDF response (wkhtmltopdf will execute now)
+08-Jan-26 12:59:31	PDF END SUCCESS
+08-Jan-26 12:59:31	======================================
+08-Jan-26 14:10:17	loginid :2941
+08-Jan-26 14:10:19	loginid :34320
+08-Jan-26 14:29:06	loginid :4620
+08-Jan-26 14:29:06	loginid :36151
+08-Jan-26 14:35:09	loginid :4620
+08-Jan-26 14:35:09	loginid :36151
+08-Jan-26 14:37:25	loginid :2941
+08-Jan-26 14:37:27	loginid :34320
+08-Jan-26 14:38:30	loginid :4620
+08-Jan-26 14:38:30	loginid :36151
+08-Jan-26 14:41:45	loginid :1320
+08-Jan-26 14:41:45	loginid :33689
+08-Jan-26 14:43:37	loginid :4119
+08-Jan-26 14:43:37	loginid :34732
+08-Jan-26 14:44:06	loginid :3478 
+08-Jan-26 14:44:07	error :Sequence contains no elements
+08-Jan-26 14:44:07	loginid :0
+08-Jan-26 14:44:12	loginid :3478
+08-Jan-26 14:44:12	loginid :34416
+08-Jan-26 14:44:28	loginid :4119
+08-Jan-26 14:44:28	loginid :34732
+08-Jan-26 14:44:57	loginid :4921
+08-Jan-26 14:44:57	loginid :36456
+08-Jan-26 14:45:24	loginid :4119
+08-Jan-26 14:45:24	loginid :34732
+08-Jan-26 14:46:39	loginid :5152
+08-Jan-26 14:46:39	loginid :36699
+08-Jan-26 14:47:44	loginid :4119
+08-Jan-26 14:47:44	loginid :34732
+08-Jan-26 15:37:40	loginid :2941
+08-Jan-26 15:37:42	loginid :34320
+08-Jan-26 15:55:09	loginid :2941
+08-Jan-26 15:55:09	loginid :34320
+08-Jan-26 16:12:38	loginid :3478 
+08-Jan-26 16:12:58	error :Exception while reading from stream
+08-Jan-26 16:12:58	loginid :0
+08-Jan-26 16:12:58	loginid :3478
+08-Jan-26 16:12:59	loginid :34416
+08-Jan-26 16:13:00	loginid :3478
+08-Jan-26 16:13:01	loginid :34416
+08-Jan-26 16:34:41	error :The operation has timed out.
+08-Jan-26 16:34:56	error :The operation has timed out.
+08-Jan-26 16:56:25	loginid :3478
+08-Jan-26 16:56:27	loginid :34416
+08-Jan-26 17:01:08	loginid :4119
+08-Jan-26 17:01:09	loginid :34732
+08-Jan-26 17:19:37	loginid :3478
+08-Jan-26 17:19:38	loginid :34416
+08-Jan-26 17:19:42	error :21000: more than one row returned by a subquery used as an expression
+08-Jan-26 17:20:19	error :21000: more than one row returned by a subquery used as an expression

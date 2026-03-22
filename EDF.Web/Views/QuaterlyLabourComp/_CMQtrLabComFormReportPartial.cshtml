@@ -1,0 +1,61 @@
+﻿@model IEnumerable<EDF.Web.Models.QuaterlyLabourCompliance.QuaterlyLabourComplianceModel>
+
+<div class="card mt-5">
+    <div class="card-body">
+        <div class="table-responsive">
+            @*<table id="cmFormReportsTable" class="table table-hover table-bordered w-100">*@
+            <table id="cmFormReportsTable" class="table table-hover table-bordered nowrap"
+       style="width:100%">
+                <thead>
+                    <tr style="background-color:#193984;color:white">
+                        <th>S. No.</th>
+                        <th>UFC</th>
+                        <th>Employee Code</th>
+                        <th>Employee Name</th>
+                        <th>Designation</th>
+                        <th>Department</th>
+                        <th>Zone</th>
+                        <th>Region</th>
+                        @*<th>Location</th>*@
+                        @*<th>Role</th>*@
+                        <th>Quarter</th>
+                        <th>FY Year</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        int i = 1;
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@i</td>
+                                <td>@item.Zone</td>
+                                <td>@item.EmployeeCode</td>
+                                <td>@item.EmployeeName</td>
+                                <td>@item.Designation</td>
+                                <td>@item.Department</td>
+                                @*<td>@item.Location</td>*@
+                                <td>@item.RZone</td>
+                                <td>@item.Region</td>
+                                @*<td>@item.Role</td>*@
+                                <td>@item.SelectedQuarter</td>
+                                <td>@item.FYYear</td>
+                                <td>@item.SubmissionStatus</td>
+                            </tr>
+                            i++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="11" class="text-center text-danger fw-bold">No Data Found !!</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

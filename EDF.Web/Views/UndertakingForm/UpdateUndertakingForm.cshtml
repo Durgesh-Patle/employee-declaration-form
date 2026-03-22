@@ -1,0 +1,725 @@
+﻿@model dynamic
+@{
+    ViewBag.Title = "UpdateUndertakingForm";
+    var employee = Model.employee_details;
+    var modules = Model.modulewise_details;
+}
+
+<style>
+    .module-tabs .module-tab-btn {
+        background-color: #f8f9fa;
+        color: #495057;
+        font-weight: 500;
+        transition: all 0.2s;
+        border: none;
+        outline: none;
+    }
+
+        .module-tabs .module-tab-btn:hover {
+            background-color: #e2e6ea;
+        }
+
+        .module-tabs .module-tab-btn.active {
+            background-color: #0d6efd;
+            color: #fff;
+            border-color: #0d6efd;
+        }
+
+    .module-form {
+        transition: all 0.3s;
+        display: none;
+    }
+
+        .module-form.active {
+            display: block !important;
+        }
+</style>
+
+<div class="container mt-3" style="border: 1px solid #ccc; padding: 15px; width: 1152px;">
+    <div class="d-flex align-items-center mb-2">
+        <img src="data:D:\Kiran_cylsys\Medical R Project\Project1\MedicalR\Includes\img;base64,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" />
+
+        @*<img src="~/Content/images/uti_logo.png" alt="UTI Logo" style="height:50px; margin-right:10px;" />*@
+        <h4 class="flex-grow-1 text-center">Undertaking Form</h4>
+    </div>
+
+    <hr style="border:1px solid black;" />
+
+    <!-- ================= EMPLOYEE DETAILS ================= -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <input type="hidden" class="form-control" id="employeeEmail" value="@employee.employee_email">
+            <input type="hidden" class="form-control" id="formid" value="@employee.id">
+
+            <label>Employee Code <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="employeeCode" value="@employee.employeecode" readonly />
+        </div>
+        <div class="col-md-6">
+            <label>Employee Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="employeeName" value="@employee.employeename" readonly />
+        </div>
+        <div class="col-md-6">
+            <label>Designation <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="designation" value="@employee.designation" readonly />
+        </div>
+        <div class="col-md-6">
+            <label>Department <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="department" value="@employee.department" readonly />
+        </div>
+        <div class="col-md-6">
+            <label>Last Place Of Posting <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="lastPlaceOfPosting" value="@employee.last_place_of_posting" readonly />
+        </div>
+        <div class="col-md-6">
+            <label>Date Of Appointment <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="dateOfAppointments"
+                   value="@(employee.date_of_appointment?.ToString("yyyy-MM-dd") ?? "")"
+                   readonly />
+        </div>
+    </div>
+
+    <hr />
+
+    <h5 class="pt-3"><strong>FILLED BY EMPLOYEE</strong></h5><br>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label>Mobile Number</label>
+            <input type="text" class="form-control" id="mobileNumber" value="@employee.contact_number" />
+        </div>
+        <div class="col-md-6">
+            <label>Alternative Contact Number</label>
+            <input type="text" class="form-control" id="alternateContactNumber" value="@employee.alternate_contact_number" />
+        </div>
+        <div class="col-md-6">
+            <label>Personal Email Id</label>
+            <input type="text" class="form-control" id="personalEmail" value="@employee.personalemailaddress" />
+        </div>
+        <div class="col-md-6">
+            <label>Permanent Address</label>
+            <input type="text" class="form-control" id="permanentAddress" value="@employee.permanent_address" />
+        </div>
+        <div class="col-md-6">
+            <label>Current Address</label>
+            <input type="text" class="form-control" id="currentAddress" value="@employee.current_address" />
+        </div>
+        @{
+            string relievingDateStr = "";
+            var dateStr = employee.date_of_relieving?.ToString();
+            if (!string.IsNullOrEmpty(dateStr))
+            {
+                DateTime parsedDate;
+                if (DateTime.TryParseExact(dateStr, "dd-MM-yyyy",
+                                           System.Globalization.CultureInfo.InvariantCulture,
+                                           System.Globalization.DateTimeStyles.None,
+                                           out parsedDate))
+                {
+                    relievingDateStr = parsedDate.ToString("yyyy-MM-dd");
+                }
+            }
+        }
+        @*<span>@relievingDateStr</span>*@
+        <div class="col-md-6">
+            <label>Date Of Relieving</label>
+            <input type="date" class="form-control" id="dateOfRelieving" value="@relievingDateStr" />
+        </div>
+
+        <div class="col-md-6">
+            <label>Total Period Of Service</label>
+            <input type="text" class="form-control" id="totalService" value="@employee.total_period_of_service" readonly />
+        </div>
+        <div class="col-md-6">
+            <label>Separation Type</label>
+            @{
+                string separationName = "";
+                if (ViewBag.seprationType != null)
+                {
+                    foreach (var st in ViewBag.seprationType)
+                    {
+                        if (Convert.ToInt32(st.dropdown_key) == Convert.ToInt32(employee.sepration_type))
+                        {
+                            separationName = st.dropdown_name;
+                            break;
+                        }
+                    }
+                }
+            }
+            <input type="text" class="form-control" id="separationType" value="@separationName" readonly />
+        </div>
+    </div>
+
+    <!-- Module Tabs -->
+    <div class="module-tabs d-flex flex-wrap mb-3 gap-2">
+        @foreach (var module in modules)
+        {
+            string moduleName = $"Module {module.module_id}";
+            if (ViewBag.GetModuleNames != null)
+            {
+                foreach (var mod in ViewBag.GetModuleNames)
+                {
+                    if (Convert.ToInt32(mod.module_id) == Convert.ToInt32(module.module_id))
+                    {
+                        moduleName = mod.module_name;
+                        break;
+                    }
+                }
+            }
+            <button class="btn module-tab-btn px-3 py-3" data-module-id="@module.module_id">
+                @moduleName
+            </button>
+        }
+    </div>
+
+    <hr class="my-3" />
+
+    <!-- Module Forms -->
+    <div id="module-forms-container">
+        @foreach (var module in modules)
+        {
+            <div class="tab-pane module-form card shadow-sm p-4 mb-4 border-0 rounded-3" id="module-form-@module.module_id" style="display:none;">
+                @if (module.form_data != null)
+                {
+                    foreach (var field in module.form_data)
+                    {
+                        var fieldId = (int)field.FieldId;
+                        var fieldType = (string)field.FieldTypeName;
+                        var fieldName = (string)field.FieldName;
+                        var fieldValue = field.FieldValue?.ToString() ?? "";
+
+                        if (fieldType == "checkbox")
+                        {
+                            @*<div class="form-check mb-3">
+                                    <input type="checkbox" class="form-check-input" name="field_@field.FieldId" id="field_@field.FieldId" @(fieldValue == "True" ? "checked" : "") />
+                                    <label class="form-check-label" for="field_@field.FieldId" id="fieldName" data-fieldname="@fieldName">@fieldName</label>
+                                </div>*@
+
+                            <div class="form-check mb-3">
+                                <input type="checkbox"
+                                       class="form-check-input"
+                                       name="field_@field.FieldId"
+                                       id="field_@field.FieldId"
+                                       @(fieldValue == "True" ? "checked" : "")
+                                       data-fieldid="@field.FieldId"
+                                       data-fieldname="@field.FieldName"
+                                       data-fieldtype="@field.FieldTypeName"
+                                       data-sort-order="@field.SortOrder"
+                                       data-ismandatory="@field.IsMandatory" />
+                                <label class="form-check-label"
+                                       for="field_@field.FieldId">@field.FieldName</label>
+                                </div>
+                            }
+                            else if (fieldType == "text" || fieldType == "readonlytext")
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label">@fieldName</label>
+                                    <input type="text" class="form-control" name="field_@field.FieldId" value="@fieldValue" @(fieldType == "readonlytext" ? "readonly" : "") />
+                                </div>
+                            }
+                            else if (fieldType == "date")
+                            {
+                                string dateVal = "";
+                                if (!string.IsNullOrEmpty(fieldValue))
+                                {
+                                    var dateStrUnique = fieldValue.Trim('{', '}');
+                                    DateTime parsedDate;
+                                    if (DateTime.TryParse(dateStrUnique, out parsedDate))
+                                    {
+                                        dateVal = parsedDate.ToString("yyyy-MM-dd");
+                                    }
+                                }
+                                <div class="mb-3">
+                                    <label class="form-label">@fieldName</label>
+                                    <input type="date" class="form-control" name="field_@field.FieldId" value="@dateVal" />
+                                </div>
+                            }
+                            else if (fieldType == "Select (Dropdown)")
+                            {
+                                string displayValue = Convert.ToString(field.FieldValue);
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">@field.FieldName</label>
+                                   
+                                    <select class="form-control select-dropdown find-subfields dynamic-dropdown"
+                                            id="mainDropdown_@field.FieldId"
+                                            name="field_@field.FieldId"
+                                            data-fieldid="@field.FieldId"
+                                            data-selected="@displayValue">
+                                        @if (field.Options != null)
+                                        {
+                                            foreach (var opt in field.Options)
+                                            {
+                                                <option value="@opt.OptionValue"
+                                                        @(opt.OptionValue?.ToString() == displayValue ? "selected" : "")>
+                                                    @opt.OptionName
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+
+                                </div>
+
+                                <div id="subfieldsContainer_@field.FieldId">
+                                    @{
+                                        if (field.Options != null)
+                                        {
+                                            dynamic selectedOption = null;
+                                            if (field.Options != null)
+                                            {
+                                                foreach (var opt in field.Options)
+                                                {
+                                                    if (!string.IsNullOrEmpty(Convert.ToString(opt.OptionValue)) &&
+                                                        Convert.ToString(opt.OptionValue) == displayValue)
+                                                    {
+                                                        selectedOption = opt;
+                                                        break;
+                                                    }
+                                                }
+                                            }
+
+                                            if (selectedOption != null && selectedOption.SubFields != null)
+                                            {
+                                                foreach (var sub in selectedOption.SubFields)
+                                                {
+                                                    var subType = Convert.ToString(sub.SubFieldType);
+                                                    var subName = Convert.ToString(sub.SubFieldName);
+                                                    var subValue = sub.SubFieldValue?.ToString() ?? "";
+
+                                                    <div class="ms-4 mb-3">
+                                                        <label class="form-label">@subName</label>
+                                                        @if (subType == "checkbox")
+                                                        {
+                                                            <div class="form-check">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                       name="subfield_@sub.SubFieldId"
+                                                                       @(subValue == "True" ? "checked" : "") />
+                                                            </div>
+                                                        }
+                                                        else if (subType == "text")
+                                                        {
+                                                            <input type="text" class="form-control"
+                                                                   name="subfield_@sub.SubFieldId"
+                                                                   value="@subValue" />
+                                                        }
+                                                        else if (subType == "date")
+                                                        {
+                                                            string subDateVal = "";
+                                                            DateTime parsedSubDate = DateTime.MinValue;
+
+                                                            if (!string.IsNullOrEmpty(subValue) &&
+                                                                DateTime.TryParse(subValue, out parsedSubDate))
+                                                            {
+                                                                subDateVal = parsedSubDate.ToString("yyyy-MM-dd");
+                                                            }
+
+                                                            <input type="date" class="form-control"
+                                                                   name="subfield_@sub.SubFieldId"
+                                                                   value="@subDateVal" />
+                                                        }
+
+                                                        else if (subType == "Select (Dropdown)")
+                                                        {
+                                                            <select class="form-control" name="subfield_@sub.SubFieldId">
+                                                                @if (sub.SubOptions != null)
+                                                                {
+                                                                    foreach (var sopt in sub.SubOptions)
+                                                                    {
+                                                                        <option value="@sopt.OptionValue"
+                                                                                @(sopt.OptionValue == subValue ? "selected" : "")>
+                                                                            @sopt.OptionName
+                                                                        </option>
+                                                                    }
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@subValue" selected>@subValue</option>
+                                                                }
+                                                            </select>
+                                                        }
+                                                        else
+                                                        {
+                                                            <input type="text" class="form-control"
+                                                                   name="subfield_@sub.SubFieldId"
+                                                                   value="@subValue" />
+                                                        }
+                                                    </div>
+                                                }
+                                            }
+                                        }
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label">@fieldName</label>
+                                    <input type="text" class="form-control" name="field_@field.FieldId" value="@fieldValue" readonly />
+                                </div>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No form data available for this module.</p>
+                    }
+            </div>
+        }
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="mt-3">
+
+        @*<button type="button" class="btn btn-success action-btn" id="btnUpdate" data-action="Update">Update</button>*@
+
+        <button type="button"
+                class="btn btn-success action-btn"
+                id="btnUpdate"
+                data-action="Update"
+                @( (@employee.is_approved == false || @employee.is_save_for_later == true) ? "" : "disabled")>
+            Update
+        </button>
+
+
+        <button type="button" class="btn btn-secondary action-btn" id="btnCancel" data-action="Cancel">Cancel</button>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+<script>
+    $(document).ready(function () {
+        function calculateServicePeriod() {
+            var appointmentDate = $('#dateOfAppointments').val();
+            var relievingDate = $('#dateOfRelieving').val();
+
+            if (appointmentDate) {
+                var start = new Date(appointmentDate);
+                var end = relievingDate ? new Date(relievingDate) : null;
+
+                if (end && end >= start) {
+                    var years = end.getFullYear() - start.getFullYear();
+                    var months = end.getMonth() - start.getMonth();
+                    var days = end.getDate() - start.getDate();
+
+                    if (days < 0) {
+                        months--;
+                        days += new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+                    }
+                    if (months < 0) {
+                        years--;
+                        months += 12;
+                    }
+
+                    $('#totalService').val(years + " Years " + months + " Months " + days + " Days");
+                } else {
+                    $('#totalService').val("");
+                }
+            }
+        }
+
+        calculateServicePeriod();
+
+        $('#dateOfRelieving').on('change', function () {
+            calculateServicePeriod();
+        });
+      
+
+        // Tab click handler
+        $(".module-tab-btn").on("click", function () {
+            var moduleId = $(this).data("module-id");
+            //console.log("Clicked module ID:", moduleId);
+
+            $(".module-form").removeClass("active").hide();
+            $("#module-form-" + moduleId).addClass("active").fadeIn(200);
+
+            $(".module-tab-btn").removeClass("active");
+            $(this).addClass("active");
+        });
+
+        // Activate first tab by default
+        if ($(".module-tab-btn").length > 0) {
+            $(".module-tab-btn:first").click();
+        } else {
+          
+        }
+
+        // Cancel button handler
+        $("#btnCancel").on("click", function () {
+            if (confirm("Are you sure you want to cancel?")) {
+                window.location.href = '@Url.Action("UndertakingFormEmpList", "UndertakingForm")';
+            }
+        });
+     
+       function onDropdownChange(selectElement) {
+        var $select = $(selectElement);
+        var fieldId = $select.data('fieldid');
+           var optionValue = $select.val();
+
+           //console.log(selectElement, "selectElement");
+
+        $.ajax({
+            url: '/UndertakingForm/GetSubFields',
+            type: 'GET',
+            data: { fieldId: fieldId, optionValue: optionValue },
+            success: function (response) {
+                if (response.success) {
+                    var container = $('#subfieldsContainer_' + fieldId);
+                    container.empty();
+
+                    response.options.forEach(function (sub) {
+                        var html = '<div class="ms-4 mb-3">';
+                        html += '<label class="form-label">' + sub.SubFieldName + '</label>';
+
+                        if (sub.SubFieldType === "checkbox") {
+                            html += '<div class="form-check">';
+                            html += '<input type="checkbox" class="form-check-input" name="subfield_' + sub.SubFieldId + '" '
+                                + (sub.SubFieldValue === "True" ? "checked" : "") + ' />';
+                            html += '</div>';
+                        }
+                        else if (sub.SubFieldType === "text") {
+                            html += '<input type="text" class="form-control" name="subfield_' + sub.SubFieldId + '" value="' + (sub.SubFieldValue || '') + '" />';
+                        }
+                        else if (sub.SubFieldType === "date") {
+                            var dateVal = "";
+                            if (sub.SubFieldValue) {
+                                var d = new Date(sub.SubFieldValue);
+                                if (!isNaN(d.getTime())) {
+                                    var month = ("0" + (d.getMonth() + 1)).slice(-2);
+                                    var day = ("0" + d.getDate()).slice(-2);
+                                    dateVal = d.getFullYear() + "-" + month + "-" + day;
+                                }
+                            }
+                            html += '<input type="date" class="form-control" name="subfield_' + sub.SubFieldId + '" value="' + dateVal + '" />';
+                        }
+                        else if (sub.SubFieldType === "Select (Dropdown)") {
+                            html += '<select class="form-control" name="subfield_' + sub.SubFieldId + '">';
+                            if (sub.SubOptions && sub.SubOptions.length > 0) {
+                                sub.SubOptions.forEach(function (sopt) {
+                                    html += '<option value="' + sopt.OptionValue + '" '
+                                        + (sopt.OptionValue === sub.SubFieldValue ? "selected" : "") + '>'
+                                        + sopt.OptionName + '</option>';
+                                });
+                            } else {
+                                html += '<option value="' + (sub.SubFieldValue || '') + '" selected>'
+                                    + (sub.SubFieldValue || '') + '</option>';
+                            }
+                            html += '</select>';
+                        }
+                        else {
+                            html += '<input type="text" class="form-control" name="subfield_' + sub.SubFieldId + '" value="' + (sub.SubFieldValue || '') + '" />';
+                        }
+
+                        html += '</div>';
+                        container.append(html);
+                    });
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Error fetching subfields:', error);
+            }
+        });
+    }
+
+
+        $('.find-subfields').on('change', function () {
+       
+        onDropdownChange(this);
+    });
+
+
+        $('.select-dropdown').each(function () {
+            var $dropdown = $(this);
+            var fieldId = $dropdown.data('fieldid');
+
+            var selectedValue = $dropdown.attr("data-selected");
+
+            //console.log(selectedValue, "selectedValue");
+
+            // AJAX call to fetch options
+            $.ajax({
+                url: '/UndertakingForm/GetDropdownOptions',
+                type: 'GET',
+                data: { fieldId: fieldId },
+                success: function (response) {
+                    $dropdown.empty();
+                    //console.log("Response:", response);
+
+                    if (response && response.success) {
+                        if (response.options && response.options.length > 0) {
+                            $.each(response.options, function (index, opt) {
+                                //console.log("Option:", opt);
+
+                                $dropdown.append(
+                                    `<option value="${opt.OptionId}">${opt.OptionName}</option>`
+                                );
+                            });
+
+                            //$dropdown.prop("selectedIndex", 0).trigger("change");
+                            if (selectedValue) {
+                                $dropdown.val(selectedValue).trigger("change");
+                            } else {
+                                $dropdown.prop("selectedIndex", 0).trigger("change");
+                            }
+                        } else {
+                            $dropdown.append('<option value="">No options</option>');
+                        }
+                    } else {
+                        let msg = response && response.message ? response.message : "No options found";
+                        $dropdown.append(`<option value="">${msg}</option>`);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    //console.error("Error:", status, error);
+                    $dropdown.empty().append('<option value="">Error loading</option>');
+                }
+            });
+
+        });
+
+        $('.select-dropdown').on('change', function () {
+            var fieldId = $(this).data('fieldid');
+            var value = $(this).val();
+
+        });
+    });
+
+
+    $('#btnUpdate').on('click', function () {
+        updateFormData();
+    });
+    function updateFormData() {
+        var request = {
+
+            id: $("#formid").val(),
+            employeecode: $("#employeeCode").val(),
+            employeename: $("#employeeName").val(),
+            employee_email: $("#employeeEmail").val(),
+            designation: $("#designation").val(),
+            department: $("#department").val(),
+            last_place_of_posting: $("#lastPlaceOfPosting").val(),
+            date_of_appointment: $("#dateOfAppointments").val(),
+            mobile_no: $("#mobileNumber").val(),
+            alternate_contact_no: $("#alternateContactNumber").val(),
+            personal_email_id: $("#personalEmail").val(),
+            permanent_address: $("#permanentAddress").val(),
+            current_address: $("#currentAddress").val(),
+            date_of_relieving: $("#dateOfRelieving").val(),
+            total_period_of_service: $("#totalService").val(),
+            separation_id: $("#separationType").val(),
+            Modules: []
+        };
+        // Iterate through each module (tab-pane)
+        $(".tab-pane").each(function () {
+            var moduleId = $(this).attr("id").replace("module-form-", "");
+
+            console.log(moduleId, "moduleId");
+
+            var fields = [];
+
+            // Collect main fields (excluding subfields)
+            $(this).find("input, select, textarea").not(".subfields input, .subfields select, .subfields textarea").each(function () {
+                var $el = $(this);
+                var fieldValue = "";
+                if ($el.attr("type") === "checkbox") {
+                    fieldValue = $el.is(":checked") ? "True" : "False";
+                } else {
+                    fieldValue = $el.val() || "";
+                }
+
+                var fieldObj = {
+                    FieldId: parseInt($el.data("fieldid")) || 0,
+                    FieldName: $el.data("fieldname") || "",
+                    FieldTypeName: $el.data("fieldtype") || "text",
+                    SortOrder: parseInt($el.data("sort-order")) || 0,
+                    IsMandatory: $el.data("ismandatory") === true || $el.data("ismandatory") === "true",
+                    FieldValue: fieldValue,
+                    Options: []
+                };
+
+                console.log(fieldObj, "fieldObj");
+                console.log(fieldObj.FieldName ,"fieldObj");
+
+
+                // Handle dropdowns with subfields
+                if ($el.hasClass("dynamic-dropdown")) {
+                    var selectedOption = $el.val();
+                    if (selectedOption) {
+                        var optionObj = {
+                            OptionId: parseInt(selectedOption) || 0,
+                            OptionName: $el.find("option:selected").text() || "",
+                            OptionValue: selectedOption,
+                            IsMandatory: fieldObj.IsMandatory,
+                            SubFields: []
+                        };
+
+                        // Collect subfields for the selected option
+                        $(`#subfieldsContainer_${fieldObj.FieldId} input, #subfieldsContainer_${fieldObj.FieldId} select, #subfieldsContainer_${fieldObj.FieldId} textarea`).each(function () {
+                            var $sf = $(this);
+                            var subFieldValue = $sf.attr("type") === "checkbox" ? $sf.is(":checked") : $sf.val() || "";
+
+                            optionObj.SubFields.push({
+                                SubFieldId: parseInt($sf.attr("name").replace("subfield_", "")) || 0,
+                                SubFieldName: $sf.data("subfieldname") || $sf.attr("name") || "",
+                                SubFieldType: $sf.data("subfieldtype") || $sf.attr("type") || "text",
+                                SubFieldTypeId: parseInt($sf.data("subfieldtypeid")) || 0,
+                                IsMandatory: $sf.data("ismandatory") === true || $sf.data("ismandatory") === "true",
+                                SubFieldValue: subFieldValue
+                            });
+                        });
+
+                        fieldObj.Options.push(optionObj);
+                    }
+                }
+
+                fields.push(fieldObj);
+            });
+
+            $(this).find("table[data-fieldtype='readonlytable']").each(function () {
+                var $table = $(this);
+                var rows = [];
+
+                $table.find("tbody tr").each(function () {
+                    var row = {};
+                    $(this).find("td").each(function (i) {
+                        var header = $table.find("thead th").eq(i).text().trim();
+                        row[header] = $(this).text().trim();
+                    });
+                    rows.push(row);
+                });
+
+                fields.push({
+                    FieldId: parseInt($table.data("fieldid")) || 0,
+                    FieldName: $table.data("fieldname") || "",
+                    FieldTypeName: "readonlytable",
+                    SortOrder: parseInt($table.data("sort-order")) || 0,
+                    IsMandatory: $table.data("ismandatory") === true || $table.data("ismandatory") === "true",
+                    FieldValue: JSON.stringify(rows),
+                    Options: []
+                });
+            });
+
+            // Add module to request
+            request.Modules.push({
+                module_id: parseInt(moduleId) || 0,
+                Fields: fields
+            });
+        });
+
+        console.log("Request Data:", request);
+
+        $.ajax({
+            url: "/UndertakingForm/UpdateExitForm",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(request),
+            success: function (response) {
+                console.log("Response:", response);
+                alert(response.Message);
+            },
+            error: function (xhr, status, error) {
+                alert("Error saving form data: " + error);
+                console.error("Error:", xhr.responseText);
+            }
+        });
+    }
+
+
+</script>

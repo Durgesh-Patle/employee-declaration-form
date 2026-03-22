@@ -1,0 +1,108 @@
+﻿@model EDF.Web.Models.QuaterlyLabourCompliance.RegionMasterModel
+
+@{
+    ViewBag.Title = "Edit Region Master";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mt-4">
+    <div class="card" style="width:994px">
+        <div class="card-body">
+            <h5 class="card-title">Edit Quarterly Labour Compliance Region</h5>
+            <hr>
+
+            <form id="editRegionForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="region_id" value="@Model.Id" />
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="zone_name" class="form-label">Zone Name</label>
+                        <select class="form-select" id="zone_name" name="zone_name" required>
+                            <option value="">Select Zone</option>
+                            @foreach (var zone in ViewBag.GetZoneList)
+                            {
+                                <option value="@zone.zone_code" @(zone.zone_code == Model.Zone_Code ? "selected" : "")>
+                                    @zone.zone_name
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="region_name" class="form-label">Region Name</label>
+                        <input type="text" class="form-control" id="region_name" name="region_name"
+                               value="@Model.Region_Name" placeholder="Enter region name" required>
+                    </div>
+                </div>
+
+                <div class="d-flex">
+                    <button type="button" class="btn btn-primary me-2" id="btnUpdate">Update</button>
+                    <button type="button" class="btn btn-danger" id="btnCancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        $("#btnUpdate").click(function () {
+
+            var regionId = $("#region_id").val();
+            var zoneCode = $("#zone_name").val();
+            var regionName = $.trim($("#region_name").val());
+
+            if (zoneCode === "") {
+                alert("Please select a Zone.");
+                $("#zone_name").focus();
+                return false;
+            }
+
+            if (regionName.length < 2) {
+                alert("Region Name is required and must be at least 2 characters.");
+                $("#region_name").focus();
+                return false;
+            }
+
+            var model = {
+                Id: parseInt(regionId),
+                Zone_Code: zoneCode,
+                Region_Name: regionName
+            };
+
+            $.ajax({
+                url: '@Url.Action("UpdateRegionMaster", "QuaterlyLabourComp")',
+                type: "POST",
+                data: JSON.stringify(model),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (response) {
+                    if (response.Status) {
+                        alert(response.Message);
+                        window.location.href = '@Url.Action("RegionMasterList", "QuaterlyLabourComp")';
+                    } else {
+                        alert(response.Message || "Failed to update region.");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error(xhr, status, error);
+                    alert("Something went wrong while updating the region!");
+                }
+            });
+        });
+
+        $("#btnCancel").click(function () {
+            if (confirm("Are you sure you want to cancel?")) {
+                window.location.href = '@Url.Action("RegionMasterList", "QuaterlyLabourComp")';
+            }
+        });
+    });
+</script>

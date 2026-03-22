@@ -1,0 +1,100 @@
+﻿<!--
+File: initial_cm_reminder.html
+Subject: Quarterly Labour Compliance Reminder - {{QUARTER}}
+Usage: Replace {{CM_NAME}}, {{QUARTER}}, {{FORM_LINK}} dynamically before sending.
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quarterly Labour Compliance Reminder</title>
+    <!--<style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        .container {
+            background-color: #ffffff;
+            max-width: 600px;
+            margin: 30px auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 25px;
+            line-height: 1.6;
+        }
+
+        h2 {
+            color: #0d6efd;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            margin: 10px 0;
+        }
+
+        ul {
+            margin: 10px 0 10px 20px;
+        }
+
+        a.button {
+            display: inline-block;
+            background-color: #0d6efd;
+            color: #fff !important;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .footer {
+            font-size: 13px;
+            color: #555;
+            border-top: 1px solid #eee;
+            margin-top: 25px;
+            padding-top: 10px;
+        }
+    </style>-->
+</head>
+<body>
+    <div class="container">
+        <h3>Dear {{CM_NAME}},</h3>
+
+        <p>
+            This is to formally remind you that the <strong>Quarterly Labour Compliance Reporting Form</strong>
+            for the period <strong>{{QUARTER}}</strong> is still pending submission from your end.
+        </p>
+
+        <p>As per the compliance protocol, it is mandatory for every Chief Manager to:</p>
+        <ul>
+            <li>Select the relevant quarter from the date picker.</li>
+            <li>Open the Quarterly Compliance Reporting Form.</li>
+            <li>Tick all the required to-do pointers as per the form.</li>
+            <li>In case of a cluster, ensure forms are submitted for all UFCs under your jurisdiction.</li>
+        </ul>
+
+        <p>
+            Kindly submit the form at your earliest convenience by clicking the link below:
+        </p>
+
+        <p>
+            <!--Open Compliance Form-->
+            <a href="{{FORM_LINK}}" class="" target="_blank">Open Compliance Form</a>
+        </p>
+
+        <p>
+            Regards,<br>
+            <strong>Human Resources</strong>
+        </p>
+
+        <div class="footer">
+            <p>This is an automated reminder. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

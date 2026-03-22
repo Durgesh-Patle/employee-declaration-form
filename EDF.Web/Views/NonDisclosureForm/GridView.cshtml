@@ -1,0 +1,79 @@
+﻿@model IEnumerable<EDF.Web.Models.NonDisclosureFormModelRpt>
+
+@{
+    ViewBag.Title = "GridView";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+
+    .active-button.focus, .active-button:focus, .active-button:hover {
+        color: #e4c6b1 !important;
+        text-decoration: none;
+    }
+</style>
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+<div class="bg-white p-3">
+    <div class="row pt-2 pb-2">
+        <div class="col-md-12">
+            <h4><b>Non-Disclosure Obligation  Agreement List</b></h4>
+            <hr />
+        </div>
+    </div>
+
+    <br />
+
+    <div>
+        <table class="table table-sm small" id="tblNondisclosure" cellspacing="0" width="100%">
+
+
+            <thead>
+                <tr>
+                    <th scope="col">ECode</th>
+                    <th scope="col">Employee Name</th>
+                    <th scope="col">Designation</th>
+                    <th scope="col">Department</th>
+                    <th scope="col">Submitted Date&Time</th>
+
+                    @*<th scope="col">As On Date</th>*@
+                    <th scope="col">Is Submitted</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+
+                    <tr>
+                        <td>@item.employee_code</td>
+                        <td>@item.employee_name</td>
+                        <td>@item.designation</td>
+                        <td>@item.department</td>
+
+                        <td>@item.created_date1</td>
+                        @*<td>@item.asondate</td>*@
+                        <td>@item.is_submitted</td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+<script>
+
+    $('#tblNondisclosure').DataTable({
+        searching: true,
+        scrollX: true,
+        scrollY: true,
+        aLengthMenu: [
+            [5, 10, 50, 100, -1],
+            [5, 10, 50, 100, "All"]
+        ],
+        iDisplayLength: 5
+    });
+</script>

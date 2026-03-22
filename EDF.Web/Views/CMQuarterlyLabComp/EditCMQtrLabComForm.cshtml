@@ -1,0 +1,1102 @@
+﻿@model EDF.Web.Models.QuaterlyLabourCompliance.QuaterlyLabourComplianceModel
+
+@{
+    ViewBag.Title = "EditCMQtrLabComForm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var ufcList = ViewBag.GetUFCList as List<string>;
+}
+<style>
+    .section-card {
+        background: #f9fbfd;
+        border: 1px solid #dee2e6;
+        border-radius: 2px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        transition: all .2s ease;
+    }
+
+        .section-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+        }
+
+    .contract-agency {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 2px;
+        padding: 20px;
+    }
+
+    .add-agency-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+        background: #198754;
+        color: #fff;
+        border: none;
+        padding: 8px 16px;
+        transition: .2s;
+    }
+
+        .add-agency-btn:hover {
+            background: #157347;
+        }
+
+    #selectedQuarter {
+        color: #d63384;
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+
+    .uploaded-file {
+        display: block;
+        margin-top: 4px;
+        color: #28a745;
+        font-size: .85rem;
+    }
+
+    .status-box {
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        border-radius: 5px;
+        padding: 12px 15px;
+        margin-top: 15px;
+        color: #856404;
+        font-size: 14px;
+    }
+
+        .status-box span.status-approved {
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .status-box span.status-rejected {
+            color: #721c24;
+            font-weight: 600;
+        }
+
+        .status-box .remarks {
+            display: block;
+            margin-top: 5px;
+            font-style: italic;
+            color: #495057;
+        }
+
+    .form-header {
+        border: 1px solid black;
+        background: white;
+        padding: 10px;
+        margin-bottom: 20px;
+    }
+
+        .form-header table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .form-header td:first-child {
+            width: 20%;
+            vertical-align: top;
+        }
+
+        /*        .form-header img {
+            width: 100px;
+            height: auto;
+        }*/
+
+        .form-header h5 {
+            margin: 0;
+            color: #000;
+            font-weight: bold;
+        }
+
+    .employee-details {
+        border: 1px solid #ccc;
+        padding: 15px;
+        background: #f9f9f9;
+        margin-bottom: 20px;
+    }
+
+        .employee-details .row > div {
+            margin-bottom: 10px;
+        }
+
+        .employee-details label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .employee-details input {
+            border: 1px solid #ddd;
+            background: white;
+            padding: 5px 8px;
+        }
+</style>
+<div class="container" style="width:1000px;">
+    <h4 class="fw-bold mb-3">Edit Quarterly Labour Compliance Form - @Model.FYYear</h4>
+
+    <!-- UFC Dropdown -->
+    @*@if (ufcList != null && ufcList.Any())
+        {
+            <div class="mb-4 col-md-3">
+                <label class="form-label fw-bold">Select UFC:</label>
+                <select id="ufcSelect" class="form-select" style="max-width:300px;">
+                    <option value="">-- Selected UFC --</option>
+                    @foreach (var ufc in ufcList)
+                    {
+                        <option value="@ufc" @(ufc == Model.Zone ? "selected" : "") disabled>
+                            @ufc
+                        </option>
+                    }
+                </select>
+            </div>
+        }
+        else
+        {
+            <p class="text-danger">
+                Not Assign UFC For Quarterly Labour Compliance Form!
+            </p>
+        }*@
+
+
+    <!-- Quarter -->
+    @*<div class="mb-4">
+            <label class="form-label fw-bold">Selected Quarter:</label>
+            <input type="text" id="selectedQuarterInput" class="form-control fw-bold" value="@Model.SelectedQuarter" readonly style="max-width:300px; color:#0056b3;">
+        </div>*@
+
+    <div class="row">
+        <!-- Selected UFC -->
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Selected UFC:</label>
+            <input type="text"
+                   id="selectedUFCInput"
+                   class="form-control"
+                   value="@Model.Zone"
+                   readonly>
+        </div>
+
+        <!-- Selected Quarter -->
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Selected Quarter:</label>
+            <input type="text"
+                   id="selectedQuarterInput"
+                   class="form-control"
+                   value="@Model.SelectedQuarter"
+                   readonly>
+        </div>
+    </div>
+
+
+    @*<div class="mb-4 col-md-3">
+            <label class="form-label fw-bold">Select Quarter:</label>
+            <select id="quarterSelect" class="form-select" style="max-width:300px;">
+                <option value="">-- Select Quarter --</option>
+            </select>
+        </div>*@
+
+    <input type="hidden" id="fyText" />
+
+    <div class="col-md-12 mt-2" id="complianceForm">
+        <!-- Form Header Matching Image -->
+        <div class="form-header">
+            <table>
+                <tr>
+                    <td>
+                        <img src="data:D:\Kiran_cylsys\Medical R Project\Project1\MedicalR\Includes\img;base64,/9j/4AAQSkZJRgABAgAAZABkAAD/7AARRHVja3kAAQAEAAAAMwAA/+4AIUFkb2JlAGTAAAAAAQMAEAMDBgkAAAdFAAANvgAAE/j/2wCEAAgFBQUGBQgGBggLBwYHCw0KCAgKDQ8MDA0MDA8RDA0NDQ0MEQ8REhMSEQ8XFxkZFxciISEhIiYmJiYmJiYmJiYBCAkJEA4QHRQUHSAaFRogJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJv/CABEIAEEAmQMBEQACEQEDEQH/xADtAAACAgMBAQAAAAAAAAAAAAAABwUGAQIEAwgBAAEFAQEAAAAAAAAAAAAAAAABAgMEBQYHEAAABgEDAwMDBAMAAAAAAAAAAQIDBAUREhQGECAyMRMWQCEVIiU1BzBCJBEAAgEDAgIGBwYEBQUAAAAAAQIDABEEIRIxE0FRYXEiMhCRobHRFAUggUKyIzNScpLCQMHhojTiU5MVNRIAAgEBBgQFBAMAAAAAAAAAAAERIRAgMUFhAkBRgSKRobHREjBg8DLhkiMTAQACAgEDAgcBAQEAAAAAAAEAESExQVFhcRCBIPCRobHB0UDh8f/aAAwDAQACEQMRAAAAf4U7B2uGCxqq7Igpu1KF6JzmFbgMqmEUVMABgTKLeKTrJWWwVnALHj+rg47HlIR2pUlMm3203p/27iMKzAZEAn65PVymXkf3OvRPQMY2a5hZ7rNUcAseP6yp3krPWZXjPHOYN618drKD27h3pgtXem21U1jZUa2RJ0tEruRMzLkQnQMamS9uZDwAFhx/W1ieWqdpicGlVu3Bb0xiXFJ7Xw31Nygj96NmZbqlcSYgMoqs12fTnLTfKHWxNrIe28h4ACw4/ra3JPWOwyNmktjXLDzWgo/bOE+q+TWtWW2mq5ObUdmqrYKzlXrRvrn5fkvr429jvbeQ4ABYcd10RUuxO5R57UU/zl/ohFD7dw1nrMlYjgeQ056IWqoVS4lhquot8cOM5uZDgAK490ZIASkSx8rdgmGNj5U7GLshHyJ3MWJlbLwu8nJ1MXhkLJXUABa6LZ2Bedx0tKZdZKwro474yrWm2eo/glba6j/BUpl5vbGdbHSca3OmoAAAAAAAAAAAAAAAAAAAAH//2gAIAQIAAQUBDslSVbtQ3ahu1DdqG7UNukbZI2yRtkjbJG2SNskbZI2yRtkh1okg0dX/ADbaU4aWFqXNh+yFsrSQLtW4SQ29qM/TDgR6SDBq6v8AnFaQoblJrlSGxJSTvQgt5RGyozS84olMLNQUs1BKjINrM0e+sJ9JXY/5ofc0xY7xEthWFrfYUo8ggr1Y8H/KMJPrGL7r8QXpJ7H/ADjmnVtTBRFCWjQkEFeqHjSRnkRvST5NuaDUvU30k9j/AJhqZpI55BSzUZggtklAo6QphJhCCSFtkobZI0Fjbp6Sew2vsbBEa2NIW1pP2P0rY0j7g0qIvuCyYSkzNOTNScD7giUYLJhaDLsJSTS4vUpxZGp5WpSXiIe6WVrThSyNBOpDaiIvcLU0ZEpTmTW4kE7gJcIOrI/p/wD/2gAIAQMAAQUBDbBGnapG1SNqkbVI2yeuRkZGRkZGRkEfYx4KURA1kRMvawSiPof+IuxjwdUZD2j0tNqDeU9D6kD6mMdC7GPA0Jy84jJOECJCyCuhggYIH2F2MeC8494gbxBpWowroZdDBAy7C7GPALayPYBFjoZ9M9meme7UY1mNZglGNZjX9CQIYGOuOmAYwMDH1P8A/9oACAEBAAEFARNuJTEv5BNHyCcPkE0fn5oK+mZPntzn59cj59cj57cj59cj57dD57dD57dD59cD57dDjXI5li3Hs3F9bU/3F+QzHbXKYRHq7LeE3JjurTnKvLAwMDApqKXbu3PE/wAVWRiRut3w7NkbKrHgrK3Go9e4lPS1/kbCTJaLYulFgQpeYC3Ixl5K9ari1E/W8pgQoNrxSgqZ9Xy+nrK5NfS11ac6viWDF1VwY/JfiHHMz0NInf134dbY/wBxciwvdnza81tzI/uNN1c6O2WAsVyNFdy49XIeGN6OP8/V/wBPA/cVC544tFfUGty4/wBpCtT/APXnh1tv5GYl02TsGwdg0K9033i8lCCtC4VtxSDZTI0dmOxz1X7nwM0/ib+kTcRYdYmDy8vVw/1/134dbb+REitQ46moPLbTbaUkWTxqquT2tY1I5xdPNwuWW0KNaW0qzfq7mdVunz63w3by0Wfzi9BmQ/rvGjq3aRHrVm/jSKurvotkdPYQ7WE3f1i7env62zbI6lS49hRSJ5u0qUSXKeIVlPq4MWxXAgQa2xjzlpeplJkTKGOby6phintoM93rKrb6Lb09RIrqGgq5sHjvF62VX01hxe2fW1x2amBVVFyVrWVM2LyR/jd8pm9q7ebLPj9l+F5FDlzaavoWIUOt4/dtqlcalvuWVFPXF4zVzoJ/Tf/aAAgBAgIGPwEaMjK3L67I21Z8I7hNV2v1JahP6EWZiuslvcmuSmDa9zXyU7X1wf5gJSnDnw9z57tze7RTtWk+tuJUoOSpQbzMbFcZ8Nsxpmd8JZUU9TtddUjPb6e152u1XGVUz0qL/Na92PsLsWtcfYh7UtzfOafmedyLrdquOyHL5dzUGD/uyXV3qFTMjK1XJ5kUMiCbZuQY3K3EnkSSSjp5m18hxmxLMT0NRvmS7HqbdB6ijh//2gAIAQMCBj8BJ4RFScjXgUYJjSzr/A/AiKefAIllKlVTqc+ARQ/byP28jGVwCspC6GXh9mf/2gAIAQEBBj8BqSFQm1DYXvfhevKntryp6jXlT215U9taqnto/pwaEjg3Qe+v24PU3xryQepvjXkg9TfGvJB6m+NeSD1N8a8kHqb415IPUfjXCD1H415YfUfjWQclULo0aQqmly+463v/AA0rOq8pthuu4FRLpG1mGqk9Ppn7x+UVzZm2R8C1uF+u1HJL3gGu5db9g7aZHG2ZSTt606PV000cTh3TzBdbd5oU3eff9l48dkj5QBdpL214WtXzb5POm3qmwLZfF2nWod9uXzY9+7ht3C9+y1ebA/pj+FZTQbeSZpOVs8uzd4dtui1ZbR2EsUkTpfhwkUg96kihCsZgg/T5u5lbdy7cNo/FYXPs9M/ePyitqRRSxyCxWSTaW6wAanihR+VLtmiUjUNH5oz29R6akblsu5DEu4EaydJ7FGppcWKFEhJ0aZwkrn+LZ7h6H7295rGmmxg0skSs7bm1JHHjXy+HHyoljUstyfEb669lGfMg5svNdQ1yPCOA0rEGFDymmZ9+pNwoHX2mnOHDyTKAHNyb276+Xy4+bFuDbbkajgdKx8GCLZjOYd8dzrvazceyv+Gv9TfGshIRtiSWRY16lDEAVnd8X9/2J+8flFNkzqrPbzSahQOq+gonHDSyk+NizhLdSgGhzoyYvxbHfd91zVlCzqoC3P7i9Vz5r0q3Omlzx++n7295rFXqhj/KKyOwRj/aKhP/AHHkf1sawk6o5T6yorKd2Z7ygDcSeC9tYwRmTdNqVJHBT1VhbiWJnj1Y3OmvE+iVuuRz/uNZ3fF/f9ifvH5RV4nMZQ7mKruJUcVAp9uaw3ftfpHwdfHzffTbcxluLR/pk7W6T291GRJmliRdrAptG8njf/Lo9D97e+oGQ3Roksfur5t5JIZGAWXlkeK2g43se6kx4F2xRDYijoA0rHXqgv63/wBKmA8wna/9ItSQ80wPE+9Xtu7CCKxcFZDPyZAWcgDXlluA6vQ38ze81m98X9/2J9fxD8o9HMjMce79wGJX3Hr1tQvLHbp/QS5XqvQSMBIxwA4ehtfxH31yIXSXHHlilG4L/KQQRRROTj3/ABxqS33FyR7KXGhaIxpfV1LMSTuJLbtdaE+UU5iLsGwbRa9+s9dNJiSAb/3I2G5GtwuNPZWkeMD17XPs31/7MMhyyxa5F1uwt5b9VeaD/wAf/VV78dazrdcX9/2Mr6fyTzMRA8khA2m4BsOnppfqOPgSzI0hj5aIpcW4udeFFosCVMcKzfMMi8vw/huDxoZkUHLQsyBXAv4TbovUv0wwlHi33lIXZ+mAT28KnlSLkRYwUu8oUCzX19lRoBAXnG+IWW7jrXrqTAhWNsiHzeAWJHEKbakdNqeQnHCRNskbw2Vv4T20pyeRDv8ALv2i/dUOTyFnjyJEij5aqfPwPdU2ZJjqyQLuYKq3Pdev/mSY8JTeMiWNBGR3io2UwFZztiI2+Jh0L10wnkx4ihCsG2ggnUAivmJuTHBoeY20Lrw1rKTDj2x47KvNAG2S99Vt0fYzsvAiiyY/qCBbs+wx2G3p40MEkSZAR720G576V8nMoXK2yeEG4u3DWocXJULOpYuAb+Zr8RWRNEFSebNlIfcP+NKmy/v0r6zioqR/OHZiXNwUVNq7rcL1gZOZBHDBg4zY6hXDHha57+yszJbGj+UyDujnBF004KvHxHjWXgrDC2PkZYyTLuFyL8Nvd10iRhTgckqduwSb7HizgnadPLX0jC2LzMTIWXJG4WABZjbr41k4uKA08osoJsOPXTrCCuTPDskLOzLut1E2Gp6K+lw5EMSY302Z3LK4LNuB8Vu+vrc7QRvPl7RgsSLjTU3/AA19IMEUeQ300LzMWQ2RjsC3vw8JFZr5iJG+VNzFWM3UDqHd/h//2gAIAQIDAT8QgACidiOxHZJ2CPTgYMuj8TuM7jO4zuM7jO4zuM7zO4xQp8wON/zfr99+iVG7N/iABR8OK7vYiJGAX9314gJ2heL9tx1NDwfj4SReZhxRL2rdM+bctm3RAEvSP6g7u3P39fl+CO2Xu63QrDMpQaTV7dTlAGKLpHGh5WD6wZJDTh/Ry65jqaHg/EShhcuStuVpUVFrLolNa6itqmJBwv0DUruibe74B9f9EonHRunrWX9QyIZgL70t6+nD98RKqi3Rv4OHaWFrecamp4PxHb8zV7x2/aHHs/cAEDiAu+kqUdPTV4Jv7vg+7/RBVKii2gtN8Q3kr/o/4mwanwuDWnU3BO4gSzsqDqaHg/ECK+srioiV2w5+Zo8RrKuJQVf99DRN/d8CPf8A0SyNX17FB0lBq/jQPWo0VTl3FiaHg/EStw9oJzbEbbglQDUd77ItN5/rKm/u+AqsIsOkDbLpCuBGoqUy+CDc9+IAV0ytcw6rY2Lqi4RB3H4l6DEz3iaQWBqLuAnV8DwJ+UDopU2oKaJVDoH0NxRGeX1lCStkuA04lmxspLc8vav7PGiEFaCJc6uKuLZIYFtbQjezr95QrYOf8/8A/9oACAEDAwE/EIOS2/2dxndZ3GdxneYqLLZaWlpaWlpaW9C/UfJ3gNqiZrgAjgfj53FkEU9Nny/E4jLPVXr8jzMEAerVxABqg7Vv5bl5UmNu/wDIqSDuaXeozd8sCOGC5jAqVc2lOkPhD5O8vCL6vEyl1zlqX/sG35mD0D6/2VRNnyw1Npr6Tv0h6HwvkeYdiq7XjpHJW2uj+zLrhjof34mQEBTis9f+cemz5YagMCpv6bJzXofC+w/foLvI3g3Bcv0ddIAoKIsyPlg1LQaly6lpfPoGHwAYtmC7YJyxXLMlWwTyzEsupiNEUCNBBviYikxBv4KYFEFENEY5QGBmKyRJpBZDCCxOUTUD/P8A/9oACAEBAwE/EIssdRgTnT3n/i/1G6sPyczQfZ/qGu2u39Row3oW/MGOADpIfCSNOjTrdr0mQ9M38ovG6SYa5htcwuAtfAMtHC1wSgVVVErk9SMPf5gAyAskWBgaL5g9i5HiQ5OIJQcjSuZ30g8OCylsFGMyxOe0B8nvBMtzDLXpA4O4AaUFVxBV1Xp9stisQuOCLhfey+0egb7lRngdQGZgw6FRoEUvdwJnZOLuVpiLAiBOwEydrK+rNFsyxeZK50cxeGKFaVXxi2GkaV781IvkCqe0Hb0RXh3OfoQ4Xw54Zi3IlwpOuwbRQUhw4OWFWSXhBKXYdaFCDEJFeQ8QGbwwIg1YDjZ5Zho7PuMQ4haipIckS5hweSvcgVpoNlsz0CfKunwKJQgCgLgrAcD7sPppFYKAGuMVGC4sxYdaOGDA0L8HLod0LMKge1WMuXvMe+IQuKkPGf8AZv3HR4LwI/Et+ZLfaOzdx0q1ZrcWqZTURSoxMifTKl1DxAu3eWBl+tNPnXT4FsAHN1gMIH3hWbJSVsMkoaItop1Iw0LKrv1aluMLlI1blrjGp+kZlXY90DcwJsSspbgABNmOFi4DwehZor69Zm3N9VD2LqvIMSyIDEaUKWI9ZkyBop4YAsTVPJsr5d0+AFoHc4hQI2YzvmLk4w+3JSJkvCFS5WZA71NEbWAvPEEc3KsDy90EWhurLbXbtadCOS2KQ9aEiy2keyRCyt1Evg60rVyXBBoB5ImrOFDF1pn/AIB+YvYy30aAwYGZS4Ku+UKhaV5W38xK4OyvHwM+jbwIS2wciVEYUTUFPO5lIR8O4ZCmh4d7ropqGVNFnQxHkXXDEe1CC2WFoC7caEkKhLSrDvA+RhTuNp7Ul9IlD1LWOyPCVsWNvIzVy/X4LW2VopUZV+qo4oCBRRDAKSmdmYr3t9NxqyO0VFc5NYM2mZmfwCYC0IpuEgoxSKH3Fc/BXfdpR5Ggq8blj2M7bgF4LC5xqxNE1riA6XsRTpHcBkgiaiXfltmCoCAe40MpcX0UcJHPsEs3dpOiXBsXiPRWJVmC6C3bpEL96jdBeEWNo4xikL6P2SGDGabBbWNQKbc8XdMC7SX3/AAOgaUGesMptPA2my19IUiQsKgVqxV9YgSoJW6Gii1H+f8A/9k=" />
+
+                        @*<img src="~/Images/UTI_Logo.png" alt="UTI Logo" /> Add actual logo path if available*@
+                    </td>
+                    <td>
+                        <h5>
+                            CM Quarterly Compliance Form - FY @Model.FYYear - <span id="selectedQuarterHeader" style="color:#0001F9; font-weight:bold;">@Model.SelectedQuarter</span>
+                        </h5>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <!-- Employee Details - Styled to Match Image -->
+        <div class="employee-details">
+            <input type="hidden" id="formId" value="@Model.Id" />
+            <input type="hidden" id="employeeEmail" value="@Model.EmployeeEmail" />
+            <div class="row">
+                <div class="col-md-6">
+                    <label>Employee Code <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="employeeCode" value="@Model.EmployeeCode" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Employee Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="employeeName" value="@Model.EmployeeName" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Designation <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="designation" value="@Model.Designation" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Department <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="department" value="@Model.Department" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Location <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="location" value="@Model.Location" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Zone <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="zone" value="@Model.Zone" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Role <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="role" value="@Model.Role" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Regional Head Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="regionalHead" value="@Model.RegionalHeadName" data-regcode="@Model.RegionalHeadCode" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Zonal Head Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="zonalHead" value="@Model.ZonalHeadName" data-zoncode="@Model.ZonalHeadCode" readonly />
+                </div>
+            </div>
+        </div>
+        <hr />
+        <!-- 1. Shops & Establishment -->
+        <h4 class="mt-4 mb-3 fw-bold">Shops & Establishment Act</h4>
+        <div class="p-3 border rounded shadow-sm bg-light">
+            <label>Has the UFC registered within stipulated time?</label>
+            <select id="ufcRegistered" class="form-select">
+                <option value="">-- Select --</option>
+                <option value="Applicable">Applicable</option>
+                <option value="NotApplicable">Not Applicable</option>
+            </select>
+            <div id="validitySection" style="display:none; margin-top:10px;">
+                <label>Validity of S&E Certificate</label>
+                <select id="validityOption" class="form-select">
+                    <option value="">-- Select --</option>
+                    <option value="1">Date</option>
+                    <option value="2">Lifetime Validity</option>
+                    @*<option value="3">NA</option>*@
+                    <option value="3">Exemption</option>
+                </select>
+                <div id="dateSection" style="display:none; margin-top:10px;">
+                    <label>Enter Validity Date</label>
+                    <input type="date" id="validityDate" class="form-control">
+                    <small style="color:red; display:none;" id="dateError">Date must be in the future.</small>
+                </div>
+            </div>
+            <div id="uploadSNE" style="display:none; margin-top:10px;">
+                <label>Upload S&E Certificate (PDF / Image)</label>
+                <input type="file" id="sneCertificateFile" accept=".pdf,image/*" class="form-control">
+                <small id="sneUploaded" class="text-success d-block"></small>
+            </div>
+            <div id="uploadExemption" style="display:none; margin-top:10px;">
+                <label>Upload Exemption Certificate (PDF / Image)</label>
+                <input type="file" id="exemptionCertificateFile" accept=".pdf,image/*" class="form-control">
+                <small id="exemptionUploaded" class="text-success d-block"></small>
+            </div>
+        </div>
+        <!-- 2. Contract Labour -->
+        <h4 class="mt-5 mb-3 fw-bold">Contract Labor (Regulation & Abolition) Act</h4>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">
+                Is any contract labour agency engaged at the UFC?
+            </label>
+            <div>
+                <input type="radio" id="contractYes" name="hasContractor" value="Yes">
+                <label for="contractYes" class="me-3">Yes</label>
+
+                <input type="radio" id="contractNo" name="hasContractor" value="No">
+                <label for="contractNo">No (NA)</label>
+            </div>
+        </div>
+
+        @*<div class="section-card">
+                <p class="mb-4">Please mention the details of <strong>Contractual Employees</strong>:</p>
+                <div id="contractAgencyList"></div>
+                <button type="button" class="add-agency-btn mt-3" id="addAgencyBtn">+ Add Another Contract Agency</button>
+            </div>*@
+
+        <div id="contractSection">
+            <div class="section-card">
+                <p class="mb-4">Please mention the details of <strong>Contractual Employees</strong>:</p>
+                <div id="contractAgencyList"></div>
+                <button type="button" class="add-agency-btn mt-3" id="addAgencyBtn">
+                    + Add Another Contract Agency
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. POSH -->
+        <h4 class="mt-5 mb-3 fw-bold">Prevention of Sexual Harassment Act</h4>
+        <div class="p-3 border rounded shadow-sm bg-light">
+            <p>UFC to display POSH Flyer mentioning IC members details (Name, Designation, Contact Number & Email ID) & POSH Email ID. Details to be displayed in English, Hindi & Local Language.</p>
+            <div class="mb-3">
+                <label class="form-label">Is POSH Flyer Displayed?</label>
+                <div>
+                    <input type="radio" id="poshYes" name="poshDisplay" value="Yes"><label for="poshYes" class="ms-1">Yes</label>
+                    <input type="radio" id="poshNo" name="poshDisplay" value="No" class="ms-3"><label for="poshNo" class="ms-1">No</label>
+                </div>
+            </div>
+            <div id="poshUploadSection" style="display:none;">
+                <label class="form-label">Upload Image Displaying POSH Flyer</label>
+                <input type="file" accept="image/*" class="form-control mb-1" id="poshFlyerImage">
+                <small id="poshUploaded" class="text-success d-block"></small>
+            </div>
+        </div>
+        <!-- Child Labour -->
+        <h4 class="mt-5 mb-3 fw-bold">Child Labour (Prohibition and Regulation) Act</h4>
+        <div class="p-3 border rounded shadow-sm bg-light">
+            <p>UFC to display Child Labour Prohibition Flyer.</p>
+            <div class="mb-3">
+                <label class="form-label">Is Child Labour Prohibition Flyer Displayed?</label>
+                <div>
+                    <input type="radio" id="childLabourYes" name="childLabourDisplay" value="Yes"><label for="childLabourYes" class="ms-1">Yes</label>
+                    <input type="radio" id="childLabourNo" name="childLabourDisplay" value="No" class="ms-3"><label for="childLabourNo" class="ms-1">No</label>
+                </div>
+            </div>
+            <div id="childLabourUploadSection" style="display:none;">
+                <label class="form-label">Upload Image Displaying Child Labour Prohibition Flyer</label>
+                <input type="file" accept="image/*" class="form-control mb-1" id="childLabourFlyerImage">
+                <small id="childLabourUploaded" class="text-success d-block"></small>
+            </div>
+        </div>
+        <!-- Gratuity -->
+        <h4 class="mt-5 mb-3 fw-bold">Notice under Rule 4 of Payment of Gratuity (Central), Rules 1972</h4>
+        <div class="p-3 border rounded shadow-sm bg-light">
+            <p>UFC to display Notice under Rule 4 of the Payment of Gratuity (Central), Rules 1972.</p>
+            <div class="mb-3">
+                <label class="form-label">Is the Notice displayed?</label>
+                <div>
+                    <input type="radio" id="gratuityYes" name="gratuityDisplay" value="Yes"><label for="gratuityYes" class="ms-1">Yes</label>
+                    <input type="radio" id="gratuityNo" name="gratuityDisplay" value="No" class="ms-3"><label for="gratuityNo" class="ms-1">No</label>
+                </div>
+            </div>
+            <div id="gratuityUploadSection" style="display:none;">
+                <label class="form-label">Upload Image of the Notice</label>
+                <input type="file" accept="image/*" class="form-control mb-1" id="gratuityNoticeImage">
+                <small id="gratuityUploaded" class="text-success d-block"></small>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+
+                @if (Model.rh_is_approve == null || Model.rh_is_approve == false || Model.hr_is_approve == false || Model.zh_is_approve == false)
+                {
+                    <button id="btnUpdateForm" class="btn btn-primary me-2">Update</button>
+                    <a href="/CMQuarterlyLabComp/CMQuarterlyLabCompFormsList" class="btn btn-danger">Cancel</a>
+                }
+                else if (Model.rh_is_approve == null)
+                {
+                    <div class="status-box mb-3">
+                        Status: <span class="status-pending">Sent to Regional Head for Approval</span>
+                    </div>
+                    <a href="/CMQuarterlyLabComp/CMQuarterlyLabCompFormsList" class="btn btn-danger">Back</a>
+                }
+                else if (Model.rh_is_approve == true && Model.zh_is_approve == null)
+                {
+                    <div class="status-box mb-3">
+                        Status: <span class="status-pending">Sent to ZH for Approval</span>
+                    </div>
+                    <a href="/CMQuarterlyLabComp/CMQuarterlyLabCompFormsList" class="btn btn-danger">Back</a>
+                }  
+                else if (Model.zh_is_approve == true && Model.hr_is_approve == null)
+                {
+                    <div class="status-box mb-3">
+                        Status: <span class="status-pending">Sent to HR for Approval</span>
+                    </div>
+                    <a href="/CMQuarterlyLabComp/CMQuarterlyLabCompFormsList" class="btn btn-danger">Back</a>
+                }
+                else
+                {
+                    <div class="status-box mb-3">
+                        <strong>Status:</strong>
+                        @{
+                            string rhStatus = Model.rh_is_approve == true ? "Approved" : "Rejected";
+                            string hrStatus = Model.hr_is_approve == true ? "Approved" : (Model.hr_is_approve == false ? "Rejected" : "Pending");
+                            string rhRemarks = !string.IsNullOrEmpty(Model.rh_rejected_remarks) ? $" (Remarks: {Model.rh_rejected_remarks})" : "";
+                            string hrRemarks = !string.IsNullOrEmpty(Model.hr_rejected_remarks) ? $" (Remarks: {Model.hr_rejected_remarks})" : "";
+                        }
+                        <span class="@(Model.rh_is_approve == true ? "status-approved" : "status-rejected")">
+                            RH - @rhStatus@rhRemarks
+                        </span>
+                        |
+                        <span class="@(Model.hr_is_approve == true ? "status-approved" : (Model.hr_is_approve == false ? "status-rejected" : "status-pending"))">
+                            HR - @hrStatus@hrRemarks
+                        </span>
+                    </div>
+
+                    <!-- Back Button -->
+                    <a href="/CMQuarterlyLabComp/CMQuarterlyLabCompFormsList" class="btn btn-danger">Back</a>
+                }
+            </div>
+        </div>
+
+
+    </div>
+</div>
+<!-- ====================== SCRIPTS ====================== -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+/* ---------- 1. Show/Hide Logic (Shops & Establishment) - With Clearing ---------- */
+let sneCertificatePath = "", exemptionCertificatePath = "";
+$('#ufcRegistered').on('change', function () {
+    $('#validitySection, #dateSection, #uploadSNE, #uploadExemption').hide();
+    $('#validityOption').val('');
+    $('#validityDate').val('');
+    $('#dateError').hide();
+    if (this.value === 'Applicable') {
+        // Clear exemption if switching
+        exemptionCertificatePath = "";
+        $('#exemptionCertificateFile')[0].value = '';
+        $('#exemptionUploaded').html('');
+        $('#uploadExemption').hide();
+        $('#validitySection').show();
+    } else if (this.value === 'NotApplicable') {
+        // Clear SNE and validity
+        sneCertificatePath = "";
+        $('#sneCertificateFile')[0].value = '';
+        $('#sneUploaded').html('');
+        $('#uploadSNE').hide();
+        $('#uploadExemption').show();
+    } else {
+        // Clear all
+        sneCertificatePath = exemptionCertificatePath = "";
+        $('#sneCertificateFile, #exemptionCertificateFile')[0].value = '';
+        $('#sneUploaded, #exemptionUploaded').html('');
+    }
+});
+$('#validityOption').on('change', function () {
+    $('#dateSection, #uploadSNE, #uploadExemption').hide();
+    $('#validityDate').val('');
+    $('#dateError').hide();
+    if (this.value === '1') {
+        // Clear exemption
+        exemptionCertificatePath = "";
+        $('#exemptionCertificateFile')[0].value = '';
+        $('#exemptionUploaded').html('');
+        $('#uploadExemption').hide();
+        $('#dateSection, #uploadSNE').show();
+    } else if (this.value === '2') {
+        // Clear exemption and date
+        exemptionCertificatePath = "";
+        $('#exemptionCertificateFile')[0].value = '';
+        $('#exemptionUploaded').html('');
+        $('#dateSection').hide();
+        $('#uploadSNE').show();
+    } else if (this.value === '3') {
+        // Clear SNE and date
+        sneCertificatePath = "";
+        $('#sneCertificateFile')[0].value = '';
+        $('#sneUploaded').html('');
+        $('#dateSection').hide();
+        $('#uploadExemption').show();
+    } else {
+        // Clear all
+        sneCertificatePath = exemptionCertificatePath = "";
+        $('#sneCertificateFile, #exemptionCertificateFile')[0].value = '';
+        $('#sneUploaded, #exemptionUploaded').html('');
+    }
+});
+$('#validityDate').on('change', function () {
+    const sel = new Date(this.value);
+    const today = new Date(); today.setHours(0,0,0,0);
+    if (sel <= today) {
+        $('#dateError').show();
+        this.value = '';
+        // Clear SNE if invalid
+        sneCertificatePath = "";
+        $('#sneCertificateFile')[0].value = '';
+        $('#sneUploaded').html('');
+        $('#uploadSNE').hide();
+    } else {
+        $('#dateError').hide();
+        $('#uploadSNE').show();
+    }
+});
+/* ---------- 2. Yes/No Upload Sections (POSH, Child Labour, Gratuity) - With Clearing ---------- */
+let poshFlyerImagePath = "", childLabourFlyerPath = "", gratuityNoticePath = "";
+function toggleUpload(sectionId, value, pathVar, uploadedId, fileId) {
+    $(sectionId).toggle(value === 'Yes');
+    if (value === 'No') {
+        window[pathVar] = "";
+        $(fileId)[0].value = '';
+        $(uploadedId).html('');
+    }
+}
+$('input[name="poshDisplay"]').on('change', function () {
+    toggleUpload('#poshUploadSection', this.value, 'poshFlyerImagePath', '#poshUploaded', '#poshFlyerImage');
+});
+$('input[name="childLabourDisplay"]').on('change', function () {
+    toggleUpload('#childLabourUploadSection', this.value, 'childLabourFlyerPath', '#childLabourUploaded', '#childLabourFlyerImage');
+});
+$('input[name="gratuityDisplay"]').on('change', function () {
+    toggleUpload('#gratuityUploadSection', this.value, 'gratuityNoticePath', '#gratuityUploaded', '#gratuityNoticeImage');
+});
+
+    /* ---------- Contract Yes / No Toggle ---------- */
+    $("input[name='hasContractor']").on("change", function () {
+
+        if (this.value === "Yes") {
+            $("#contractSection").slideDown();
+        } else {
+            $("#contractSection").slideUp();
+
+            // Clear all agencies if NA
+            $("#contractAgencyList").empty();
+        }
+    });
+
+/* ---------- 3. Contract Agency Management ---------- */
+const agencyTemplate = `
+<div class="contract-agency mb-3">
+    <div class="row g-3">
+        <div class="col-md-4 col-sm-12"><label class="form-label">Name of Contract Agency</label>
+            <input type="text" class="form-control" name="agencyName[]" placeholder="Enter agency name" required></div>
+        <div class="col-md-2 col-sm-6"><label class="form-label">Male Count</label>
+            <input type="number" class="form-control" name="maleCount[]" placeholder="0" min="0"></div>
+        <div class="col-md-2 col-sm-6"><label class="form-label">Female Count</label>
+            <input type="number" class="form-control" name="femaleCount[]" placeholder="0" min="0"></div>
+        <div class="col-md-4 col-sm-12"><label class="form-label">Address of Contract Agency</label>
+            <input type="text" class="form-control" name="agencyAddress[]" placeholder="Enter agency address"></div>
+        <div class="col-md-12 mt-2"><label class="form-label">Nature of Work</label>
+            <input type="text" class="form-control" name="natureOfWork[]" placeholder="Describe nature of work"></div>
+        <div class="col-md-12 text-end mt-2"><button type="button" class="btn btn-danger btn-sm removeAgencyBtn">Remove</button></div>
+    </div>
+</div>`;
+function addAgencyRow(data = {}) {
+    const $row = $(agencyTemplate);
+    if (data.AgencyName) $row.find('input[name="agencyName[]"]').val(data.AgencyName);
+    if (data.MaleCount !== undefined) $row.find('input[name="maleCount[]"]').val(data.MaleCount);
+    if (data.FemaleCount !== undefined) $row.find('input[name="femaleCount[]"]').val(data.FemaleCount);
+    if (data.AgencyAddress) $row.find('input[name="agencyAddress[]"]').val(data.AgencyAddress);
+    if (data.NatureOfWork) $row.find('input[name="natureOfWork[]"]').val(data.NatureOfWork);
+    $('#contractAgencyList').append($row);
+}
+/* ---------- 4. File Preview Variables ---------- */
+    /* ---------- 5. File Change Handlers + Label Update (Text for new, Link for existing) ---------- */
+    attachPdfPasswordValidation(
+        "#sneCertificateFile, " +
+        "#exemptionCertificateFile, " +
+        "#poshFlyerImage, " +
+        "#childLabourFlyerImage, " +
+        "#gratuityNoticeImage"
+    );
+
+    function attachPdfPasswordValidation(selector) {
+
+        $(selector).on("change", async function () {
+
+            const file = this.files[0];
+            if (!file) return;
+
+            // Sirf PDF check
+            if (file.type !== "application/pdf") return;
+
+            if (await checkPdfPasswordProtected(file)) {
+                alert("❌ Password protected PDF is not allowed.");
+                this.value = "";
+            }
+        });
+    }
+
+function updateFileLabel(inputId, uploadedTextId, pathVar) {
+    $(inputId).on('change', function () {
+        const fileName = this.files[0]?.name || 'Choose file';
+        // For new files, show text (link after upload on server) - DO NOT SET PATH VAR HERE
+        $(uploadedTextId).html(`Selected: ${fileName}`);
+        // Do not set window[pathVar] = ...; let server handle new path
+    });
+}
+// Attach handlers
+updateFileLabel('#sneCertificateFile', '#sneUploaded', 'sneCertificatePath');
+updateFileLabel('#exemptionCertificateFile', '#exemptionUploaded', 'exemptionCertificatePath');
+updateFileLabel('#poshFlyerImage', '#poshUploaded', 'poshFlyerImagePath');
+updateFileLabel('#childLabourFlyerImage', '#childLabourUploaded', 'childLabourFlyerPath');
+updateFileLabel('#gratuityNoticeImage', '#gratuityUploaded', 'gratuityNoticePath');
+/* ---------- 6. DOCUMENT READY: Attach Events + Load Saved Data ---------- */
+$(function () {
+    // Sync header quarter
+    $('#selectedQuarterHeader').text($('#selectedQuarterInput').val());
+    // Attach agency events
+    addAgencyRow();
+    $('#addAgencyBtn').on('click', () => addAgencyRow());
+    $(document).on('click', '.removeAgencyBtn', function () { $(this).closest('.contract-agency').remove(); });
+    // Load saved data
+    const jsonStr = `@Html.Raw(Model.FormData ?? "[]")`;
+    let data = [];
+    try { data = JSON.parse(jsonStr); } catch (e) { console.error('Invalid FormData JSON', e); }
+    data.forEach(item => {
+        const fd = item.form_data;
+        // === POSH ===
+        if (item.act_name.includes('Prevention of Sexual Harassment')) {
+            const $radio = $(`input[name="poshDisplay"][value="${fd.POSHDisplay}"]`);
+            if ($radio.length) {
+                $radio.prop('checked', true);
+                toggleUpload('#poshUploadSection', fd.POSHDisplay, 'poshFlyerImagePath', '#poshUploaded', '#poshFlyerImage');
+            }
+            if (fd.POSHFlyerImagePath) {
+                const fileName = fd.POSHFlyerImagePath.split('/').pop();
+                poshFlyerImagePath = fd.POSHFlyerImagePath;
+                $('#poshUploaded').html(`<a href="${poshFlyerImagePath}" target="_blank" class="text-success">Uploaded: ${fileName} (Click to open)</a>`);
+                // DO NOT set dummy file - removed to prevent empty upload
+            }
+        }
+        // === Child Labour ===
+        if (item.act_name.includes('Child Labour')) {
+            const $radio = $(`input[name="childLabourDisplay"][value="${fd.ChildLabourDisplay}"]`);
+            if ($radio.length) {
+                $radio.prop('checked', true);
+                toggleUpload('#childLabourUploadSection', fd.ChildLabourDisplay, 'childLabourFlyerPath', '#childLabourUploaded', '#childLabourFlyerImage');
+            }
+            if (fd.ChildLabourFlyerPath) {
+                const fileName = fd.ChildLabourFlyerPath.split('/').pop();
+                childLabourFlyerPath = fd.ChildLabourFlyerPath;
+                $('#childLabourUploaded').html(`<a href="${childLabourFlyerPath}" target="_blank" class="text-success">Uploaded: ${fileName} (Click to open)</a>`);
+                // DO NOT set dummy file - removed
+            }
+        }
+        // === Gratuity ===
+        if (item.act_name.includes('Payment of Gratuity')) {
+            const $radio = $(`input[name="gratuityDisplay"][value="${fd.GratuityDisplay}"]`);
+            if ($radio.length) {
+                $radio.prop('checked', true);
+                toggleUpload('#gratuityUploadSection', fd.GratuityDisplay, 'gratuityNoticePath', '#gratuityUploaded', '#gratuityNoticeImage');
+            }
+            if (fd.GratuityNoticePath) {
+                const fileName = fd.GratuityNoticePath.split('/').pop();
+                gratuityNoticePath = fd.GratuityNoticePath;
+                $('#gratuityUploaded').html(`<a href="${gratuityNoticePath}" target="_blank" class="text-success">Uploaded: ${fileName} (Click to open)</a>`);
+                // DO NOT set dummy file - removed
+            }
+        }
+        // === Shops & Establishment ===
+        if (item.act_name.includes('Shops & Establishment')) {
+            const ufcVal = fd.UFCRegistered || '';
+            const valOpt = fd.ValidityOption || '';
+            const valDate = fd.ValidityDate || '';
+            $('#ufcRegistered').val(ufcVal);
+            $('#validityOption').val(valOpt);
+            $('#validityDate').val(valDate);
+            if (fd.SNECertificateFilePath) {
+                const name = fd.SNECertificateFilePath.split('/').pop();
+                sneCertificatePath = fd.SNECertificateFilePath;
+                $('#sneUploaded').html(`<a href="${sneCertificatePath}" target="_blank" class="text-success">Uploaded: ${name} (Click to open)</a>`);
+                // DO NOT set dummy file - removed
+            }
+            if (fd.ExemptionCertificateFilePath) {
+                const name = fd.ExemptionCertificateFilePath.split('/').pop();
+                exemptionCertificatePath = fd.ExemptionCertificateFilePath;
+                $('#exemptionUploaded').html(`<a href="${exemptionCertificatePath}" target="_blank" class="text-success">Uploaded: ${name} (Click to open)</a>`);
+                // DO NOT set dummy file - removed
+            }
+            // Hide all first
+            $('#validitySection, #dateSection, #uploadSNE, #uploadExemption, #dateError').hide();
+            // Manual show based on loaded data (skip date validation for loading to always show existing data)
+            if (ufcVal === 'Applicable') {
+                $('#validitySection').show();
+                if (valOpt === '1') {
+                    $('#dateSection').show();
+                    if (valDate) {
+                        // For loaded data, don't validate date, just show upload if path or not
+                        $('#uploadSNE').show();
+                    }
+                } else if (valOpt === '2') {
+                    $('#uploadSNE').show();
+                } else if (valOpt === '3') {
+                    $('#uploadExemption').show();
+                }
+            } else if (ufcVal === 'NotApplicable') {
+                $('#uploadExemption').show();
+            }
+            // Trigger for future interactions
+            $('#ufcRegistered').trigger('change');
+            $('#validityOption').trigger('change');
+        }
+        // === Contract Labour ===
+        //1........................
+        //if (item.act_name.includes('Contract Labour')) {
+        //    $('#contractAgencyList').empty();
+        //    (fd.ContractAgencies || []).forEach(ag => addAgencyRow(ag));
+        //}
+
+        // 2.............
+        //if (item.act_name.includes('Contract Labour')) {
+
+        //    const agencies = fd.ContractAgencies || [];
+
+        //    if (agencies.length > 0) {
+        //        $("#contractYes").prop("checked", true);
+        //        $("#contractSection").show();
+        //        $('#contractAgencyList').empty();
+        //        agencies.forEach(ag => addAgencyRow(ag));
+        //    } else {
+        //        $("#contractNo").prop("checked", true);
+        //        $("#contractSection").hide();
+        //        $('#contractAgencyList').empty();
+        //    }
+        //}
+
+        // 3...................
+        if (item.act_name.includes('Contract Labour')) {
+
+            const agencies = fd.ContractAgencies || [];
+
+            // 🔍 Check if any REAL agency exists
+            const hasValidAgency = agencies.some(a =>
+                (a.AgencyName && a.AgencyName.trim() !== "") ||
+                (a.AgencyAddress && a.AgencyAddress.trim() !== "") ||
+                (a.NatureOfWork && a.NatureOfWork.trim() !== "") ||
+                ((parseInt(a.MaleCount) || 0) + (parseInt(a.FemaleCount) || 0) > 0)
+            );
+
+            if (hasValidAgency) {
+                $("#contractYes").prop("checked", true);
+                $("#contractSection").show();
+                $('#contractAgencyList').empty();
+
+                agencies.forEach(ag => {
+                    if (
+                        !ag.AgencyName?.trim() &&
+                        !ag.AgencyAddress?.trim() &&
+                        !ag.NatureOfWork?.trim() &&
+                        ((parseInt(ag.MaleCount) || 0) + (parseInt(ag.FemaleCount) || 0) === 0)
+                    ) return;
+
+                    addAgencyRow(ag);
+                });
+
+            } else {
+                $("#contractNo").prop("checked", true);
+                $("#contractSection").hide();
+                $('#contractAgencyList').empty();
+            }
+        }
+
+
+    });
+});
+
+// Cheack Password Protected File ...
+    async function checkPdfPasswordProtected(file) {
+
+        return new Promise((resolve) => {
+
+            if (!file || file.type !== "application/pdf") {
+                resolve(false); // Not PDF → allow
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = async function () {
+                try {
+                    const typedArray = new Uint8Array(this.result);
+                    await pdfjsLib.getDocument({ data: typedArray }).promise;
+                    resolve(false); // Opened → not protected
+                } catch (err) {
+                    if (err?.name === "PasswordException") {
+                        resolve(true); // ❌ password protected
+                    } else {
+                        resolve(false);
+                    }
+                }
+            };
+
+            reader.readAsArrayBuffer(file);
+        });
+    }
+
+/* ---------- 7. Update Button (AJAX Submit) with File Upload Support ---------- */
+
+// === Submit Function ===
+    $("#btnUpdateForm").on("click", function () {
+
+        if (!validateForm()) {
+            return;
+        }
+
+    const selectedFY = $("#fyText").val() || "";
+    // === Master Data ===
+    const masterData = {
+        Id: $('#formId').val() || '',
+        EmployeeEmail: $("#employeeEmail").val() || "",
+        EmployeeCode: $("#employeeCode").val() || "",
+        EmployeeName: $("#employeeName").val() || "",
+        Designation: $("#designation").val() || "",
+        Department: $("#department").val() || "",
+        Location: $("#location").val() || "",
+        Zone: $("#zone").val() || "",
+        Role: $("#role").val() || "",
+        RegionalHeadCode: $("#regionalHead").data("regcode") || "",
+        RegionalHeadName: $("#regionalHead").val() || "",
+        ZonalHeadCode: $("#zonalHead").data("zoncode") || "",
+        ZonalHeadName: $("#zonalHead").val() || "",
+        SelectedQuarter: $('#selectedQuarterInput').val() || '',
+        FYYear: '@Model.FYYear',
+        IsActive: true
+    };
+    // === Acts Data ===
+    const allActs = [
+        {
+            act_name: "Shops & Establishment Act",
+            form_data: {
+                UFCRegistered: $("#ufcRegistered").val() || "",
+                ValidityOption: $("#validityOption").val() || "",
+                ValidityDate: $("#validityDate").val() || null,
+                SNECertificateFilePath: ($("#sneCertificateFile")[0].files.length > 0 ? "" : sneCertificatePath),
+                ExemptionCertificateFilePath: ($("#exemptionCertificateFile")[0].files.length > 0 ? "" : exemptionCertificatePath)
+            }
+        },
+        {
+            act_name: "Contract Labour (Regulation & Abolition) Act",
+            form_data: {
+                //ContractAgencies: $("#contractAgencyList .contract-agency").map(function () {
+                //    return {
+                //        AgencyName: $(this).find("input[name='agencyName[]']").val() || "",
+                //        MaleCount: parseInt($(this).find("input[name='maleCount[]']").val()) || 0,
+                //        FemaleCount: parseInt($(this).find("input[name='femaleCount[]']").val()) || 0,
+                //        AgencyAddress: $(this).find("input[name='agencyAddress[]']").val() || "",
+                //        NatureOfWork: $(this).find("input[name='natureOfWork[]']").val() || ""
+                //    };
+                //}).get()
+                ContractAgencies:
+                    $("input[name='hasContractor']:checked").val() === "Yes"
+                        ? $("#contractAgencyList .contract-agency").map(function () {
+                            return {
+                                AgencyName: $(this).find("input[name='agencyName[]']").val() || "",
+                                MaleCount: parseInt($(this).find("input[name='maleCount[]']").val()) || 0,
+                                FemaleCount: parseInt($(this).find("input[name='femaleCount[]']").val()) || 0,
+                                AgencyAddress: $(this).find("input[name='agencyAddress[]']").val() || "",
+                                NatureOfWork: $(this).find("input[name='natureOfWork[]']").val() || ""
+                            };
+                        }).get()
+                        : []
+            }
+        },
+        {
+            act_name: "Prevention of Sexual Harassment Act",
+            form_data: {
+                POSHDisplay: $("input[name='poshDisplay']:checked").val() || "No",
+                POSHFlyerImagePath: ($("#poshFlyerImage")[0].files.length > 0 ? "" : poshFlyerImagePath)
+            }
+        },
+        {
+            act_name: "Child Labour (Prohibition and Regulation) Act",
+            form_data: {
+                ChildLabourDisplay: $("input[name='childLabourDisplay']:checked").val() || "No",
+                ChildLabourFlyerPath: ($("#childLabourFlyerImage")[0].files.length > 0 ? "" : childLabourFlyerPath)
+            }
+        },
+        {
+            act_name: "Payment of Gratuity (Central) Rules 1972",
+            form_data: {
+                GratuityDisplay: $("input[name='gratuityDisplay']:checked").val() || "No",
+                GratuityNoticePath: ($("#gratuityNoticeImage")[0].files.length > 0 ? "" : gratuityNoticePath)
+            }
+        }
+    ];
+    // === Create FormData for JSON + files ===
+    const formData = new FormData();
+    formData.append("modelJson", JSON.stringify({
+        ...masterData,
+        FormData: JSON.stringify(allActs)
+    }));
+    // === Append files only if new ones selected ===
+    if ($("#sneCertificateFile")[0].files.length > 0) {
+        formData.append("sneCertificateFile", $("#sneCertificateFile")[0].files[0]);
+    }
+    if ($("#exemptionCertificateFile")[0].files.length > 0) {
+        formData.append("exemptionCertificateFile", $("#exemptionCertificateFile")[0].files[0]);
+    }
+    if ($("#poshFlyerImage")[0].files.length > 0) {
+        formData.append("poshFlyerImage", $("#poshFlyerImage")[0].files[0]);
+    }
+    if ($("#childLabourFlyerImage")[0].files.length > 0) {
+        formData.append("childLabourFlyerImage", $("#childLabourFlyerImage")[0].files[0]);
+    }
+    if ($("#gratuityNoticeImage")[0].files.length > 0) {
+        formData.append("gratuityNoticeImage", $("#gratuityNoticeImage")[0].files[0]);
+    }
+    // === Send to server ===
+    $.ajax({
+        type: "POST",
+        url: '/CMQuarterlyLabComp/UpdateQuarterlyComplianceForm',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function (res) {
+            if (res.Status) {
+                alert(res.Message);
+                window.location.href = '/CMQuarterlyLabComp/CMQuarterlyLabCompFormsList';
+            } else {
+                alert("Submission failed: " + (res.Message || "Unknown error"));
+            }
+        },
+        error: function (err) {
+            alert("Error while submitting form!");
+            console.error(err);
+        }
+    });
+});
+    // === Validation Function (Adjusted for Edit Mode) ===
+function validateForm() {
+        // Selected Quarter (assuming it's pre-filled in edit, but check if empty)
+        if (!$('#selectedQuarterInput').val()) {
+            alert('Quarter information is missing.');
+            return false;
+        }
+
+        // Shops & Establishment Act
+        const ufcRegistered = $('#ufcRegistered').val();
+        if (!ufcRegistered) {
+            alert('Please select UFC registration status.');
+            return false;
+        }
+
+        if (ufcRegistered === 'Applicable') {
+            const validityOptionVal = $('#validityOption').val();
+            if (!validityOptionVal) {
+                alert('Please select validity option.');
+                return false;
+            }
+
+            if (validityOptionVal === '1') {
+                const validityDateVal = $('#validityDate').val();
+                if (!validityDateVal) {
+                    alert('Please enter validity date.');
+                    return false;
+                }
+
+                // Future date check
+                const selectedDate = new Date(validityDateVal);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                if (selectedDate <= today) {
+                    alert('Validity date must be in the future.');
+                    return false;
+                }
+
+                // S&E Certificate required (new file or existing path)
+                if (!$('#sneCertificateFile')[0].files.length && !sneCertificatePath) {
+                    alert('Please upload or ensure S&E Certificate is available.');
+                    return false;
+                }
+            } else if (validityOptionVal === '2') {
+                // S&E Certificate required (new file or existing path)
+                if (!$('#sneCertificateFile')[0].files.length && !sneCertificatePath) {
+                    alert('Please upload or ensure S&E Certificate is available.');
+                    return false;
+                }
+            } else if (validityOptionVal === '3') {
+                // Exemption file required (new file or existing path)
+                if (!$('#exemptionCertificateFile')[0].files.length && !exemptionCertificatePath) {
+                    alert('Please upload or ensure Exemption Certificate is available.');
+                    return false;
+                }
+            }
+        } else if (ufcRegistered === 'NotApplicable') {
+            // Exemption file required (new file or existing path)
+            if (!$('#exemptionCertificateFile')[0].files.length && !exemptionCertificatePath) {
+                alert('Please upload or ensure Exemption Certificate is available.');
+                return false;
+            }
+        }
+
+        // Contract Agencies
+        //let agencyValid = true;
+        //$('#contractAgencyList .contract-agency').each(function () {
+        //    const agencyName = $(this).find("input[name='agencyName[]']").val().trim();
+        //    const agencyAddress = $(this).find("input[name='agencyAddress[]']").val().trim();
+        //    const natureOfWork = $(this).find("input[name='natureOfWork[]']").val().trim();
+
+        //    if (!agencyName) {
+        //        alert('Please enter name for all contract agencies.');
+        //        agencyValid = false;
+        //        return false;
+        //    }
+        //    if (!agencyAddress) {
+        //        alert('Please enter address for all contract agencies.');
+        //        agencyValid = false;
+        //        return false;
+        //    }
+        //    if (!natureOfWork) {
+        //        alert('Please enter nature of work for all contract agencies.');
+        //        agencyValid = false;
+        //        return false;
+        //    }
+        //});
+        //if (!agencyValid) {
+        //    return false;
+    //}
+
+    // Contract Agencies validation ONLY if Yes selected
+    if ($("input[name='hasContractor']:checked").val() === "Yes") {
+
+        if (!$('#contractAgencyList .contract-agency').length) {
+            alert('Please add at least one Contract Agency.');
+            return false;
+        }
+
+        let agencyValid = true;
+
+        $('#contractAgencyList .contract-agency').each(function () {
+            const agencyName = $(this).find("input[name='agencyName[]']").val().trim();
+            const agencyAddress = $(this).find("input[name='agencyAddress[]']").val().trim();
+            const natureOfWork = $(this).find("input[name='natureOfWork[]']").val().trim();
+
+            if (!agencyName || !agencyAddress || !natureOfWork) {
+                alert('Please fill all contract agency details.');
+                agencyValid = false;
+                return false;
+            }
+        });
+
+        if (!agencyValid) return false;
+    }
+
+
+        // POSH
+        if (!$("input[name='poshDisplay']:checked").length) {
+            alert('Please select POSH Flyer display status.');
+            return false;
+        }
+        if ($("input[name='poshDisplay']:checked").val() === 'Yes') {
+            if (!$('#poshFlyerImage')[0].files.length && !poshFlyerImagePath) {
+                alert('Please upload or ensure POSH Flyer image is available.');
+                return false;
+            }
+        }
+
+        // Child Labour
+        if (!$("input[name='childLabourDisplay']:checked").length) {
+            alert('Please select Child Labour Prohibition Flyer display status.');
+            return false;
+        }
+        if ($("input[name='childLabourDisplay']:checked").val() === 'Yes') {
+            if (!$('#childLabourFlyerImage')[0].files.length && !childLabourFlyerPath) {
+                alert('Please upload or ensure Child Labour Prohibition Flyer image is available.');
+                return false;
+            }
+        }
+
+        // Gratuity
+        if (!$("input[name='gratuityDisplay']:checked").length) {
+            alert('Please select Gratuity Notice display status.');
+            return false;
+        }
+        if ($("input[name='gratuityDisplay']:checked").val() === 'Yes') {
+            if (!$('#gratuityNoticeImage')[0].files.length && !gratuityNoticePath) {
+                alert('Please upload or ensure Gratuity Notice image is available.');
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+</script>

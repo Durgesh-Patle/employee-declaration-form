@@ -1,0 +1,150 @@
+﻿@model IEnumerable<EDF.Web.Models.NISMCertification.NismCertSaveModel>
+
+@{
+    ViewBag.Title = "GetNISMCertSaveAllEMPList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    table td {
+        white-space: nowrap;
+    }
+
+    table tr {
+        white-space: nowrap;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Admin NISM Certification Form List</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive w-100">
+                        <table id="nismCertificationTable" class="table table-hover table-bordered w-100">
+                            <thead>
+                                <tr style="background-color:#193984;color:white">
+                                    <th>S. No.</th>
+                                    <th>Employee Code</th>
+                                    <th>Employee Name</th>
+                                    @*<th>Employee Email</th>*@
+                                    <th>Designation</th>
+                                    <th>Department</th>
+                                    @*<th>Sub Department</th>*@
+                                    <th>NISM Type</th>
+                                    <th>Certification Number</th>
+                                    @*<th>Issue Date</th>*@
+                                    <th>Valid From</th>
+                                    <th>Till Date</th>
+                                    <th>Reimbursement Type</th>
+                                    <th>Amount</th>
+                                    <th>Certificate Name</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int i = 1;
+                                }
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@(i++)</td>
+                                        <td>
+                                            <a href="@Url.Action("AppRejNISMCertForm", "NISMCertifications", new { id = item.Id,empcd=item.employeecode})">
+                                                @item.employeecode
+                                            </a>
+                                        </td>
+                                        <td>@item.employeename</td>
+                                        @*<td>@item.employee_email</td>*@
+                                        <td>@item.designation</td>
+                                        <td>@item.department</td>
+                                        @*<td>@item.sub_department</td>*@
+                                        <td>@item.nismtype</td>
+                                        <td>@item.certificationnumber</td>
+                                        @*<td>@item.issuedate.ToString("yyyy-MM-dd")</td>*@
+                                        <td>@item.validfromdate.ToString("dd-MMM-yyyy")</td>
+                                        <td>@item.tilldate.ToString("dd-MMM-yyyy")</td>
+
+                                        <td>@item.nismreimbursementtypeName</td>
+
+                                        @*<td>@item.certificationamount</td>*@
+
+                                        <td>
+                                            @(
+                                                  item.certificationamount == null || string.IsNullOrWhiteSpace(item.certificationamount) || item.certificationamount.ToLower() == "undefined" || item.certificationamount.ToLower() == "null"
+                                                  ? "NA"
+                                                  : item.certificationamount
+                                            )
+                                        </td>
+
+                                        @*<td>@item.reimbursement_amt</td>*@
+
+                                        @*<td>@item.certificateName</td>*@
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.certificatepath))
+                                            {
+                                                <a href="@Url.Content(item.certificatepath)" target="_blank">
+                                                    @item.certificateName
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @item.certificateName
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.IsApproved == null)
+                                            {
+                                                @:Submitted by Employee
+                                            }
+                                            else if (item.IsApproved == false)
+                                            {
+                                                @:Rejected
+                                            }
+                                            else if (item.IsApproved == true)
+                                            {
+                                                @:Approved
+                                            }
+
+                                            else
+                                            {
+                                                @: NA
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $("#nismCertificationTable").DataTable({
+            searching: true,
+            scrollX: true,
+            scrollY: true,
+            info: true,
+            scrollCollapse: true,
+            autoWidth: true,
+            responsive: true,
+            aLengthMenu: [
+                [5, 10, 50, 100, -1],
+                [5, 10, 50, 100, "All"]
+            ],
+            iDisplayLength: 10
+        });
+    });
+</script>

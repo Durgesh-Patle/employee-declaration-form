@@ -1,0 +1,846 @@
+﻿@model List<EDF.Web.Models.EmployeeFullDetail>
+
+
+@{decimal totalpercentage = 0;
+    bool hasPercentageParent = false;
+    var deletedRecordsDict = ViewBag.DeletedRecords as Dictionary<int, EDF.Web.Models.FamilyPercentageSharingHistory>;
+    var category_code = "";
+    var a = 0;
+    var firstCategory = Model.FirstOrDefault();
+}
+
+<style>
+    #textdis {
+        text-align: center;
+        margin-left: 34%;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .percentage-input {
+        width: 200px; /* Adjust the width as needed */
+    }
+
+    .table {
+        width: 98%;
+        max-width: 100;
+    }
+
+    #tfootBody {
+        width: 85%;
+        max-width: 85%;
+    }
+
+    .card-header {
+        padding: 5px;
+    }
+
+    .card-body {
+        padding: 10px;
+    }
+</style>
+
+@if (!string.IsNullOrWhiteSpace(firstCategory?.category_disclaimer_header))
+{
+    <div class="col-md-12">
+        <div class="card">
+            <div class="row m-4">
+                <div class="card-header">
+
+                    <h4><b>Disclaimer:-</b></h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            @Html.Raw(firstCategory.category_disclaimer_header)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="col-md-12 mb-5">
+    <div class="card">
+        <table class="table table-bordered m-3" id="tblNominee">
+            <thead id="table-head">
+                <tr>
+                    <th>S.No.</th>
+                    <th>Nominee Name </th>
+                    <th class="d-none dob-header">DOB</th>
+                    <th class="d-none gender-header">Gender</th>
+                    <th>Percentage of Sharing</th>
+                    <th>Guardian Name</th>
+                    <th id="textdis">Add/Remove</th>
+                </tr>
+            </thead>
+
+
+            <tbody id="nominee-table-body">
+
+                @{ for (int i = 0; i < Model.Count(); i++)
+                    {
+                        int index = 1;
+                        decimal totalPercentage = 0;
+                        var noPercentageNominees = new List<EDF.Web.Models.FamilyDetail>();
+                        category_code = Model[i].NominationCategoryCode;
+
+
+
+                        for (int j = 0; j < Model[i].FamilyDetails.Count; j++)
+                        {
+                            if (Model[i].FamilyDetails[j].ShareOfPercentage.HasValue)
+                            {
+                                hasPercentageParent = true;
+
+                                if ((Model[i].FamilyDetails[j].pd_is_active == "Y") && (Model[i].FamilyDetails[j].perc_is_active == "Y"))
+                                {
+                                    totalPercentage += Model[i].FamilyDetails[j].ShareOfPercentage.Value;
+                                    totalpercentage = totalPercentage;
+                                    a = Model[i].FamilyDetails[j].RelationshipName.Length;
+                                    <tr class="percTr">
+                                        <td>@index</td>
+                                        <td>
+                                            <select class="form-control nominee-name" data-id="@Model[i].FamilyDetails[j].FamilyId">
+                                                <option value="">Select</option>
+                                                @foreach (var familyMember in Model[i].FamilyDetails)
+                                                {
+                                                    if (familyMember.pd_is_active == "Y")
+                                                    {
+                                                        var fullName = $"{familyMember.FullName}".Trim();
+                                                        var selected = Model[i].FamilyDetails[j].FamilyId == familyMember.FamilyId ? "selected" : "";
+                                                        @*<option value="@familyMember.FamilyId|@familyMember.RelationshipCode" @selected>@fullName (@familyMember.RelationshipName)</option>*@
+                                                        <option value="@familyMember.FamilyId|@familyMember.RelationshipCode"
+                                                                data-age="@familyMember.DateOfBirth"
+                                                                data-gender="@familyMember.gender"
+                                                                @selected>
+                                                            @fullName (@familyMember.RelationshipName)
+                                                        </option>
+                                                    }
+                                                }
+                                            </select>
+                                        </td>
+
+
+                                        @if (Model[i].NominationCategoryCode == "HI208")
+                                        {
+                                            <td>
+                                                <input type="text" class="form-control guardian-name" value="@Model[i].FamilyDetails[j].DateOfBirth?.ToString(" MM-dd-yyyy")" placeholder="Beneficiary DOB" disabled />
+                                            </td>
+
+                                            <td>
+                                                <input type="text" class="form-control guardian-name" value="@(Model[i].FamilyDetails[j].gender == "M" ? "Male" : "Female")" placeholder="gender" disabled />
+                                            </td>
+                                        }
+
+                                        <td>
+                                            <input type="number" class="form-control percentage-input" value="@(Model[i].FamilyDetails[j].ShareOfPercentage.HasValue ? Model[i].FamilyDetails[j].ShareOfPercentage.Value.ToString("0.##") : "0%")" />
+                                        </td>
+                                        <td class="guardian-td">
+                                            <input type="text" class="form-control guardian-name" value="@Model[i].FamilyDetails[j].guardian_name" placeholder="Enter Guardian Name" disabled />
+
+                                        </td>
+                                        <td>
+                                            <div class="text-center" id="textdis">
+                                                @*<button type="button" class="btn btn-success add-row" style="margin-left:10px" data-nomination_cat_code="@Model[i].NominationCategoryCode">+</button> &nbsp;&nbsp;&nbsp;&nbsp;*@
+                                                <button type="button" class="btn btn-danger remove-row" data-nomination_cat_code="@Model[i].NominationCategoryCode">-</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    index++;
+                                }
+                                else
+                                {
+                                    bool isRemovePd = Model[i].FamilyDetails[j].pd_is_active != "Y";
+                                    bool isRemovePerc = Model[i].FamilyDetails[j].perc_is_active != "Y";
+                                    string title = isRemovePd == true && isRemovePerc == true ? "Nominee name has been removed." : "Percentage has been removed";
+                                    a = Model[i].FamilyDetails[j].RelationshipName.Length;
+                                    <tr style="background-color:lightcoral;" title="@title">
+                                        <td>@index</td>
+                                        <td>
+                                            <select class="form-control nominee-name" data-id="@Model[i].FamilyDetails[j].FamilyId" disabled>
+                                                <option value="">Select</option>
+                                                @foreach (var familyMember in Model[i].FamilyDetails)
+                                                {
+                                                    //if (familyMember.pd_is_active == "Y")
+                                                    //{
+                                                    var fullName = $"{familyMember.FullName}".Trim();
+                                                    var selected = Model[i].FamilyDetails[j].FamilyId == familyMember.FamilyId ? "selected" : "";
+                                                    <option value="@familyMember.FamilyId|@familyMember.RelationshipCode" @selected>@fullName (@familyMember.RelationshipName)</option>
+                                                    //}
+                                                }
+                                            </select>
+                                        </td>
+
+                                        @if (Model[i].NominationCategoryCode == "HI208")
+                                        {
+                                            <td>
+                                                <input type="text" class="form-control guardian-name" value="@Model[i].FamilyDetails[j].DateOfBirth?.ToString(" MM-dd-yyyy")" placeholder="Beneficiary DOB" disabled />
+                                            </td>
+
+                                            <td>
+                                                <input type="text" class="form-control guardian-name" value="@(Model[i].FamilyDetails[j].gender == "M" ? "Male" : "Female")" placeholder="gender" disabled />
+                                            </td>
+                                        }
+
+                                        <td>
+                                            <input type="number" class="form-control percentage-input" value="@(Model[i].FamilyDetails[j].ShareOfPercentage.HasValue ? Model[i].FamilyDetails[j].ShareOfPercentage.Value.ToString("0.##") : "0%")" disabled />
+                                        </td>
+                                        <td class="guardian-td">
+                                            <input type="text" class="form-control guardian-name" value="@Model[i].FamilyDetails[j].guardian_name" placeholder="Enter Guardian Name" disabled />
+                                        </td>
+                                        <td>
+                                            <div class="text-center" id="textdis">
+                                                @*<button type="button" class="btn btn-success add-row" style="margin-left:10px" data-nomination_cat_code="@Model[i].NominationCategoryCode">+</button> &nbsp;&nbsp;&nbsp;&nbsp;*@
+                                                <button type="button" class="btn btn-danger remove-row" style="pointer-events: none; cursor: default;" data-nomination_cat_code="@Model[i].NominationCategoryCode" disabled>-</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    index++;
+
+                                }
+                            }
+
+
+                        }
+
+                        if (Model[i].FamilyDetails[0].ShareOfPercentage.HasValue == false && Model.Count() > 0 && hasPercentageParent == false)
+                        {
+
+                            <tr class="percTr">
+                                <td class="srNo">1</td>
+                                <td>
+                                    <select class="form-control nominee-name">
+                                        <option value="">Select</option>
+                                        @foreach (var familyMember in Model[i].FamilyDetails)
+                                        {
+                                            if (familyMember.pd_is_active == "Y")
+                                            {
+                                                var fullName = $"{familyMember.FullName}".Trim();
+                                                //var selected = Model[i].FamilyDetails[j].FamilyId == familyMember.FamilyId ? "selected" : "";
+                                                <option value="@familyMember.FamilyId|@familyMember.RelationshipCode" data-age="@familyMember.DateOfBirth.ToString("yyyy-MM-dd")" data-gender="@familyMember.gender">@fullName (@familyMember.RelationshipName)</option>
+                                            }
+                                        }
+                                    </select>
+                                </td>
+
+
+                                <td class="d-none health-insurance">
+                                    <input type="text" class="form-control Health_insurance" placeholder="Beneficiary DOB" disabled />
+                                </td>
+                                <td class="d-none health-insurance">
+                                    <input type="text" class="form-control Health_insurance" placeholder="gender" disabled />
+                                </td>
+
+
+                                <td>
+                                    <input type="number" class="form-control percentage-input" value="0" />
+                                </td>
+                                <td class="guardian-td">
+                                    <input type="text" class="form-control guardian-name" placeholder="Enter Guardian Name" disabled />
+                                </td>
+                                <td>
+                                    <div class="d-flex" id="textdis">
+                                        @*<button type="button" class="btn btn-success add-row" style="margin-left:10px" data-nomination_cat_code="@Model[i].NominationCategoryCode">+</button> &nbsp;&nbsp;&nbsp;&nbsp;*@
+                                        <button type="button" class="btn btn-danger remove-row11" data-nomination_cat_code="@Model[i].NominationCategoryCode">-</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                    }
+                }
+            </tbody>
+        </table>
+
+
+    </div>
+
+    <br />
+    <hr style="border : 1px solid" />
+    <br />
+
+    <tfoot id="tfootBody">
+        <tr>
+            <td><strong> Total : </strong>100%</td>
+        </tr>
+        <br />
+        <br />
+        <tr id="total">
+
+            <td id="totalpercentage"><strong>Used Percentage:</strong> <span id="total-percentage"> </span></td>
+            <td></td>
+            <td></td>
+            <td align="right">
+                <button type="button" class="btn btn-success add-row" style="float:right; margin-right:15%;" data-nomination_cat_code="">Add Nominee</button>
+            </td>
+        </tr>
+
+
+        <br />
+        <br />
+        <tr id="error">
+            <td colspan="5">
+
+                <div class="alert alert-danger total-percentage-alert" style="display:none;">Total Percentage of Sharing must be 100%.</div>
+                <div><strong>Remaining Percentage: </strong><span class="remaining-percentage"></span></div>
+
+            </td>
+        </tr>
+    </tfoot>
+</div>
+
+
+
+
+
+@if (!string.IsNullOrWhiteSpace(firstCategory?.category_disclaimer_footer))
+{
+    <div class="col-md-12">
+        <div class="card">
+            <div class="row m-4">
+                <div class="card-header">
+
+                    <h4><b>Disclaimer:-</b></h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            @Html.Raw(firstCategory.category_disclaimer_footer)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+
+
+<script>
+
+
+
+    function getAge(dob) {
+        var diffMs = Date.now() - dob.getTime();
+        var ageDate = new Date(diffMs);
+        return Math.abs(ageDate.getUTCFullYear() - 1970);
+    }
+
+
+    $(document).on("change", ".nominee-name", function () {
+       // debugger
+        var nomineeName = $(this).val();
+        var tableBody = $('#nominee-table-body');
+        //var guardianHeader = $('#guardian-header');
+        let currentRow = $(this).closest('tr');
+        let currentIndex = tableBody.find('tr.percTr').index(currentRow);
+
+       // currentRow.find('.guardian-name').prop('disabled', true);
+
+        //============================Guardian Name ===============
+
+        //==================last value will hundride========================
+        var allOptionValues = [];
+
+        tableBody.find('select.nominee-name').each(function () {
+            $(this).find('option').each(function () {
+                var optionValue = $(this).val();
+
+                // Only push option values that are not empty and not already added to the array
+                if (optionValue && !allOptionValues.includes(optionValue)) {
+                    allOptionValues.push(optionValue);
+                }
+            });
+        });
+
+        var optionLength = allOptionValues.length;
+
+        var selectedOption = $(this).find('option:selected');
+        var dob = selectedOption.data('age');
+
+        if (optionLength === 1) {
+            var selectedOption = $(this).find('option:selected');
+            var dob = selectedOption.data('age');
+            if (selectedOption.length == 1) {
+                currentRow.find('.percentage-input').val(100);
+                isDataUpdated = true;
+                recalculateTotalPercentage();
+            }
+        }
+        //==================Close========================
+        //debugger
+        if (dob) {
+            var dobDate = new Date(dob);
+            var age = getAge(dobDate);
+            console.log("dobDate: ", dobDate);
+            console.log("age: ", age);
+            if (age < 18) {
+                currentRow.find('.guardian-name').prop('disabled', false);
+            } else {
+                currentRow.find('.guardian-name').prop('disabled', true);
+            }
+        }
+
+        //============================Guardian Name End ===============
+        //============================Auto-populate Beneficiary DOB and Gender ===============
+        if (selectedOption.length > 0) {
+            var gender = selectedOption.data('gender');
+            var dob = selectedOption.data('age');
+            if (dob) {
+                currentRow.find('.Health_insurance[placeholder="Beneficiary DOB"]').val(dob).prop('disabled', true);
+            }
+            if (gender === 'M') {
+                currentRow.find('.Health_insurance[placeholder="gender"]').val('Male').prop('disabled', true);
+            } else if (gender === 'F') {
+                currentRow.find('.Health_insurance[placeholder="gender"]').val('Female').prop('disabled', true);
+            } else {
+                currentRow.find('.Health_insurance[placeholder="gender"]').val('').prop('disabled', true);
+            }
+
+        }
+
+        //============================Guardian Name End ===============
+
+        console.log("currentIndex: ", currentIndex);
+        console.log("currentLength: ", tableBody.find('tr.percTr').length);
+
+        // Check for duplicate nominee names
+        var hasDup = hasDuplicateNominee(nomineeName, currentIndex);
+        console.log("hasDup: ", hasDup);
+        if (hasDup) {
+            alert('This nominee has already been selected. Please select a different nominee.');
+            $(this).val('');
+            return;
+        }
+    });
+
+
+
+    //================For percentage input==========
+    $(document).on("keyup", ".percentage-input", function () {
+        var value = parseFloat($(this).val());
+
+        // Check if the entered value is negative
+        if (value < 0) {
+            alert("Percentage cannot be negative. Please enter a positive value.");
+            $(this).val(''); // Reset the field to empty
+            return;
+        }
+
+        // Ensure the input is a positive number
+        if (isNaN(value) || value < 0) {
+            $(this).val('');
+        } else if (value > 100) {
+            alert("Percentage cannot be greater than 100.");
+            $(this).val('');
+        }
+
+        // Trigger recalculation of total percentage
+        isDataUpdated = true;
+        recalculateTotalPercentage();
+    });
+
+
+
+    var isDataUpdated = false;
+    var total = 0;
+    var collectedData = [];
+
+
+    $(document).ready(function () {
+       // debugger
+
+        var assignedNominees = '@a';
+        //tableBody.find('select.nominee-name').each(function () {
+        //    var selectedValue = $(this).val();
+        //    if (selectedValue) {
+        //        assignedNominees.push(selectedValue);
+        //    }
+        //});
+    });
+
+
+     var modelTotal = '@totalpercentage';
+    $(document).ready(function () {
+       // debugger
+        var cat_code = '@category_code';
+        if (cat_code === 'HI208') {
+
+            $('.dob-header').removeClass('d-none');
+            $('.gender-header').removeClass('d-none');
+
+            $('.health-insurance').removeClass('d-none');
+            $('.Health_insurance').prop('disabled', false);
+        } else {
+            $('.dob-header').addClass('d-none');
+            $('.gender-header').addClass('d-none');
+
+            $('.health-insurance').addClass('d-none');
+            $('.Health_insurance').prop('disabled', true);
+        }
+        $('.add-row').prop('disabled', true);
+        console.log((parseInt(modelTotal) == 100));
+        $("#total-percentage").text(parseInt(modelTotal));
+        $(".remaining-percentage").text((100 - modelTotal));
+        updateButtonVisibility();
+        $('.add-row').prop('disabled', (parseInt(modelTotal) == 100));
+    });
+
+    function setEditMode(editMode) {
+       // debugger
+        isEditMode = editMode;
+        updateButtonVisibility();
+    }
+
+    $(document).on("keyup", ".percentage-input", function () {
+        isDataUpdated = true;
+       // debugger
+        recalculateTotalPercentage();
+    });
+
+    function recalculateTotalPercentage() {
+        var totalPerc = 0;
+       // debugger
+        $("tr.percTr .percentage-input").each(function () {
+            var percentage = parseFloat($(this).val()) || 0;
+            totalPerc += percentage;
+        });
+
+        total = totalPerc; // Update the global total variable
+        $("#total-percentage").text(total + '%');
+        $(".remaining-percentage").text((100 - total) + '%');
+
+        if (total > 100) {
+            $(".total-percentage-alert").show();
+        } else {
+            $(".total-percentage-alert").hide();
+        }
+
+        updateButtonVisibility();
+    }
+
+    function updateButtonVisibility() {
+        $('#submit-button').hide();
+      //  debugger
+        if (isDataUpdated && total === 100) {
+            $('#submit-button').show();
+        }
+
+        $('.add-row').prop('disabled', total === 100);
+
+        $('#nominee-table-body tr.percTr').each(function (index, row) {
+            var removeButton = $(row).find('.remove-row');
+            var removeButton11 = $(row).find('.remove-row11');
+            removeButton.prop('disabled', index === 0);
+            removeButton11.prop('disabled', index === 0);
+        });
+    }
+
+    $(document).on('click', '.add-row', function () {
+       // debugger
+        var tableBody = $('#nominee-table-body');
+        var lastRow = tableBody.find('tr.percTr').last();
+        var nomineeName = lastRow.find('.nominee-name option:selected').val();
+        var percentage = parseFloat(lastRow.find('.percentage-input').val()) || 0;
+        var guardian = tableBody.find('.guardian-name').val();
+        var isDisabled = tableBody.find('.guardian-name').is(':disabled');
+
+        if (isDisabled == false && guardian.trim() === '') {
+            alert('Please fill the Guardian Name');
+            return;
+        }
+
+        if (!nomineeName || isNaN(percentage) || percentage <= 0) {
+            alert('Please fill in all fields correctly.');
+            return;
+        }
+
+        if (total === 100) {
+            alert('Total percentage of sharing has reached 100%. No more rows can be added.');
+            return;
+        }
+
+        if (total > 100) {
+            $(".total-percentage-alert").show();
+            return;
+        } else {
+            $(".total-percentage-alert").hide();
+        }
+
+        var allOptionValues = [];
+        var lastUnselectedOptionValue = null;
+       // debugger
+        tableBody.find('select.nominee-name').each(function () {
+            var selectedValue = $(this).val();
+
+            $(this).find('option').each(function () {
+                var optionValue = $(this).val();
+
+                if (optionValue && !allOptionValues.includes(optionValue)) {
+                    allOptionValues.push(optionValue);
+                }
+
+                if (optionValue && optionValue !== selectedValue) {
+                    lastUnselectedOptionValue = optionValue;
+                }
+            });
+        });
+
+        var rowCount = tableBody.find('tr.percTr').length;
+        var optionLength = allOptionValues.length;
+        var totalPercentage = 0;
+
+        tableBody.find('.percentage-input').each(function () {
+            var percValue = parseFloat($(this).val()) || 0;
+            totalPercentage += percValue;
+        });
+
+        var assignedNominees = [];
+        tableBody.find('select.nominee-name').each(function () {
+            var selectedValue = $(this).val();
+            if (selectedValue) {
+                assignedNominees.push(selectedValue);
+            }
+        });
+
+        if (rowCount < 5 && rowCount < optionLength) {
+            var newRow = lastRow.clone();
+            var a = optionLength - rowCount;
+            newRow.find('input').val('');
+            newRow.find('.percentage-input').val('');
+            newRow.find('.guardian-td').val('');
+            newRow.find('td:first').text(rowCount + 1);
+            newRow.find('.nominee-name').prop('selectedIndex', 0);
+
+            newRow.find('td:first').text(rowCount + 1);
+
+            var nomineeDropdown = newRow.find('.nominee-name');
+            nomineeDropdown.prop('selectedIndex', 0);
+
+            nomineeDropdown.find('option').each(function () {
+                if (assignedNominees.includes($(this).val())) {
+                    $(this).hide();
+                } else {
+                    $(this).show();
+                }
+            });
+
+            tableBody.append(newRow);
+
+            if (a === 1) {
+                var remainingPercentage = 100 - totalPercentage;
+
+                if (remainingPercentage > 0) {
+                    newRow.find('.percentage-input').val(remainingPercentage);
+
+                    newRow.find('.nominee-name').val(lastUnselectedOptionValue);
+                    total = 100;
+
+                    $('#submit-button').show();
+                }
+            }
+            recalculateTotalPercentage();
+
+        } else {
+            alert('You can add up to 5 nominees, but you have ' + optionLength + ' family members.');
+        }
+
+
+    });
+
+    $(document).on('click', '.remove-row', function () {
+        debugger
+        var row = $(this).closest('tr.percTr').first();
+        var nomineeName = row.find('.nominee-name').val();
+        var percentage = parseFloat(row.find('.percentage-input').val());
+        var guardianName = row.find('.guardian-name').val();
+
+        if (row.index() !== 0) {
+            let nomineeArray = nomineeName.split("|");
+            let familyId = nomineeArray[0];
+            let relationshipCode = nomineeArray[1];
+
+            collectedData.push({
+                'FamilyId': familyId,
+                'RelationshipCode': relationshipCode,
+                'percentage': percentage,
+                'guardianName': guardianName,
+                'flag': 'N'
+            });
+
+            row.remove();
+            updateRowNumbers();
+            recalculateTotalPercentage();
+        }
+    });
+
+    $(document).on('click', '.remove-row11', function () {
+        debugger
+        var row = $(this).closest('tr.percTr').first();
+        var nomineeName = row.find('.nominee-name').val();
+        var percentage = parseFloat(row.find('.percentage-input').val());
+        var guardianName = row.find('.guardian-name').val();
+
+        if (row.index() !== 0) {
+            let nomineeArray = nomineeName.split("|");
+            let familyId = nomineeArray[0];
+            let relationshipCode = nomineeArray[1];
+
+            //collectedData.push({
+            //    'FamilyId': familyId,
+            //    'RelationshipCode': relationshipCode,
+            //    'percentage': percentage,
+            //    'guardianName': guardianName,
+            //    'flag': 'N'
+            //});
+
+            row.remove();
+            updateRowNumbers();
+            recalculateTotalPercentage();
+        }
+    });
+
+
+
+    function updateRowNumbers() {
+        $('#nominee-table-body tr.percTr').each(function (index, row) {
+            $(row).find('td:first').text(index + 1);
+        });
+    }
+    function hasDuplicateNominee(nomineeName, currentIndex) {
+        var isDuplicate = false;
+
+        $('#nominee-table-body tr.percTr').each(function (index, row) {
+            if (index !== currentIndex) {
+                var existingNomineeName = $(row).find('.nominee-name').val();
+                if (existingNomineeName === nomineeName) {
+                    isDuplicate = true;
+                    return false;
+                }
+            }
+        });
+
+        if (isDuplicate) {
+             $('#nominee-table-body tr.percTr').eq(currentIndex).find('.nominee-name').val('');
+        }
+
+        return isDuplicate;
+    }
+    //$(document).on('click', '#submit-button', function (e) {
+    $(document).off('click', '#submit-button').on('click', '#submit-button', function (e) {
+
+        $('#submit-button').hide();
+
+        e.preventDefault();
+
+        if ($(this).data('clicked')) {
+            return; // Prevent duplicate execution
+        }
+        $(this).data('clicked', true); // Set a flag to prevent multiple clicks
+        $(this).prop('disabled', true); // Disable button after click
+
+
+        var error = false;
+        var nominationId = $('#nominationCatCode').val();
+
+        if (!nominationId) {
+            alert('Please select a Nomination Type.');
+            error = true;
+            return;
+        }
+
+        var uniqueNominees = new Set();
+
+        $('#nominee-table-body').find('tr.percTr').each(function () {
+            debugger
+            var nomineeName = $(this).find('.nominee-name').val();
+            var percentage = parseFloat($(this).find('.percentage-input').val());
+            var guardianName = $(this).find('.guardian-name').val();
+            if (nomineeName && percentage) {
+                if (uniqueNominees.has(nomineeName)) {
+                    alert('Duplicate nominee found: ' + nomineeName);
+                    error = true;
+                    return false;
+                }
+                uniqueNominees.add(nomineeName);
+
+                var nomineeArray = nomineeName.split("|");
+                var familyId = nomineeArray[0];
+                var relationshipCode = nomineeArray[1];
+
+                collectedData.push({
+                    'FamilyId': familyId,
+                    'RelationshipCode': relationshipCode,
+                    'percentage': percentage,
+                    'guardianName': guardianName,
+                    'flag': 'Y'
+                });
+            }
+        });
+       // debugger
+        if (total !== 100) {
+            alert("Percentage must be 100%");
+            error = true;
+            return;
+        }
+       // debugger
+        if (collectedData.length === 0) {
+            alert('Please add at least one nominee.');
+            error = true;
+            return;
+        }
+        if (error) {
+            $('#submit-button').prop('disabled', false).data('clicked', false);
+            return;
+        }
+
+        if (!error) {
+            var postData = {
+
+                'nominationid': nominationId,
+
+                'Entries': collectedData
+            };
+
+            console.log("Post Data Entries:", postData.Entries);
+
+
+
+            debugger
+
+            $.ajax({
+                url: '/NomineDetails/Submit',
+                type: 'POST',
+                data: JSON.stringify(postData),
+                contentType: 'application/json; charset=utf-8',
+                success: function (response) {
+                    alert('Nominee details submitted successfully!');
+                    $('#submit-button').hide();
+                    $('.btn_Div').hide();
+
+
+                    setEditMode(true);
+                    //window.location.reload();
+                    setTimeout(function () {
+                        window.location.reload(); // Reload after hiding the button
+                    }, 500)
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error: " + error);
+                    alert('Failed to submit nominee details.');
+                    $('#submit-button').prop('disabled', false).data('clicked', false);
+
+                }
+            });
+
+        }
+    });
+
+</script>

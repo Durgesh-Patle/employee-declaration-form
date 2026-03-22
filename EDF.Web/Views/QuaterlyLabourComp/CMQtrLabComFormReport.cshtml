@@ -1,0 +1,390 @@
+﻿@model IEnumerable<EDF.Web.Models.QuaterlyLabourCompliance.QuaterlyLabourComplianceModel>
+
+@{
+    ViewBag.Title = "CMQtrLabComFormReport";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-3">
+    <div class="card shadow-sm border-0">
+        <div class="card-header text-white d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">Quarterly Compliance Form Reports</h4>
+        </div>
+
+        <div class="card-body">
+            <!-- Filter Section -->
+            <div class="row g-3 align-items-end mb-4 mt-3">
+
+                @*<hr />*@
+                <!-- Trigger Mail Buttons -->
+                @*<div class="row g-3 mb-4" style="margin-left:1%;">*@
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <button id="btnTriggerMail_CM" class="btn btn-warning w-100">
+                            Trigger Mail To CM
+                        </button>
+                    </div>
+
+                    <div class="col-md-3">
+                        <button id="btnTriggerMail_CM_RH" class="btn btn-warning w-100">
+                            Trigger Mail To CM with RH
+                        </button>
+                    </div>
+
+                    <div class="col-md-3">
+                        <button id="btnTriggerMail_RH_ZH" class="btn btn-warning w-100">
+                            Trigger Mail To RH with ZH
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-12 mb-3">
+                    <div class="alert alert-info py-2">
+                        <strong>Note:</strong>
+                        Mail will be triggered only for employees who have not submitted the quarterly compliance form.
+                        Filters do not affect this action
+                    </div>
+                </div>
+
+
+                <hr />
+                <div class="col-md-3 ">
+                    <label for="financialYear" class="form-label fw-bold">Financial Year</label>
+                    <select id="financialYear" class="form-select">
+                        <option value="">-- Select Year --</option>
+                        @foreach (var fy in ViewBag.GetFinancialYear as IEnumerable<string>)
+                        {
+                            <option value="@fy">@fy</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="quarter" class="form-label fw-bold">Quarter</label>
+                    <select id="quarter" class="form-select">
+                        <option value="">-- Select Quarter --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="status" class="form-label fw-bold">Status</label>
+                    <select id="status" class="form-select">
+                        <option value="">-- Select Status --</option>
+                        @*<option value="Submitted">Submitted</option>*@
+                        <option value="Process">In-Process</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Not Submitted">Not Submitted</option>
+
+                        @*<option value="RejectedByRH">Rejected by RH</option>*@
+                        @*<option value="Sentto HR for Approval">Sent to HR for Approval</option>*@
+                        @*<option value="Rejected by HR">Rejected by HR</option>*@
+                    </select>
+                </div>
+
+
+                <!--  ZONE -->
+                <div class="col-md-3">
+                    <label for="zone_code" class="form-label fw-bold">Zone</label>
+                    <select id="zone_code" name="zone_code" class="form-select">
+                        <option value="">-- Select Zone --</option>
+                        @foreach (var zone in ViewBag.GetZoneList)
+                        {
+                            <option value="@zone.zone_code">@zone.zone_name</option>
+                        }
+                    </select>
+                </div>
+
+                <!--  REGION  -->
+                <div class="col-md-3">
+                    <label for="region_code" class="form-label fw-bold">Region</label>
+                    <select id="region_code" name="region_code" class="form-select" disabled>
+                        <option value="">-- Select Region --</option>
+                    </select>
+                </div>
+
+                <!-- UFC  -->
+                <div class="col-md-3">
+                    <label for="ufc_code" class="form-label fw-bold">UFC</label>
+                    <select id="ufc_code" name="ufc_code" class="form-select" disabled>
+                        <option value="">-- Select UFC --</option>
+                    </select>
+                </div>
+
+
+                <div class="col-md-2">
+                    <button id="btnSearch" class="btn btn-primary w-100">
+                        Search
+                    </button>
+                </div>
+
+                <div class="col-md-2">
+                    <button id="exportDataBtn" onclick="exportfn()" class="btn btn-success w-100">
+                        Excel to Export
+                    </button>
+                </div>
+                <hr/>
+            </div>
+
+            <!-- Data Table Section -->
+            <div id="partialTableContainer">
+                @Html.Partial("_CMQtrLabComFormReportPartial", Model)
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<script>
+    let dataTable; // Global DataTable instance
+
+    $(document).ready(function () {
+
+        // Initialize or Re-initialize DataTable
+        function initDataTable() {
+            // Destroy existing instance if exists
+            if ($.fn.DataTable.isDataTable('#cmFormReportsTable')) {
+                $('#cmFormReportsTable').DataTable().destroy();
+            }
+
+            dataTable = $('#cmFormReportsTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [[5, 10, 25, 50, 100, -1], [5, 10, 25, 50, 100, "All"]],
+                responsive: true,
+                autoWidth: false,
+                scrollX: true,
+                dom: 'lBfrtip', // Optional: for buttons (if you add later)
+            });
+        }
+
+        // First time load
+        initDataTable();
+
+        // ================== ZONE → REGION ==================
+$('#zone_code').change(function () {
+    const zoneCode = $(this).val();
+
+    // Reset Region & UFC
+    $('#region_code').html('<option value="">-- Select Region --</option>');
+    $('#ufc_code').html('<option value="">-- Select UFC --</option>');
+
+    if (!zoneCode) return;
+
+    $.ajax({
+        url: '@Url.Action("GetRegionsByZone", "QuaterlyLabourComp")',
+        type: 'GET',
+        data: { zoneCode: zoneCode },
+        success: function (data) {
+            if (data && data.length > 0) {
+                $.each(data, function (i, item) {
+                    $('#region_code').append(
+                        `<option value="${item.Region_Code}">${item.Region_Name}</option>`
+                    );
+                });
+            } else {
+                $('#region_code').append('<option value="">No Regions Found</option>');
+            }
+
+            // Enable region dropdown
+            $('#region_code').prop('disabled', false);
+        },
+        error: function () {
+            alert('Failed to load regions.');
+        }
+    });
+});
+
+
+
+// ================== REGION → UFC ==================
+$('#region_code').change(function () {
+    const regionCode = $(this).val();
+
+    // Reset UFC
+    $('#ufc_code').html('<option value="">-- Select UFC --</option>');
+
+    if (!regionCode) return;
+
+    $.ajax({
+        url: '@Url.Action("GetUFCByRegion", "QuaterlyLabourComp")',
+        type: 'GET',
+        data: { regionCode: regionCode },
+        success: function (data) {
+
+            if (data && data.length > 0) {
+                $.each(data, function (i, item) {
+                    $('#ufc_code').append(
+                        `<option value="${item.ufc_code}">${item.ufc_name}</option>`
+                    );
+                });
+
+                $('#ufc_code').prop('disabled', false);
+            } else {
+                $('#ufc_code').append('<option value="">No UFC Found</option>');
+            }
+        },
+        error: function () {
+            alert('Failed to load UFC list.');
+        }
+    });
+});
+
+
+
+        // Load quarters when Financial Year changes
+        $('#financialYear').change(function () {
+            const fy = $(this).val();
+            const $quarter = $('#quarter');
+            $quarter.empty().append('<option value="">-- Select Quarter --</option>');
+            if (!fy) return;
+
+            $.ajax({
+                url: '@Url.Action("GetQuaters", "QuaterlyLabourComp")',
+                type: 'GET',
+                data: { financial_year: fy },
+                success: function (data) {
+                    if (data && data.length > 0) {
+                        $.each(data, function (i, item) {
+                            $quarter.append(`<option value="${item.QuarterName}">${item.QuarterName}</option>`);
+                        });
+                    } else {
+                        $quarter.append('<option value="">No Quarters Found</option>');
+                    }
+                },
+                error: function () {
+                    alert('Failed to load quarters.');
+                }
+            });
+        });
+
+        // Search Button Click
+       $('#btnSearch').click(function () {
+            const fy        = $('#financialYear').val();
+            const quarter   = $('#quarter').val();
+            const status    = $('#status').val();
+            const zoneCode  = $('#zone_code').val();
+            const regionCode= $('#region_code').val();
+            const ufcCode   = $('#ufc_code').val();
+
+            $.ajax({
+                url: '@Url.Action("_CMQtrLabComFormReportPartial", "QuaterlyLabourComp")',
+                type: 'GET',
+                data: {
+                    financialYear: fy,
+                    quarter: quarter,
+                    status: status,
+                    zoneCode: zoneCode,
+                    regionCode: regionCode,
+                    ufcCode: ufcCode
+                },
+                beforeSend: function () {
+                    $('#partialTableContainer').html(`
+                        <div class="text-center p-5">
+                            <div class="spinner-border text-primary" style="width:3rem;height:3rem;"></div>
+                            <p class="mt-3 fw-bold">Loading Reports...</p>
+                        </div>
+                    `);
+                },
+                success: function (result) {
+                    $('#partialTableContainer').html(result);
+                    initDataTable();
+                },
+                error: function () {
+                    $('#partialTableContainer').html(`
+                        <div class="alert alert-danger text-center">
+                            <strong>Error:</strong> Failed to load data. Please try again.
+                        </div>
+                    `);
+                }
+            });
+        });
+
+
+        // ============ EXPORT TO EXCEL - FULLY WORKING ============
+        window.exportfn = function () {
+            // Check if table exists
+            if (!$('#cmFormReportsTable').length) {
+                alert("Table not found. Please search data first.");
+                return;
+            }
+
+            // Get visible rows only (respects search/filter)
+            let data = [];
+            let headers = [];
+
+            // Get headers
+            $('#cmFormReportsTable thead th').each(function () {
+                headers.push($(this).text().trim());
+            });
+            data.push(headers);
+
+            // Get rows (only visible ones)
+            $('#cmFormReportsTable tbody tr').each(function () {
+                if ($(this).is(':visible')) { // Only visible rows
+                    let row = [];
+                    $(this).find('td').each(function () {
+                        row.push($(this).text().trim());
+                    });
+                    data.push(row);
+                }
+            });
+
+            if (data.length <= 1) {
+                alert("No data available to export.");
+                return;
+            }
+
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            XLSX.utils.book_append_sheet(wb, ws, "CM_Form_Report");
+
+            // Download
+            XLSX.writeFile(wb, "CM_Quarterly_Labour_Compliance_Report.xlsx");
+            //alert("Excel exported successfully!");
+        };
+
+        // ============ TRIGGER MAIL FUNCTION ============
+        function triggerMail(actionName, buttonText) {
+            if (!confirm(`Are you sure you want to send: "${buttonText}"?`)) return;
+
+            $.ajax({
+                url: '@Url.Action("TriggerMail", "QuaterlyLabourComp")',
+                type: 'GET',
+                data: { actionName: actionName },
+                beforeSend: function () {
+                    $('body').append(`
+                        <div id="mailOverlay" class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style="background:rgba(0,0,0,0.5);z-index:9999;">
+                            <div class="bg-white p-4 rounded shadow">
+                                <div class="spinner-border text-primary"></div>
+                                <span class="ms-3 fw-bold">Sending mail... Please wait</span>
+                            </div>
+                        </div>
+                    `);
+                },
+                success: function (res) {
+                    $('#mailOverlay').remove();
+                    if (res && res.message) {
+                        alert('Mail Sent Successfully!\n\n' + res.message);
+                    } else {
+                        alert('Mail sent successfully!');
+                    }
+                },
+                error: function (xhr) {
+                    $('#mailOverlay').remove();
+                    alert('Failed to send mail.\nError: ' + (xhr.responseText || 'Unknown error'));
+                }
+            });
+        }
+
+        // Mail Buttons
+        $('#btnTriggerMail_CM').click(() => triggerMail("TriggerMailToCM", "Mail to CM"));
+        $('#btnTriggerMail_CM_RH').click(() => triggerMail("TriggerMailToCMWithRH", "Mail to CM with RH"));
+        $('#btnTriggerMail_RH_ZH').click(() => triggerMail("TriggerMailToRHWithZH", "Mail to RH with ZH"));
+
+    });
+</script>

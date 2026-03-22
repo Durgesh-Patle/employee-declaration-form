@@ -1,0 +1,638 @@
+﻿@model EDF.Web.Models.QuaterlyLabourCompliance.QuaterlyLabourComplianceModel
+
+@{
+    ViewBag.Title = "CMQtrLabComHistoryForm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<style>
+    .section-card {
+        background: #f9fbfd;
+        border: 1px solid #dee2e6;
+        border-radius: 2px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        transition: all .2s ease;
+    }
+
+        .section-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+        }
+
+    .contract-agency {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 2px;
+        padding: 20px;
+    }
+
+    .add-agency-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+        background: #198754;
+        color: #fff;
+        border: none;
+        padding: 8px 16px;
+        transition: .2s;
+    }
+
+        .add-agency-btn:hover {
+            background: #157347;
+        }
+
+    #selectedQuarter {
+        color: #d63384;
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+
+    .uploaded-file {
+        display: block;
+        margin-top: 4px;
+        color: #28a745;
+        font-size: .85rem;
+    }
+
+    .status-box {
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        border-radius: 5px;
+        padding: 12px 15px;
+        margin-top: 15px;
+        color: #856404;
+        font-size: 14px;
+    }
+
+        .status-box span.status-approved {
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .status-box span.status-rejected {
+            color: #721c24;
+            font-weight: 600;
+        }
+
+        .status-box .remarks {
+            display: block;
+            margin-top: 5px;
+            font-style: italic;
+            color: #495057;
+        }
+
+    .form-header {
+        border: 1px solid black;
+        background: white;
+        padding: 10px;
+        margin-bottom: 20px;
+    }
+
+        .form-header table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .form-header td:first-child {
+            width: 20%;
+            vertical-align: top;
+        }
+
+        .form-header img {
+            width: 100px;
+            height: auto;
+        }
+
+        .form-header h5 {
+            margin: 0;
+            color: #000;
+            font-weight: bold;
+        }
+
+    .employee-details {
+        border: 1px solid #ccc;
+        padding: 15px;
+        background: #f9f9f9;
+        margin-bottom: 20px;
+    }
+
+        .employee-details .row > div {
+            margin-bottom: 10px;
+        }
+
+        .employee-details label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .employee-details input {
+            border: 1px solid #ddd;
+            background: white;
+            padding: 5px 8px;
+        }
+
+    .status-approved {
+        color: green;
+        font-weight: 600;
+    }
+
+    .status-rejected {
+        color: red;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        color: orange;
+        font-weight: 600;
+    }
+
+    .remarks {
+        font-size: 13px;
+        font-style: italic;
+    }
+
+</style>
+<div class="container" style="width:1000px;">
+    <h4 class="fw-bold mb-3">Quarterly Labour Compliance Form - @Model.FYYear</h4>
+    <div class="row">
+        <!-- Selected UFC -->
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Selected UFC:</label>
+            <input type="text"
+                   id="selectedUFCInput"
+                   class="form-control"
+                   value="@Model.Zone"
+                   readonly>
+        </div>
+
+        <!-- Selected Quarter -->
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Selected Quarter:</label>
+            <input type="text"
+                   id="selectedQuarterInput"
+                   class="form-control"
+                   value="@Model.SelectedQuarter"
+                   readonly>
+        </div>
+    </div>
+
+
+    <div class="col-md-12 mt-2" id="complianceForm">
+        <!-- Form Header Matching Image -->
+        <div class="form-header">
+            <table>
+                <tr>
+                    <td>
+                        @*<img src="~/Images/UTI_Logo.png" alt="UTI Logo" /> Add actual logo path if available*@
+                        <img src="data:D:\Kiran_cylsys\Medical R Project\Project1\MedicalR\Includes\img;base64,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" />
+
+                    </td>
+                    <td>
+                        <h5>
+                            CM Quarterly Compliance Form - FY @Model.FYYear - <span id="selectedQuarterHeader" style="color:#0001F9; font-weight:bold;">@Model.SelectedQuarter</span>
+                        </h5>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <!-- Employee Details - Styled to Match Image -->
+        <div class="employee-details">
+            <input type="hidden" id="formId" value="@Model.Id" />
+            <div class="row">
+                <div class="col-md-6">
+                    <label>Employee Code <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="employeeCode" value="@Model.EmployeeCode" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Employee Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="employeeName" value="@Model.EmployeeName" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Designation <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="designation" value="@Model.Designation" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Department <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="department" value="@Model.Department" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Location <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="location" value="@Model.Location" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Zone <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="zone" value="@Model.Zone" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Role <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="role" value="@Model.Role" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Regional Head Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="regionalHead" value="@Model.RegionalHeadName" data-regcode="@Model.RegionalHeadCode" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label>Zonal Head Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="zonalHead" value="@Model.ZonalHeadName" data-zoncode="@Model.ZonalHeadCode" readonly />
+                </div>
+            </div>
+        </div>
+        <hr />
+        <!-- 1. Shops & Establishment -->
+        <h4 class="mt-4 mb-3 fw-bold">Shops & Establishment Act</h4>
+        <div class="p-3 border rounded shadow-sm bg-light">
+            <label>Has the UFC registered within stipulated time?</label>
+            <select id="ufcRegistered" class="form-select" disabled>
+                <option value="">-- Select --</option>
+                <option value="Applicable">Applicable</option>
+                <option value="NotApplicable">Not Applicable</option>
+            </select>
+            <div id="validitySection" style="display:none; margin-top:10px;">
+                <label>Validity of S&E Certificate</label>
+                <select id="validityOption" class="form-select" disabled>
+                    <option value="">-- Select --</option>
+                    <option value="1">Date</option>
+                    <option value="2">Lifetime Validity</option>
+                    <option value="3">NA</option>
+                </select>
+                <div id="dateSection" style="display:none; margin-top:10px;">
+                    <label>Enter Validity Date</label>
+                    <input type="date" id="validityDate" class="form-control" disabled>
+                    <small style="color:red; display:none;" id="dateError">Date must be in the future.</small>
+                </div>
+            </div>
+            <div id="uploadSNE" style="display:none; margin-top:10px;">
+                <label>Upload S&E Certificate (PDF / Image)</label>
+                <input type="file" id="sneCertificateFile" accept=".pdf,image/*" class="form-control" disabled>
+                <small id="sneUploaded" class="text-success d-block"></small>
+            </div>
+            <div id="uploadExemption" style="display:none; margin-top:10px;">
+                <label>Upload Exemption Certificate (PDF / Image)</label>
+                <input type="file" id="exemptionCertificateFile" accept=".pdf,image/*" class="form-control" disabled>
+                <small id="exemptionUploaded" class="text-success d-block"></small>
+            </div>
+        </div>
+        <!-- 2. Contract Labour -->
+        <h4 class="mt-5 mb-3 fw-bold">Contract Labor (Regulation & Abolition) Act</h4>
+        <div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">
+                    Is any contract labour agency engaged at the UFC?
+                </label>
+                <div>
+                    <input type="radio" id="contractYes" name="hasContractor" value="Yes" disabled>
+                    <label for="contractYes" class="me-3">Yes</label>
+
+                    <input type="radio" id="contractNo" name="hasContractor" value="No" disabled>
+                    <label for="contractNo">No (NA)</label>
+                </div>
+            </div>
+            <div class="section-card">
+                <p class="mb-4">Please mention the details of <strong>Contractual Employees</strong>:</p>
+                <div id="contractAgencyList"></div>
+            </div>
+        </div>
+
+        <!-- 3. POSH -->
+        <h4 class="mt-5 mb-3 fw-bold">Prevention of Sexual Harassment Act</h4>
+        <div class="p-3 border rounded shadow-sm bg-light">
+            <p>UFC to display POSH Flyer mentioning IC members details (Name, Designation, Contact Number & Email ID) & POSH Email ID. Details to be displayed in English, Hindi & Local Language.</p>
+            <div class="mb-3">
+                <label class="form-label">Is POSH Flyer Displayed?</label>
+                <div>
+                    <input type="radio" id="poshYes" name="poshDisplay" value="Yes" disabled><label for="poshYes" class="ms-1">Yes</label>
+                    <input type="radio" id="poshNo" name="poshDisplay" value="No" class="ms-3" disabled><label for="poshNo" class="ms-1">No</label>
+                </div>
+            </div>
+            <div id="poshUploadSection" style="display:none;">
+                <label class="form-label">Upload Image Displaying POSH Flyer</label>
+                <input type="file" accept="image/*" class="form-control mb-1" id="poshFlyerImage" disabled>
+                <small id="poshUploaded" class="text-success d-block"></small>
+            </div>
+        </div>
+        <!-- Child Labour -->
+        <h4 class="mt-5 mb-3 fw-bold">Child Labour (Prohibition and Regulation) Act</h4>
+        <div class="p-3 border rounded shadow-sm bg-light">
+            <p>UFC to display Child Labour Prohibition Flyer.</p>
+            <div class="mb-3">
+                <label class="form-label">Is Child Labour Prohibition Flyer Displayed?</label>
+                <div>
+                    <input type="radio" id="childLabourYes" name="childLabourDisplay" value="Yes" disabled><label for="childLabourYes" class="ms-1">Yes</label>
+                    <input type="radio" id="childLabourNo" name="childLabourDisplay" value="No" class="ms-3" disabled><label for="childLabourNo" class="ms-1">No</label>
+                </div>
+            </div>
+            <div id="childLabourUploadSection" style="display:none;">
+                <label class="form-label">Upload Image Displaying Child Labour Prohibition Flyer</label>
+                <input type="file" accept="image/*" class="form-control mb-1" id="childLabourFlyerImage" disabled>
+                <small id="childLabourUploaded" class="text-success d-block"></small>
+            </div>
+        </div>
+        <!-- Gratuity -->
+        <h4 class="mt-5 mb-3 fw-bold">Notice under Rule 4 of Payment of Gratuity (Central), Rules 1972</h4>
+        <div class="p-3 border rounded shadow-sm bg-light">
+            <p>UFC to display Notice under Rule 4 of the Payment of Gratuity (Central), Rules 1972.</p>
+            <div class="mb-3">
+                <label class="form-label">Is the Notice displayed?</label>
+                <div>
+                    <input type="radio" id="gratuityYes" name="gratuityDisplay" value="Yes" disabled><label for="gratuityYes" class="ms-1">Yes</label>
+                    <input type="radio" id="gratuityNo" name="gratuityDisplay" value="No" class="ms-3" disabled><label for="gratuityNo" class="ms-1">No</label>
+                </div>
+            </div>
+            <div id="gratuityUploadSection" style="display:none;">
+                <label class="form-label">Upload Image of the Notice</label>
+                <input type="file" accept="image/*" class="form-control mb-1" id="gratuityNoticeImage" disabled>
+                <small id="gratuityUploaded" class="text-success d-block"></small>
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="status-box">
+                    @{
+                        string statusText = "";
+                        string remarksText = "";
+                        string statusClass = "";
+
+                        // 1️⃣ RH Pending
+                        if (Model.rh_is_approve == null)
+                        {
+                            statusText = "Sent to Regional Head for Approval";
+                            statusClass = "status-pending";
+                        }
+                        // 2️⃣ RH Rejected
+                        else if (Model.rh_is_approve == false)
+                        {
+                            statusText = "Rejected by Regional Head";
+                            statusClass = "status-rejected";
+                            remarksText = Model.rh_rejected_remarks;
+                        }
+                        // 3️⃣ RH Approved → ZH Pending
+                        else if (Model.rh_is_approve == true && Model.zh_is_approve == null)
+                        {
+                            statusText = "Sent to Zonal Head for Approval";
+                            statusClass = "status-pending";
+                        }
+                        // 4️⃣ ZH Rejected
+                        else if (Model.zh_is_approve == false)
+                        {
+                            statusText = "Rejected by Zonal Head";
+                            statusClass = "status-rejected";
+                            remarksText = Model.zh_rejected_remarks;
+                        }
+                        // 5️⃣ ZH Approved → HR Pending
+                        else if (Model.zh_is_approve == true && Model.hr_is_approve == null)
+                        {
+                            statusText = "Sent to HR for Approval";
+                            statusClass = "status-pending";
+                        }
+                        // 6️⃣ HR Rejected
+                        else if (Model.hr_is_approve == false)
+                        {
+                            statusText = "Rejected by HR";
+                            statusClass = "status-rejected";
+                            remarksText = Model.hr_rejected_remarks;
+                        }
+                        // 7️⃣ Final Approved
+                        else if (Model.rh_is_approve == true
+                              && Model.zh_is_approve == true
+                              && Model.hr_is_approve == true)
+                        {
+                            statusText = "Approved";
+                            statusClass = "status-approved";
+                        }
+                    }
+
+                    <strong>Status:</strong>
+                    <span class="@statusClass">@statusText</span>
+
+                    @if (!string.IsNullOrEmpty(remarksText))
+                    {
+                        <br />
+                        <span class="remarks text-danger">
+                            Remarks: @remarksText
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-12">
+                <a href="/CMQuarterlyLabComp/RHHisQtrLabComFormList" class="btn btn-danger">
+                    Back
+                </a>
+            </div>
+        </div>
+
+
+        @*<div class="row">
+            <div class="col-md-12">
+                <div class="status-box">
+                    Status:
+                    <span class="@(Model.rh_is_approve == true ? "status-approved" : "status-rejected")">
+                        @(Model.rh_is_approve == true ? "Approved" : "Rejected")
+                    </span>
+                    @if (!string.IsNullOrEmpty(Model.rh_rejected_remarks))
+                    {
+                        <span class="remarks">Remarks: @Model.rh_rejected_remarks</span>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-md-12 ">
+                <a href="/CMQuarterlyLabComp/RHAppRejQtrLabComFormList" class="btn btn-danger">Back</a>
+            </div>
+        </div>*@
+
+    </div>
+</div>
+
+<!-- ====================== SCRIPTS ====================== -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+/* ---------- 1. Toggle Upload for Display (Moved up to avoid hoisting issues) ---------- */
+function toggleUpload(sectionId, value) {
+    if (value === 'Yes') {
+        $(sectionId).show();
+    } else {
+        $(sectionId).hide();
+    }
+}
+/* ---------- 2. Contract Agency Management (Read-only) ---------- */
+const agencyTemplate = `
+<div class="contract-agency mb-3">
+    <div class="row g-3">
+        <div class="col-md-4 col-sm-12"><label class="form-label">Name of Contract Agency</label>
+            <input type="text" class="form-control" name="agencyName[]" placeholder="Enter agency name" readonly required></div>
+        <div class="col-md-2 col-sm-6"><label class="form-label">Male Count</label>
+            <input type="number" class="form-control" name="maleCount[]" placeholder="0" min="0" readonly></div>
+        <div class="col-md-2 col-sm-6"><label class="form-label">Female Count</label>
+            <input type="number" class="form-control" name="femaleCount[]" placeholder="0" min="0" readonly></div>
+        <div class="col-md-4 col-sm-12"><label class="form-label">Address of Contract Agency</label>
+            <input type="text" class="form-control" name="agencyAddress[]" placeholder="Enter agency address" readonly></div>
+        <div class="col-md-12 mt-2"><label class="form-label">Nature of Work</label>
+            <input type="text" class="form-control" name="natureOfWork[]" placeholder="Describe nature of work" readonly></div>
+    </div>
+</div>`;
+function addAgencyRow(data = {}) {
+    const $row = $(agencyTemplate);
+    if (data.AgencyName) $row.find('input[name="agencyName[]"]').val(data.AgencyName);
+    if (data.MaleCount !== undefined) $row.find('input[name="maleCount[]"]').val(data.MaleCount);
+    if (data.FemaleCount !== undefined) $row.find('input[name="femaleCount[]"]').val(data.FemaleCount);
+    if (data.AgencyAddress) $row.find('input[name="agencyAddress[]"]').val(data.AgencyAddress);
+    if (data.NatureOfWork) $row.find('input[name="natureOfWork[]"]').val(data.NatureOfWork);
+    $('#contractAgencyList').append($row);
+}
+/* ---------- 3. DOCUMENT READY: Load Saved Data + Hide Edit Elements ---------- */
+$(function () {
+    // Sync header quarter
+    $('#selectedQuarterHeader').text($('#selectedQuarterInput').val());
+    // Do not add empty row initially; let load handle it
+    // Load saved data
+    const jsonStr = `@Html.Raw(Model.FormData ?? "[]")`;
+    let data = [];
+    try {
+        data = JSON.parse(jsonStr);
+    } catch (e) {
+        console.error('Invalid FormData JSON', e);
+        // Optionally, show user-friendly error or redirect
+        alert('Error loading form data. Please try again or contact support.');
+        window.location.href = '/CMQuarterlyLabComp/RHAppRejQtrLabComFormList';
+        return; // Exit early to prevent further errors
+    }
+    let hasContractData = false;
+    data.forEach(item => {
+        const fd = item.form_data;
+        // === POSH ===
+        if (item.act_name.includes('Prevention of Sexual Harassment')) {
+            const $radio = $(`input[name="poshDisplay"][value="${fd.POSHDisplay || ''}"]`);
+            if ($radio.length) {
+                $radio.prop('checked', true);
+            }
+            if (fd.POSHFlyerImagePath) {
+                $('#poshUploaded').html(`<a href="${fd.POSHFlyerImagePath}" target="_blank" class="text-success">Uploaded: ${fd.POSHFlyerImagePath.split('/').pop()} (Click to open)</a>`);
+            }
+            toggleUpload('#poshUploadSection', fd.POSHDisplay);
+        }
+        // === Child Labour ===
+        if (item.act_name.includes('Child Labour')) {
+            const $radio = $(`input[name="childLabourDisplay"][value="${fd.ChildLabourDisplay || ''}"]`);
+            if ($radio.length) {
+                $radio.prop('checked', true);
+            }
+            if (fd.ChildLabourFlyerPath) {
+                $('#childLabourUploaded').html(`<a href="${fd.ChildLabourFlyerPath}" target="_blank" class="text-success">Uploaded: ${fd.ChildLabourFlyerPath.split('/').pop()} (Click to open)</a>`);
+            }
+            toggleUpload('#childLabourUploadSection', fd.ChildLabourDisplay);
+        }
+        // === Gratuity ===
+        if (item.act_name.includes('Payment of Gratuity')) {
+            const $radio = $(`input[name="gratuityDisplay"][value="${fd.GratuityDisplay || ''}"]`);
+            if ($radio.length) {
+                $radio.prop('checked', true);
+            }
+            if (fd.GratuityNoticePath) {
+                $('#gratuityUploaded').html(`<a href="${fd.GratuityNoticePath}" target="_blank" class="text-success">Uploaded: ${fd.GratuityNoticePath.split('/').pop()} (Click to open)</a>`);
+            }
+            toggleUpload('#gratuityUploadSection', fd.GratuityDisplay);
+        }
+        // === Shops & Establishment ===
+        if (item.act_name.includes('Shops & Establishment')) {
+            $('#ufcRegistered').val(fd.UFCRegistered || '');
+            $('#validityOption').val(fd.ValidityOption || '');
+            if (fd.ValidityDate) $('#validityDate').val(fd.ValidityDate);
+            if (fd.SNECertificateFilePath) {
+                $('#sneUploaded').html(`<a href="${fd.SNECertificateFilePath}" target="_blank" class="text-success">Uploaded: ${fd.SNECertificateFilePath.split('/').pop()} (Click to open)</a>`);
+            }
+            if (fd.ExemptionCertificateFilePath) {
+                $('#exemptionUploaded').html(`<a href="${fd.ExemptionCertificateFilePath}" target="_blank" class="text-success">Uploaded: ${fd.ExemptionCertificateFilePath.split('/').pop()} (Click to open)</a>`);
+            }
+            $('#validitySection, #dateSection, #uploadSNE, #uploadExemption').hide();
+            $('#dateError').hide();
+            if (fd.UFCRegistered === 'Applicable') {
+                $('#validitySection').show();
+                if (fd.ValidityOption === '1') {
+                    $('#dateSection').show();
+                    $('#uploadSNE').show();
+                    if (fd.ValidityDate) {
+                        const sel = new Date(fd.ValidityDate);
+                        const today = new Date(); today.setHours(0,0,0,0);
+                        if (sel <= today) {
+                            $('#dateError').show();
+                            $('#uploadSNE').hide();
+                        }
+                    }
+                } else if (fd.ValidityOption === '2') $('#uploadSNE').show();
+                else if (fd.ValidityOption === '3') $('#uploadExemption').show();
+            } else if (fd.UFCRegistered === 'NotApplicable') {
+                $('#uploadExemption').show();
+            }
+        }
+        // === Contract Labour ===
+        //if (item.act_name.includes('Contract Labour')) {
+        //    $('#contractAgencyList').empty();
+        //    if (fd.ContractAgencies && fd.ContractAgencies.length > 0) {
+        //        hasContractData = true;
+        //        fd.ContractAgencies.forEach(ag => addAgencyRow(ag));
+        //    }
+        //}
+
+
+        // === Contract Labour (FINAL & CORRECT LOGIC) ===
+        if (item.act_name.includes('Contract Labour')) {
+
+            $('#contractAgencyList').empty();
+
+            const agencies = fd.ContractAgencies || [];
+
+            // 🔍 check if any REAL / meaningful agency exists
+            const hasValidAgency = agencies.some(a =>
+                (a.AgencyName && a.AgencyName.trim() !== "") ||
+                (a.AgencyAddress && a.AgencyAddress.trim() !== "") ||
+                (a.NatureOfWork && a.NatureOfWork.trim() !== "") ||
+                ((parseInt(a.MaleCount) || 0) + (parseInt(a.FemaleCount) || 0) > 0)
+            );
+
+            if (hasValidAgency) {
+
+                // ✅ YES
+                $("#contractYes").prop("checked", true);
+                $("#contractNo").prop("checked", false);
+                $(".section-card").show();
+
+                agencies.forEach(ag => {
+
+                    const isBlank =
+                        (!ag.AgencyName || !ag.AgencyName.trim()) &&
+                        (!ag.AgencyAddress || !ag.AgencyAddress.trim()) &&
+                        (!ag.NatureOfWork || !ag.NatureOfWork.trim()) &&
+                        ((parseInt(ag.MaleCount) || 0) + (parseInt(ag.FemaleCount) || 0) === 0);
+
+                    if (isBlank) return;
+
+                    addAgencyRow(ag);
+                });
+
+            } else {
+
+                // ✅ NO (NA)
+                $("#contractNo").prop("checked", true);
+                $("#contractYes").prop("checked", false);
+                $('#contractAgencyList').empty();
+                $(".section-card").hide();   // hide details if NA
+            }
+        }
+
+    });
+
+    // Add empty row only if no contract data loaded
+    //if (!hasContractData) {
+    //    addAgencyRow();
+    //}
+});
+
+</script>

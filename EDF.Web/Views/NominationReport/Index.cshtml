@@ -1,0 +1,338 @@
+﻿@model List<EDF.Web.Models.NominationReportModel>
+@{
+    ViewBag.Title = "Index";
+    //Layout = null;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+
+
+<style>
+    .dropdown-menu > .active > a, .dropdown-menu > .active > a:focus, .dropdown-menu > .active > a:hover {
+        background-color: #0d6efd;
+    }
+
+    .bootstrap-select > .dropdown-toggle {
+        border: 1px solid #ccc;
+    }
+
+    .bootstrap-select .dropdown-toggle .filter-option-inner-inner {
+        color: #555;
+    }
+
+    .bootstrap-select > .dropdown-toggle.bs-placeholder, .bootstrap-select > .dropdown-toggle.bs-placeholder:active, .bootstrap-select > .dropdown-toggle.bs-placeholder:focus, .bootstrap-select > .dropdown-toggle.bs-placeholder:hover {
+        background-color: white;
+    }
+
+    table.dataTable thead .sorting {
+        background-image: none; /* Hide the background image */
+    }
+
+    h4 {
+        font-size: 2.25rem !important
+    }
+</style>
+
+<header><h4><b>Nomination Report</b></h4></header>
+<hr>
+<div class="row m-0">
+    <div class="row">
+        <div class="col-md-3 mt-3">
+            <label for="">From Date</label>
+            <input type="date" id="fromDate" class="form-control">
+        </div>
+        <div class="col-md-3 mt-3">
+            <label for="">To Date</label>
+            <input type="date" id="toDate" class="form-control">
+        </div>
+        <div class="col-md-3 mt-3">
+            <label for="employeeCodeSearch">Employee</label>
+
+            <select class="selectpicker form-control" data-live-search="true" id="employeeCodeSearch">
+                <option value="">Select</option>-->
+                @foreach (var item in ViewBag.EmpName)
+                {
+                    <option value="@item.employeecode">@item.employeename, @item.employeecode</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 mt-3">
+            <label for="">Nomination Type</label>
+            <select id="search_nomination_type" class="form-select">
+                <option value="">Select</option>-->
+                @foreach (var item in ViewBag.NominationCategory)
+                {
+                    <option value="@item.nomination_category_code"> @item.nomination_category_name</option>
+                }
+
+            </select>
+        </div>
+
+        <div class="col-md-3 mt-4">
+            <label for="">Status of Family Member</label>
+            <select id="family_member_type" class="form-select">
+                <option value="">Select</option>
+                <option value="A">Addition</option>
+                <option value="D">Deletion</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 mt-3">
+            <label for="">Relationship Type</label>
+            <select id="relationshipCodeSearch" class="form-select">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.RelationshipCode)
+                {
+                    <option value="@item.relationship_code"> @item.relationship_name</option>
+                }
+
+            </select>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 mt-3" style="text-align:right;">
+            <button class="btn btn-primary" id="btnSearch">Search</button>
+            <button class="btn btn-secondary" id="btnClear">Clear</button>
+            <button class="btn btn-success" id="btnExportExcel">Export to Excel</button>
+        </div>
+
+    </div>
+
+
+
+</div>
+
+<div class="table-responsive mt-5" style="border: 1px solid #ccc; padding: 1%;">
+    <table class="table" id="nomineereport" cellspacing="0" width="100%">
+        <thead>
+            <tr>
+                <th scope="col">S.No.</th>
+                <th scope="col">Employee Code</th>
+                <th scope="col">Employee Name</th>
+                <th scope="col">Family Member Name</th>
+                <th scope="col">Nomination Type</th>
+                <th scope="col">Relation With Employee</th>
+                <th scope="col">Share of Percentage</th>
+                <th scope="col">Created Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (Model != null && Model.Count > 0)
+            {
+                int serialNumber = 1;
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@serialNumber</td>
+                        <td>@item.employeecode</td>
+                        <td>@item.employeename</td>
+                        <td>@item.first_name @item.last_name</td>
+                        <td>@item.nomination_category_name</td>
+                        <td>@item.relationship_name</td>
+                        <td>@item.share_of_percentage</td>
+                        <td>@item.created_date.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                    serialNumber++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7"><center>No records found.</center></td>
+                </tr>
+            }
+        </tbody>
+
+    </table>
+</div>
+
+
+<script>
+    $(document).ready(function () {
+
+        // Initialize DataTable on page load
+        var dataTable = $('#nomineereport').DataTable({
+            searching: true,
+            scrollX: false,
+            aLengthMenu: [
+                [5, 10, 15, 20, -1],
+                [5, 10, 15, 20, "All"]
+            ],
+            iDisplayLength: 10
+        });
+
+        // Function to update table with new data
+        function updateTable(data) {
+            // Clear existing table data
+            dataTable.clear();
+
+            if (data && data.length > 0) {
+                // Add new rows
+                $.each(data, function (index, item) {
+                    var lastName = item.last_name ? item.last_name : '';
+                    dataTable.row.add([
+                        index + 1, // Update the serial number
+                        item.employeecode,
+                        item.employeename,
+                        item.first_name + " " + lastName,
+                        item.nomination_category_name,
+                        item.relationship_name,
+                        item.share_of_percentage,
+                        parseJsonDate(item.created_date),
+                    ]);
+                });
+                dataTable.draw();
+            } else {
+                // Handle empty response
+                $('#nomineereport tbody').html('<tr><td colspan="7" style="text-align: center;">No data found</td></tr>');
+            }
+        }
+
+        // Search button click event
+        $("#btnSearch").click(function () {
+            //debugger
+            var from_date = $("#fromDate").val();
+            var to_date = $("#toDate").val();
+            var employeeCodeSearch = $("#employeeCodeSearch").val();
+            var nominationTypeSearch = $("#search_nomination_type").val();
+            var familyMemberType = $("#family_member_type").val();
+            var relationshipCodeSearch = $("#relationshipCodeSearch").val();
+            // debugger;
+            console.log("relationshipCodeSearch: ", relationshipCodeSearch);
+            // AJAX call to fetch filtered data
+            $.ajax({
+                url: "/NominationReport/Index",
+                type: 'GET',
+                data: {
+                    from_date: from_date,
+                    to_date: to_date,
+                    employeeCodeSearch: employeeCodeSearch,
+                    nominationTypeSearch: nominationTypeSearch,
+                    familyMemberType: familyMemberType,
+                    relationshipCodeSearch: relationshipCodeSearch,
+                },
+                success: function (data) {
+
+                    updateTable(data);
+                },
+                error: function (xhr, status, error) {
+                    console.log(error);
+                }
+            });
+        });
+
+        // Clear button click event
+        $("#btnClear").click(function () {
+            // Reset all filter elements
+            $("#fromDate").val('');
+            $("#toDate").val('');
+            $("#employeeCodeSearch").val('');
+            $("#search_nomination_type").val('');
+            $("#family_member_type").val('');
+            $("#relationshipCodeSearch").val('');
+
+            // Trigger search to fetch all data again
+            $("#btnSearch").click();
+            location.reload();
+        });
+
+
+
+        // Add click event for export to Excel button
+        $("#btnExportExcel").click(function () {
+            var from_date = $("#fromDate").val();
+            var to_date = $("#toDate").val();
+            var employeeCodeSearch = $("#employeeCodeSearch").val();
+            var nominationTypeSearch = $("#search_nomination_type").val();
+            var familyMemberType = $("#family_member_type").val();
+            var relationshipCodeSearch = $("#relationshipCodeSearch").val();
+            //$("#dloading").show();
+            // AJAX call to fetch data for export to Excel
+            $.ajax({
+                url: "/NominationReport/ExportToExcel",
+                type: 'GET',
+                data: {
+                    from_date: from_date,
+                    to_date: to_date,
+                    employeeCodeSearch: employeeCodeSearch,
+                    nominationTypeSearch: nominationTypeSearch,
+                    familyMemberType: familyMemberType,
+                    relationshipCodeSearch: relationshipCodeSearch,
+                },
+                xhrFields: {
+                    responseType: 'blob'
+                },
+                success: function (data) {
+                    // Create a blob object from the response
+                    var blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+                    // Create a temporary URL for the blob
+                    var url = window.URL.createObjectURL(blob);
+
+                    // Create a link element and set its attributes
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'family.xlsx';
+
+                    // Append the link to the document body
+                    document.body.appendChild(a);
+
+                    // Click the link to trigger the download
+                    a.click();
+
+                    // Remove the link from the document body
+                    document.body.removeChild(a);
+
+                    // Revoke the temporary URL
+                    window.URL.revokeObjectURL(url);
+                    // $("#dloading").hide();
+                },
+                error: function (xhr, status, error) {
+                    // Handle errors here
+                    console.log(error);
+                }
+            });
+        });
+
+
+        // Function to parse JSON Date
+        function parseJsonDate(dateString) {
+            if (dateString) {
+                // Check for .NET JSON date format (e.g., "/Date(1234567890)/")
+                var jsonDateMatch = dateString.match(/\/Date\(([-\d]+)\)\//);
+                if (jsonDateMatch) {
+                    // Extract the timestamp from the JSON date string
+                    var timestamp = parseInt(jsonDateMatch[1], 10);
+                    var date = new Date(timestamp);
+                    return formatDate(date);
+                } else {
+                    // Handle standard ISO date string (e.g., "YYYY-MM-DD")
+                    var isoDate = new Date(dateString);
+                    // Check if the date is valid
+                    if (!isNaN(isoDate.getTime())) {
+                        return formatDate(isoDate);
+                    }
+                }
+            }
+            return '';  // Return an empty string if the date is invalid or null
+        }
+
+        // Function to format the Date object to "dd/MM/yyyy"
+        function formatDate(date) {
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+            const year = date.getFullYear();
+
+            return `${day}/${month}/${year}`;
+        }
+
+
+    });
+
+</script>

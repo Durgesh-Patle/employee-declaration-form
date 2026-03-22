@@ -1,0 +1,507 @@
+﻿@using ENF_NEW.Models
+@{
+    ViewBag.Title = "Index";
+
+}
+
+
+<style>
+    /* h6 {
+        width: 70%;
+        text-align: center;
+        margin: auto;
+    } */
+
+    .tbl {
+        width: 100%;
+    }
+
+    .tbl,
+    th,
+    td {
+        white-space: nowrap;
+        padding: 10px;
+    }
+
+        .tbl th,
+        .tbl td {
+            white-space: nowrap;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+    .checkstyle {
+        background: #fff;
+        position: absolute;
+        z-index: 1000;
+        width: 100%;
+        display: none;
+    }
+
+    .overSelect {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: 0;
+    }
+
+    .text-bg-danger {
+        color: #fff !important;
+        background-color: RGBA(220, 53, 69, var(--bs-bg-opacity, 1)) !important;
+    }
+
+    table.dataTable thead .sorting {
+        background-image: none; /* Hide the background image */
+    }
+
+    /* .modal.show {
+        display: block !important;
+        opacity: 1 !important;
+    }*/
+    .modal.fade .modal-dialog {
+        transition: transform 0.3s ease-out;
+    }
+</style>
+
+
+<!-- Modal for displaying assigned percentages -->
+<div class="modal fade" id="assignedPercentageModal" tabindex="-1" aria-labelledby="assignedPercentageModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="assignedPercentageModalLabel"><b>ALERT</b></h4>
+                @*<button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>*@
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-left:auto;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="assignedPercentageContent">
+
+                <!-- Content will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="exampleModal1" tabindex="-1" aria-labelledby="exampleModalLabel1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-bg-danger">
+                <h4 class="modal-title" id="exampleModalLabel1"><i class="bi bi-trash"></i>Please Mention The Reason to Deactive the Member</h4>
+                @*<button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>*@
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+
+            </div>
+
+            <div class="card-body mt-2  m-3">
+                <form id="deactivateForm">
+
+                    <input type="text" id="familyId" style="display:none;" />
+                    <input type="text" id="employeecode" style="display:none;" />
+
+
+                    <div class="form-group mt-1">
+                        <label for="deactivationReason">Reason <span class="text-danger">*</span></label>
+                        <select class="form-control" id="deactivationReason">
+                            <option>Select</option>
+                            @foreach (var item in ViewBag.deactive_reasonlst)
+                            {
+                                <option value="@item.Value"> @item.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <p>
+                        Remark
+                    </p>
+                    <textarea class="form-control" name="" id="remark"></textarea>
+                </form>
+            </div>
+            <div class="modal-footer">
+                @*<a class="btn btn-secondary" data-dismiss="modal">Cancel</a>*@
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <a class="btn btn-primary" id="saveDeactivation">Save</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<div class="row">
+
+    <article class="col-md-12">
+        <div class="row"> </div>
+
+        <div class="row">
+            @*<div class="col-md-1"></div>*@
+            <div class="col-md-12 mt-2">
+
+                <div class="row pt-2 pb-2">
+                    <div class="col-md-12">
+                        <h4><b>Family Details</b></h4>
+                        <hr>
+                    </div>
+                </div>
+
+                <form class="p-2 ">
+                    <div class="row">
+                        <input type="hidden" id="empCode" name="empCode" value="@ViewBag.employeecode" readonly />
+                        <input type="hidden" id="empID" name="empID" value="@ViewBag.EmployeeID" readonly />
+                        @*<label for="">Employee Id- @ViewBag.EmployeeID</label>
+                            <label for="">Name of Employee  - @ViewBag.EmployeeName</label>*@
+                        @*<label for="">Designation - Web Developer</label>*@
+                        <div>
+                            <!-- Tab panes -->
+                            <form class="p-3">
+                                <div class="">
+                                    @*<hr class="m-0" style="border:1px solid black;">*@
+                                    <div class="row">
+
+                                        <div class="col-md-6">
+                                            <a class="btn btn-primary" href="@Url.Action("AddFamilyDetails", "FamilyDetails")"> Add Family Member</a>
+                                        </div>
+                                     @*  <div class="col-md-6">
+                                            <a class="btn btn-primary @(ViewBag.ActiveMembersCount >= 5 ? "disabled" : "")"
+                                               href="@Url.Action("AddFamilyDetails", "FamilyDetails")">
+                                                Add Family Member
+                                            </a>
+                                        </div>
+
+                                        @if (ViewBag.ActiveMembersCount >= 5)
+                                        {
+                                            <p class="text-danger">You cannot add more than 5 active family members.</p>
+                                        }*@
+                                        <div class="col-md-6">
+                                        </div>
+                                    </div>
+                                    <div class="tbl ">
+                                        <div class="table-responsive p-1">
+                                            <table class="table table-bordered w-100" id="tblfamdetails">
+                                                <thead>
+                                                    <tr>
+                                                        <th>S.No.</th>
+                                                        <th class="d-none">Family Id</th>
+                                                        <th>Name Of Nominee</th>
+                                                        <th>Relationship Type</th>
+                                                        <th>Gender</th>
+                                                        <th>DOB</th>
+                                                        @*<th>Age</th>*@
+                                                        <th>Contact no.</th>
+                                                        <th>Email Id</th>
+                                                        <th>Qualification</th>
+                                                        <th>Annual Income</th>
+                                                        @*<th>Bank IFSC Code</th>
+                                                            <th>Bank Name</th>
+                                                            <th>Bank Account Number</th>*@
+                                                        <th>Address</th>
+                                                        <th>Is Dependent</th>
+                                                        <th>Employeed</th>
+                                                        <th>Pan Card</th>
+
+                                                        <th>&nbsp;&nbsp; &nbsp;Action&nbsp;&nbsp;&nbsp;</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @{ var counter = 1; }
+                                                    @foreach (var item in Model as List<FamilyDetails>)
+                                                    {
+                                                        // Check if the row should have a different background color based on is_active
+                                                        string rowStyle = item.is_active == "N" ? "background-color:lightcoral;" : "";
+                                                        bool isDisabled = item.is_active == "N";
+                                                        <tr style="@rowStyle">
+                                                            <td>@counter</td>
+                                                            <td class="d-none">@item.family_id</td>
+                                                            <td>@item.first_name @item.last_name</td>
+                                                            <td>@item.relationship_name</td>
+                                                            <td>@item.gender</td>
+                                                            <td>@item.date_of_birth.ToString("dd-MM-yyyy")</td>
+                                                            <td>@item.contact_no</td>
+                                                            <td>@item.email_id</td>
+                                                            <td>@item.qualification</td>
+                                                            <td>@item.annual_income</td>
+                                                            <td>@item.address</td>
+                                                            <td>@item.is_dependent</td>
+                                                            <td>@item.is_employeed</td>
+                                                            <td>@item.pan_card</td>
+
+                                                            <td>
+                                                                <button class="btn btn-secondary"
+                                                                        type="button"
+                                                                        @(isDisabled ? "disabled" : "")
+                                                                        onclick="location.href='@Url.Action("EditFamilyDetails", "FamilyDetails", new { id = item.family_id })'">
+                                                                    Edit
+                                                                </button>
+
+                                                                @if (item.is_active == "Y")
+                                                                {
+                                                                    <!-- This will open the modal for deactivation when the item is active -->
+                                                                    @*<a class="btn btn-primary"
+                                                                           data-family-id="@item.family_id"
+                                                                           data-emp-code="@ViewBag.employeecode"
+                                                                            onclick="checkAssignedPercentage('@item.family_id')"
+                                                                           data-bs-toggle="modal"
+                                                                           data-bs-target="#exampleModal1"
+                                                                           data-bs-whatever="getbootstrap"
+                                                                           style="color:white;">
+                                                                            Deactivate
+                                                                        </a>*@
+                                                                    <a class="btn btn-primary"
+                                                                       data-emp-code="@ViewBag.employeecode"
+                                                                       onclick="checkAssignedPercentage(event, '@item.family_id')"
+                                                                       style="color:white;">
+                                                                        Deactivate
+                                                                    </a>
+
+                                                                }
+                                                                else
+                                                                {
+                                                                    <!-- This will directly trigger activation when the item is deactivated -->
+                                                                    <a class="btn btn-primary activate-family"
+                                                                       data-family-id="@item.family_id"
+                                                                       data-emp-code="@ViewBag.employeecode"
+                                                                       data-bs-whatever="getbootstrap"
+                                                                       style="color:white;">
+                                                                        Activate
+                                                                    </a>
+                                                                }
+
+
+
+                                                            </td>
+
+                                                        </tr>
+                                                        counter++;
+                                                    }
+
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            @*<div class="col-md-1"></div>*@
+        </div>
+    </article>
+</div>
+
+<!-- jQuery (required for Bootstrap 4) -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+
+<!-- Popper.js (required for Bootstrap 4 tooltips & modals) -->
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+
+<!-- Bootstrap 4 (must be loaded last) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/js/bootstrap.min.js"></script>
+
+
+<script>
+    $(document).ready(function () {
+        //$.getScript("https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/js/bootstrap.min.js", function () {
+        //    console.log("Bootstrap 4 loaded after possible conflict.");
+        //});
+
+        // Ensure only Bootstrap 4 is loaded
+        if (typeof $.fn.modal !== 'function' || $.fn.modal.Constructor.VERSION.startsWith('5')) {
+            $.getScript("https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/js/bootstrap.min.js", function () {
+                console.log("Bootstrap 4 reloaded to prevent conflicts.");
+            });
+        }
+
+        console.log("jQuery loaded:", $.fn.jquery);
+        console.log("Bootstrap Modal Loaded:", typeof $.fn.modal);
+
+        // Initialize DataTable
+        $('#tblfamdetails').DataTable({
+            searching: true,
+            scrollX: true,
+            scrollY: true,
+            aLengthMenu: [
+                [5, 10, 50, 100, -1],
+                [5, 10, 50, 100, "All"]
+            ],
+            iDisplayLength: 10
+        });
+
+        // Handle the form submission for deactivation
+        $('#saveDeactivation').click(function () {
+            var formData = {
+                familyId: $("#familyId").val(),
+                employeecode: $("#employeecode").val(),
+                reason_id: $("#deactivationReason").val(),
+                remark: $("#remark").val()
+            };
+
+            $.ajax({
+                url: '@Url.Action("DeactivateFamilyMember", "FamilyDetails")',
+                type: 'POST',
+                data: formData,
+                success: function(response) {
+                    if (response.status) {
+                        alert(response.message);
+                        $('#exampleModal1').modal('hide');
+                        location.reload();
+                    } else {
+                        alert("Error deactivating data: " + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('Error deactivating family.');
+                }
+            });
+        });
+
+
+            // Event delegation for activate-family buttons
+        $('#tblfamdetails').on('click', '.activate-family', function() {
+            console.log("Activate button clicked.");
+
+            var familyId = $(this).data('family-id');
+            var empCode = $(this).data('emp-code');
+
+            var formData = {
+                familyId: familyId,
+                employeecode: empCode
+                // is_active: "Y" // Uncomment if you need to pass "Y" for activation
+            };
+
+            $.ajax({
+                url: '@Url.Action("ActivateFamilyMember", "FamilyDetails")',
+                type: 'POST',
+                data: formData,
+                success: function(response) {
+                    if (response.status) {
+                        alert(response.message);
+                        location.reload(); // Reload the page to reflect changes
+                    } else {
+                        alert("Error activating data: " + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('Error activating family.');
+                }
+            });
+        });
+
+
+
+
+    });
+
+
+        function checkAssignedPercentage(event, familyId) {
+        event.preventDefault(); // Prevent default behavior
+
+        var empCode = $(event.currentTarget).data('emp-code');
+
+        console.log("Family ID assigned:", familyId);
+        console.log("Emp Code assigned:", empCode);
+
+        $.ajax({
+            url: '@Url.Action("CheckAssignedPercentage", "FamilyDetails")',
+            type: 'POST',
+            data: { familyId: familyId },
+            success: function (result) {
+                console.log("Assigned Percent:", result);
+
+                // First, hide both modals to reset their state
+                $('#assignedPercentageModal, #exampleModal1').modal('hide');
+
+                setTimeout(function () {
+                    if (result.assignedPercentages.length === 0) {
+                        // No assigned percentages, allow deactivation
+                        $('#familyId').val(familyId);
+                        $('#employeecode').val(empCode);
+                        $('#exampleModal1').removeClass('fade').modal('hide');
+                        $('#exampleModal1').modal('show');
+                    } else {
+                        // Assigned percentages exist, show error message
+                        var alertMessage = '<strong style="color: red;">Cannot deactivate this family member. Please update the following assigned percentages:</strong><br><br>';
+
+                        result.assignedPercentages.forEach(function (item) {
+                            alertMessage += item.nomination_category_name + ': ' + item.share_of_percentage + '%<br>';
+                        });
+
+                        $('#assignedPercentageModal .modal-body').html(alertMessage);
+                        $('#assignedPercentageModal').removeClass('fade').modal('hide');
+                        $('#assignedPercentageModal').modal('show');
+                       // $('#exampleModal1').modal('show');
+                    }
+                }, 100); // Small delay for smooth transition
+            },
+            error: function () {
+                alert('Error occurred while checking the assigned percentage.');
+            }
+        });
+    }
+
+
+        @*function checkAssignedPercentage(event, familyId) {
+
+         event.preventDefault(); // Prevent any default behavior
+
+          var empCode = $(event.currentTarget).data('emp-code');
+
+          console.log("Family ID assigned:", familyId);
+          console.log("Emp Code assigned:", empCode);
+
+          $.ajax({
+              url: '@Url.Action("CheckAssignedPercentage", "FamilyDetails")',
+              type: 'POST',
+              data: { familyId: familyId },
+              success: function (result) {
+                  console.log("Assigned Percent:", result);
+                  if (result.assignedPercentages.length === 0) {
+
+                      $('#familyId').val(familyId);
+                      $('#employeecode').val(empCode);
+
+                      $('#assignedPercentageModal').removeClass('fade').modal('hide'); // Reset modal state
+                      setTimeout(function() {
+                          $('#assignedPercentageModal').modal('show');
+                      }, 300);
+                  } else {
+
+                      $('#assignedPercentageModal').modal('hide');
+
+                      //var alertMessage = 'Cannot deactivate this family member. Please update the following assigned percentages first:\n\n';
+                      var alertMessage = '<strong style="color: red;">Cannot deactivate this family member. Please update the following assigned percentages:</strong><br><br>';
+
+                      result.assignedPercentages.forEach(function(item) {
+                          alertMessage += item.nomination_category_name + ': ' + item.share_of_percentage + '%\n';
+                      });
+
+                      //alert(alertMessage);
+
+                      $('#exampleModal1').html(alertMessage);
+                      $('#exampleModal1').removeClass('fade').modal('hide'); // Reset modal state
+                      setTimeout(function () {
+                          $('#exampleModal1').modal('show');
+                      }, 300);
+                      //$('#exampleModal1').modal('show');
+                  }
+              },
+              error: function() {
+                  alert('Error occurred while checking the assigned percentage.');
+              }
+          });
+      }*@
+
+
+
+
+</script>
+
+

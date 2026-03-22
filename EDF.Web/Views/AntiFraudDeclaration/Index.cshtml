@@ -1,0 +1,284 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<style>
+
+    h1, h2, h3 {
+        text-align: center;
+    }
+
+    .agreement-container {
+        font-family: 'Times New Roman';
+        /*margin: 20px;*/
+        font-size: 13px;
+        line-height: 1.6;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        background-color: #f9f9f9;
+    }
+
+    .agreement-content {
+        overflow-y: scroll;
+        height: 400px;
+        padding: 10px;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        margin-bottom: 20px;
+        text-align: justify;
+    }
+
+    .checkbox-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    label {
+        margin-left: 10px;
+    }
+
+    .submit-container {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    button:disabled {
+        background-color: #aaa;
+        cursor: not-allowed;
+    }
+
+    .agreement-section {
+    }
+</style>
+<body>
+    @*<div class="col-md-12">*@
+
+
+    <div style="border:1px solid black;" class="mb-5">
+        <header class="site-header">
+            <table width="100%">
+                <tr>
+                    <td>
+                        <img src="data:D:\Kiran_cylsys\Medical R Project\Project1\MedicalR\Includes\img;base64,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" />
+                    </td>
+                    @*@if (ViewBag.elg_flag.Count > 0)
+                        {*@
+                    <td>
+
+                        <h4>
+                            Confidentiality and Non-Disclosure Obligation Agreement
+                            @*<b style="color:blue" id="asOnDate"> @ViewBag.elg_flag[0].as_on_date</b>*@
+                        </h4>
+
+                    </td>
+
+                </tr>
+            </table>
+        </header>
+    </div>
+
+    <div class="agreement-container">
+
+        <div class="agreement-content">
+            <center><h4><b><u>Confidentiality and Non-Disclosure Obligation Agreement</u></b></h4></center>
+            <br />
+            <br />
+            <p><strong>BY AND BETWEEN:</strong></p>
+            <p>UTI Asset Management Company Limited, a company registered under the Companies Act 1956 and having corporate identity number L65991MH2002PLC137867 and its registered office at UTI Towers, ‘Gn’ Block, Bandra Kurla Complex, Bandra (East) Mumbai, 400051 (hereinafter referred to as the “<strong>Company</strong>”, which expression shall unless it be repugnant to the context or meaning thereof be deemed to mean and include its successors and assigns);</p>
+
+            <p><strong>AND</strong></p>
+
+            <p>Employee of UTI Asset Management Company Limited / UTI Trustee company Pvt Ltd. (hereinafter referred to as the “<strong>Employee</strong>”, “<strong>Me</strong>” or “<strong>I</strong>”);</p>
+            <p>The Company and the Employee shall individually be referred to as a <strong>“Party”</strong> and collectively be referred to as the<strong> “Parties”.</strong></p>
+
+            <p><strong>RECITALS</strong><p />
+            <ol type="A">
+                <li>The Company is the asset management company of UTI Mutual Fund (UTI MF), bearing registration no. MF/048/03/01, and has listed its shares on the National Stock Exchange of India Limited and BSE Limited.</li>
+                <li>The Company may, during the course of my employment, share certain Confidential Information (as defined below) with me, which may be of a price-sensitive nature. The Company, therefore, wishes to protect such information in the manner set out in this Agreement.</li>
+                <li>I may, by virtue of my role or designation in the Company, UTI Mutual Fund, and Trustee Company, have access to or be privy to such price-sensitive Confidential Information, and the Company therefore wishes to protect such information in the manner set out in this Agreement.</li>
+                <li>In terms of the Securities and Exchange Board of India (Prohibition of Insider Trading) Regulations, 2015 (“<strong>PIT Regulations</strong>”), the Company is required to execute agreements with any persons with whom UPSI is shared, to ensure that such parties comply with confidentiality and non-disclosure obligations prescribed under the PIT Regulations.</li>
+                <li>Therefore the Parties are entering into this Agreement in order to record the terms and conditions on the basis of which the Company will provide the Confidential Information to the Employee for ensuring the confidentiality thereof and to comply with applicable regulatory requirements.</li>
+            </ol>
+
+            <!-- Add the remaining content similarly here -->
+            <p><strong>NOW THEREFORE, IN CONSIDERATION OF THE BELOW MENTIONED CONDITIONS AND COVENANTS, THE ADEQUACY OF WHICH THE PARTIES ACKNOWLEDGE, IT IS AGREED AS FOLLOWS:</strong></p>
+
+            <div class="agreement-section">
+                <h5><b>1.&nbsp; Definitions</b></h5>
+                <p>
+                    (i) <strong>"Confidential Information"</strong> shall include UPSI and all and any confidential and proprietary, technical, financial, business information, and processes or methodologies of the Company /UTI MF (and mutual fund schemes of UTI MF), disclosed by the Company to me on or after the date of this Agreement, or which has come to my knowledge, whether verbal, written, graphics, visual, or electronic which is or may be either applicable to or related in any way to the business of the Company, which if made generally available, is likely to materially affect the prices of the securities of the Company or impact the net asset value of any scheme/s of UTI MF or materially affect the interest of unit holders of the Company. Such information includes but is not limited to instances provided in terms of Regulation 2(1)(n) and Regulation 5B(1)(f) of the PIT Regulations.<br>
+                </p>
+                <p>
+
+                    (ii) <strong>"Insider"</strong>shall have the same meaning as given under Regulations 2(1)(g) and 5B(1)(d) of the PIT Regulations.<br>
+                </p>
+                <p>
+                    (iii) <strong>"Immediate Relatives"</strong>    shall have the same meaning as given under Regulation 2(1)(f) of the PIT Regulations.<br>
+                </p>
+                <p>
+                    (iv) <strong>"Legitimate Purposes"</strong> shall mean sharing of UPSI in the ordinary course of business or on a need-to-know basis.
+                </p>
+
+                <p>
+                    (v) <strong>"Unpublished price sensitive information"</strong> shall mean any information, pertaining to a scheme of a mutual fund or a security which is not yet generally available and which upon becoming generally available, is likely to materially impact the net asset value or price of security or materially affect the interest of unit holders.
+                </p>
+            </div>
+
+            <div class="agreement-section">
+                <h5><b>2.&nbsp; Disclosure of Confidential Information</b></h5>
+                <p>
+                    I shall hold in strict confidence and shall not disclose/communicate any Confidential Information to any person whatsoever, except in the course of the performance of my duties  or the discharge of legal obligations. I shall not use or exploit such Confidential Information  for my own benefit or for the benefit of another person in violation of provisions of the PIT Regulations and policies of the Company.
+                </p>
+            </div>
+
+            <div class="agreement-section">
+                <h5><b>3.&nbsp; Obligations of the Employee</b></h5>
+                <p>
+                    (i) My Immediate Relatives and I shall take all measures to protect the confidentiality, and avoid the unauthorized use, disclosure, publication, or dissemination of Confidential Information., without the prior written consent of the Company.  Such Confidential Information shall include the Company’s interest, participation or involvement in the evaluation of, discussions or negotiations undertaken  or any Confidential Information in any manner whatsoever, including but not limited to the execution of this Agreement and the evaluation of the Agreement. Provided, however, that such measures shall be no less stringent than measures taken to protect my own confidential and proprietary information and in no event less than a reasonable degree of care. <br>
+                </p>
+                <p>
+                    (ii) At any time upon the Company’s written request, I shall promptly destroy all documents (or copies thereof) containing Confidential Information provided to me or created by me during the term of this Agreement without retaining any copies thereof. I shall, upon request by the Company, promptly provide written confirmation that such destruction has occurred in accordance with this provision. <br>
+                </p>
+                <p>
+                    (iii) I agree not to disclose any Confidential Information to my Immediate Relatives unless such relative has also executed a similar agreement with the Company.<br>
+                </p>
+                <p>
+                    (iv) I  and my Immediate Relatives shall not otherwise deal in securities of the Company and/or in the units of the scheme of UTI MF when in possession of UPSI.
+                </p>
+            </div>
+
+            <div class="agreement-section">
+                <h5><b>4.&nbsp; Adherence to Insider Trading Framework.</b></h5>
+                <p>
+                    I understand that some, or all, of the Confidential Information which I may become privy to or becomes aware of  may comprise UPSI, and thus I may qualify as an Insider under the applicable law. I agree to ensure that I shall not communicate, provide, or allow access to any UPSI except in furtherance of Legitimate Purposes, performance of duties or discharge of legal obligations. I undertake to remain compliant with the Company’s policies in this respect, including the (i) Code of Conduct for Regulating, Monitoring and Reporting of Trading by Designated Persons and their Immediate Relatives, (ii) the Consolidated Guidelines for Investments/Trading in Securities by employees and Board members of UTI AMC and Trustees of UTI Mutual Fund. . I further undertake to remain compliant with the applicable regulatory framework under the PIT Regulations, as amended from time to time.
+                </p>
+            </div>
+
+
+            <div class="agreement-section">
+                <h5><b>5.&nbsp; Equitable Remedies. </b></h5>
+                <p>
+                    I acknowledge that monetary damages may not be a sufficient remedy for any damages, liability, penalty or any other costs that may arise due to disclosure of the Unpublished Price Sensitive Information and the Company, UTI MF and UTI Trustee Company Private Limited (Trustee Company) shall be entitled, without waiving any other rights or remedies, to seek such injunctive or equitable relief as may be deemed proper by a court of competent jurisdiction.
+                </p>
+            </div>
+
+            <div class="agreement-section">
+                <h5><b>6.&nbsp; Disclaimer.</b></h5>
+                <p>
+                    (i) Any Confidential Information as delivered by the Company is on an “as is” basis and all representations and warranties express or implied, including fitness for any purpose, merchantability, and non-infringement, are hereby disclaimed. I will not be entitled to rely on the accuracy or completeness of any Confidential Information.
+                </p>
+                <p>
+                    (ii) The Parties agree and acknowledge that neither the execution of this Agreement nor the disclosure of Confidential Information pursuant hereto shall obligate either Party to enter into any arrangment with one an another or any other Party  or otherwise.
+                </p>
+            </div>
+
+            <div class="agreement-section">
+                <h5><b>7.&nbsp; Indemnity.</b></h5>
+                <p>
+                    I shall indemnify and hold harmless the Company, UTI Mutual and Trustee Company for and against any and all claims, actions, demands, proceedings, damages, losses, fees, penalties, expenses, costs (including attorneys’ and advisors costs) and liabilities arising out of or in connection with any breach of this Agreement by the Employee. I shall be liable for consequential, special, incidental, or punitive loss, damage, or expense (including without limitation, lost profits, opportunity costs, etc.).
+                </p>
+            </div>
+
+            <div class="agreement-section">
+                <h5><b>8.&nbsp; Miscellaneous</b></h5>
+                <p>
+                    (i) <u>Entire Agreement</u>. This Agreement supersedes all prior agreements, (if any) written or oral, between the Company and the Employee relating to the subject matter of this Agreement. <br />
+                </p>
+                <p>
+                    (ii) <u>Amendments</u>. No change, modification, or termination of any of the terms, provisions, or conditions of this Agreement shall be effective unless made in writing and signed or initialled by all the signatories to this Agreement.<br />
+                </p>
+                <p>
+                    (iii) <u>Assignment</u>. This Agreement will be binding upon and inure to the benefit of the Parties hereto and their respective heirs, successors and assigns.<br />
+                </p>
+                <p>
+                    (iv) <u>Severability</u>. If any clause, paragraph, sub-paragraph, or provision of this Agreement, or the application of such clause, paragraph, sub-paragraph, or provision, is held invalid by a court of competent jurisdiction, the remainder of this Agreement, and the application of such clause, paragraph, sub-paragraph, or provision to persons, or circumstances other than those with respect to which it is held invalid shall not be affected.<br />
+                </p>
+                <p>
+                    (v) <u>Governing Law and Jurisdiction</u>. This Agreement shall be construed and interpreted in accordance with the laws of India and courts in Mumbai, India shall have exclusive jurisdiction to resolve or adjudicate in respect of any differences/ disputes that may arise from or under this Agreement.
+                </p>
+            </div>
+            <br />
+
+            <p>
+                Please read the Agreement carefully and select the "Accept" option provided below. By selecting the "Accept" option, you signify your acceptance of the Agreement, and agree to be bound by them for as long as you are in our employment.
+                <strong>IF YOU DO NOT CLICK THE "CHECKBOX" OPTION YOU WILL NOT BE PERMITTED TO PROCEED FURTHER.</strong>
+            </p>
+        </div>
+
+        <div class="checkbox-container">
+            <input type="checkbox" id="acceptCheckbox" class="mb-3" onclick="enableSubmit()">
+            <label for="acceptCheckbox">I ACCEPT</label>
+        </div>
+
+        <div class="submit-container">
+            <button id="submitButton" class="btn btn-primary" disabled onclick="submitForm()">Submit</button>
+        </div>
+    </div>
+    @*</div>*@
+
+    <script>
+        function enableSubmit() {
+            var checkBox = document.getElementById("acceptCheckbox");
+            var submitButton = document.getElementById("submitButton");
+            submitButton.disabled = !checkBox.checked;
+        }
+
+
+        function submitForm() {
+            var error = false;
+
+            // Get the checkbox element
+            var checkBox = document.getElementById("acceptCheckbox");
+            //var asOnDate = document.getElementById("asOnDate").innerText;
+
+            //if (asOnDate == undefined || asOnDate == "" || asOnDate == null) {
+            //    alert("It is already Submitted");
+            //    return;
+            //}
+
+            // Check if the checkbox is unchecked
+            if (!checkBox.checked) {
+                error = true;
+                alert("Please accept the form.");
+                return;  // Exit the function if checkbox is not checked
+            }
+
+            // If no error, proceed with AJAX submission
+            if (!error) {
+                $.ajax({
+                    url: "/NonDisclosureForm/AddNonDisclosureForm",
+                    type: "POST",
+                    data: { checkedStatus: checkBox.checked },
+                    success: function (result) {
+                        debugger
+                        // Check the status returned from the server
+                        if (result.Status) {  // Assuming 'status' is returned from the server
+                            alert(result.Message);  // Show success message
+                            window.location.href = "/Main";
+                        } else {
+                            alert(result.Message);  // Show failure message
+                            console.error(result.errors);  // Log any errors in the console
+                        }
+                    },
+                    error: function (err) {
+                        alert('An error occurred while saving data.');
+                        console.error(err);  // Log the error for debugging
+                    }
+                });
+            }
+        }
+
+    </script>
+
+</body>
+
+
+

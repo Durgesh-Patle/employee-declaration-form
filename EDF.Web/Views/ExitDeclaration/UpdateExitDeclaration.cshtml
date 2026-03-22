@@ -1,0 +1,570 @@
+﻿@model EDF.Web.Models.ExitDeclaration.ExitDeclarationModel
+
+@{
+    ViewBag.Title = "UpdateExitDeclaration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h4><b>Update Exit Declaration Form</b></h4>
+<hr />
+<div class="row">
+    <div class="col-md-12 mt-3">
+        <form class="p-3" id="exitDecForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="formId" value="@Model.Id" />
+
+            <div class="row">
+                <!-- Separation Type -->
+                <div class="form-group col-md-3">
+                    <label for="separationType">Separation Type</label>
+                    <select class="form-control select2" id="separationType">
+                        @*<option value="">-- Select --</option>*@
+                        @foreach (var item in ViewBag.SeparationType)
+                        {
+                            <option value="@item.dropdown_key" @(Model.SeparationId == item.dropdown_key ? "selected" : "")>
+                                @item.dropdown_name
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Module Name -->
+                <div class="form-group col-md-3">
+                    <label>Module Name</label>
+                    <select class="form-control" id="moduleName">
+                        @if (Model.ModuleId > 0)
+                        {
+                            <option value="@Model.ModuleId" selected>@Model.ModuleName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dynamic Fields -->
+            <div id="fieldRows" class="mt-3">
+                @if (Model.Fields != null)
+                {
+                    foreach (var field in Model.Fields)
+                    {
+                        var uniq = Guid.NewGuid().ToString("N");
+                        var mandatoryTrueId = "mandatoryTrue_" + uniq;
+                        var mandatoryFalseId = "mandatoryFalse_" + uniq;
+
+                        <div class="row mb-2 fieldRow border p-2 rounded">
+                            <input type="hidden" class="fieldId" value="@field.FieldId" />
+
+                            <!-- Field Name -->
+                            <div class="form-group col-md-4">
+                                <label for="fieldName_@uniq">Field Name</label>
+                                <textarea class="form-control fieldName" id="fieldName_@uniq" placeholder="Enter Field Name" required>@field.FieldName</textarea>
+                            </div>
+
+                            <!-- Field Type -->
+                            <div class="form-group col-md-2">
+                                <label>Field Type</label>
+                                <select class="form-control fieldType">
+                                    @foreach (var item in ViewBag.FieldType)
+                                    {
+                                        <option value="@item.dropdown_key" @(field.FieldTypeId == item.dropdown_key ? "selected" : "")>
+                                            @item.dropdown_name
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Mandatory -->
+                            <div class="form-group col-md-4 d-flex align-items-center" style="margin-top:3%;">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input isMandatory" type="radio" id="@mandatoryTrueId" name="mandatory_@uniq" value="true" @(field.IsMandatory ? "checked" : "")>
+                                    <label class="form-check-label" for="@mandatoryTrueId">Mandatory</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input isMandatory" type="radio" id="@mandatoryFalseId" name="mandatory_@uniq" value="false" @(!field.IsMandatory ? "checked" : "")>
+                                    <label class="form-check-label" for="@mandatoryFalseId">Not Mandatory</label>
+                                </div>
+                            </div>
+
+                            <!-- Add/Remove Row Buttons -->
+                            <div class="form-group col-md-2 d-flex align-items-center mt-4">
+                                <button type="button" class="btn btn-primary btn-sm addRow me-2">+</button>
+                                <button type="button" class="btn btn-danger btn-sm removeRow">-</button>
+                            </div>
+
+                            <!-- Dropdown Options -->
+                            @if (field.FieldTypeId == 11 && field.Options != null)
+                            {
+                                <div class="form-group col-md-12 mt-2 dropdown-options">
+                                    <label>Dropdown Options</label>
+                                    <div class="options-container">
+                                        @foreach (var opt in field.Options)
+                                        {
+                                            var uniqOpt = Guid.NewGuid().ToString("N");
+                                            <div class="option-row border p-2 mb-2">
+                                                <input type="hidden" class="optionId" value="@opt.OptionId" />
+                                                <div class="row align-items-center mb-2">
+                                                    <div class="col-md-5">
+                                                        <textarea class="form-control option-value" placeholder="Enter Option Value" required>@opt.OptionValue</textarea>
+                                                    </div>
+                                                    <div class="col-md-2 d-flex justify-content-end">
+                                                        <button type="button" class="btn btn-danger btn-sm removeOption">X</button>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Subfields -->
+                                                <div class="subfields">
+                                                    @if (opt.SubFields != null && opt.SubFields.Any())
+                                                    {
+                                                        foreach (var sub in opt.SubFields)
+                                                        {
+                                                            var uniqSub = Guid.NewGuid().ToString("N");
+                                                            var subMandatoryTrueId = "subMandatoryTrue_" + uniqSub;
+                                                            var subMandatoryFalseId = "subMandatoryFalse_" + uniqSub;
+
+                                                            <div class="bg-light border col-md-12 mb-2 p-2 rounded subfield-row">
+                                                                <input type="hidden" class="subfieldId" value="@sub.SubFieldId" />
+
+                                                                <div class="form-group col-md-4">
+                                                                    <label>SubField Name</label>
+                                                                    <textarea class="form-control subfield-name" placeholder="Enter SubField Name" required>@sub.SubFieldName</textarea>
+                                                                </div>
+
+                                                                <div class="form-group col-md-2">
+                                                                    <label>SubField Type</label>
+                                                                    <select class="form-control subfield-type">
+                                                                        @foreach (var item in ViewBag.FieldType)
+                                                                        {
+                                                                            if (item.dropdown_name != "Select (Dropdown)")
+                                                                            {
+                                                                                <option value="@item.dropdown_key" @(sub.SubFieldType == item.dropdown_key.ToString() ? "selected" : "")>@item.dropdown_name</option>
+                                                                            }
+                                                                        }
+                                                                    </select>
+                                                                </div>
+
+                                                                <!-- SubField Mandatory -->
+                                                                <div class="form-group col-md-4 d-flex align-items-center" style="margin-top:3%;">
+                                                                    <div class="form-check form-check-inline">
+                                                                        <input type="radio" class="form-check-input subfield-mandatory" id="@subMandatoryTrueId" name="subMandatory_@uniqSub" value="true" @(sub.IsMandatory ? "checked" : "")>
+                                                                        <label class="form-check-label" for="@subMandatoryTrueId">Mandatory</label>
+                                                                    </div>
+                                                                    <div class="form-check form-check-inline">
+                                                                        <input type="radio" class="form-check-input subfield-mandatory" id="@subMandatoryFalseId" name="subMandatory_@uniqSub" value="false" @(!sub.IsMandatory ? "checked" : "")>
+                                                                        <label class="form-check-label" for="@subMandatoryFalseId">Not Mandatory</label>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="form-group col-md-2 d-flex align-items-center mt-4">
+                                                                    <button type="button" class="btn btn-danger btn-sm removeSubField">-</button>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    }
+                                                </div>
+
+                                                <!-- Add SubField Button -->
+                                                <div class="mt-2">
+                                                    <button type="button" class="btn btn-sm btn-info addSubField">+ Add SubField</button>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-success addOption">+ Add Option</button>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+
+            <!-- Submit/Cancel -->
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <button type="button" class="btn btn-primary me-3" id="btnUpdateExitDecForm" disabled>Update</button>
+                    <button type="button" class="btn btn-danger" id="btnCancel">Cancel</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Hidden templates -->
+<div id="fieldTypeOptionsTemplate" class="d-none">
+    @*<option value="">-- Select --</option>*@
+    @foreach (var item in ViewBag.FieldType)
+    {
+        @*<option value="@item.dropdown_key">@item.dropdown_name</option>*@
+    if (item.dropdown_name != "Select (Dropdown)" && item.dropdown_name != "readonlytable")
+    {
+            <option value="@item.dropdown_key">
+                @item.dropdown_name
+            </option>
+        }
+    }
+</div>
+
+<!-- Scripts -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        function toggleReadonlyOption() {
+            var selectedModule = $("#moduleName").find("option:selected").text().trim();
+            var fieldTypeDropdown = $(".fieldType");
+            var readonlyOption = fieldTypeDropdown.find("option[value='14']"); // ya value='readonlytable'
+
+            if (selectedModule === "APPLICATION FOR INCLUSION IN THE GROUP MEDICLAIM (FAMILY FLOATER) POLICY") {
+                readonlyOption.show();
+            } else {
+                readonlyOption.hide();
+
+                if (fieldTypeDropdown.val() === "14") {
+                    fieldTypeDropdown.val("");
+                }
+            }
+        }
+
+        $("#moduleName").on("change", toggleReadonlyOption);
+
+        toggleReadonlyOption();
+
+    });
+
+
+    $(document).ready(function () {
+    var $updateBtn = $("#btnUpdateExitDecForm");
+
+    function enableUpdate() {
+        $updateBtn.prop("disabled", false);
+    }
+
+    $(document).on("input change", "input, select, textarea", function () {
+        enableUpdate();
+    });
+
+    $(document).on("click", ".addRow, .removeRow, .addOption, .removeOption, .addSubField, .removeSubField", function () {
+        enableUpdate();
+    });
+});
+
+
+    $(function () {
+        // initialize select2
+        try { $('.select2').select2({ width: '100%' }); } catch (e) {  }
+
+        // Utility to generate unique suffixes
+        function uid(prefix) {
+            return prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        }
+
+      // Handle FieldType & SubFieldType change
+$(document).on('change', '.fieldType, .subfield-type', function () {
+    var selectedVal = parseInt($(this).val());
+    var parentField = $(this).closest('.fieldRow');
+    var parentSubField = $(this).closest('.subfield-row');
+
+    if (parentField.length && !parentSubField.length) {
+        var optionsDiv = parentField.children('.dropdown-options'); // only direct child
+
+        if (selectedVal === 11) {
+            if (!optionsDiv.length) {
+                var optionsHtml = `
+                    <div class="form-group col-md-12 mt-2 dropdown-options">
+                        <label>Dropdown Options</label>
+                        <div class="options-container"></div>
+                        <button type="button" class="btn btn-sm btn-success addOption">+ Add Option</button>
+                    </div>`;
+                parentField.append(optionsHtml);
+            }
+        } else if (optionsDiv.length) {
+            optionsDiv.remove();
+        }
+    }
+
+    // Case 2: SubField
+    if (parentSubField.length) {
+        var subOptions = parentSubField.children('.dropdown-options');
+
+        if (selectedVal === 11) {
+            if (!subOptions.length) {
+                var shtml = `
+                    <div class="form-group col-md-12 mt-2 dropdown-options">
+                        <label>Dropdown Options</label>
+                        <div class="options-container"></div>
+                        <button type="button" class="btn btn-sm btn-success addOption">+ Add Option</button>
+                    </div>`;
+                parentSubField.append(shtml);
+            }
+        } else if (subOptions.length) {
+            subOptions.remove();
+        }
+    }
+});
+
+
+        // Add Option Row
+        $(document).on('click', '.addOption', function () {
+            var container = $(this).closest('.dropdown-options').find('.options-container');
+            var uniq = uid('opt');
+
+            var optionHtml = `\n<div class="border p-2 mb-2 option-row">\n` +
+                `  <div class="row align-items-center mb-2">\n` +
+                `    <div class="col-md-5">\n` +
+                `      <textarea class="form-control option-value" placeholder="Option value" required ></textarea>\n` +
+                `    </div>\n` +
+                `    <div class="col-md-2 text-end">\n` +
+                `      <button type="button" class="btn btn-danger btn-sm removeOption">X</button>\n` +
+                `    </div>\n` +
+                `  </div>\n` +
+                `  <div class="subfields"></div>\n` +
+                `  <button type="button" class="btn btn-sm btn-info addSubField">+ Add SubField</button>\n` +
+                `</div>`;
+
+            container.append(optionHtml);
+        });
+
+        // Remove Option
+        $(document).on('click', '.removeOption', function () {
+            $(this).closest('.option-row').remove();
+        });
+
+        // Add SubField Row
+        $(document).on('click', '.addSubField', function () {
+            var subfieldsContainer = $(this).closest('.option-row, .dropdown-options, .subfields').find('>.subfields').first();
+            if (!subfieldsContainer.length) subfieldsContainer = $(this).siblings('.subfields');
+            if (!subfieldsContainer.length) subfieldsContainer = $(this).closest('.option-row').find('.subfields').first();
+
+            var uniq = uid('sub');
+            var radioTrueId = 'subMandatoryTrue_' + uniq;
+            var radioFalseId = 'subMandatoryFalse_' + uniq;
+
+            var fieldTypeOptions = $('#fieldTypeOptionsTemplate').html();
+
+            var newSubField = `
+<div class="bg-light border col-md-12 mb-2 p-2 rounded subfield-row">
+  <div class="form-group col-md-4">
+    <label>SubField Name</label>
+    <textarea type="text" class="form-control subfield-name" placeholder="Sub Field Name" required ></textarea>
+  </div>
+  <div class="form-group col-md-2">
+    <label>SubField Type</label>
+    <select class="form-control subfield-type">${fieldTypeOptions}</select>
+  </div>
+  <div class="form-group col-md-4 d-flex align-items-center">
+    <div class="form-check form-check-inline">
+      <input class="form-check-input subfield-mandatory" type="radio" name="subMandatory_${uniq}" id="${radioTrueId}" value="true">
+      <label class="form-check-label" for="${radioTrueId}">Mandatory</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input subfield-mandatory" type="radio" name="subMandatory_${uniq}" id="${radioFalseId}" value="false" checked>
+      <label class="form-check-label" for="${radioFalseId}">Not Mandatory</label>
+    </div>
+  </div>
+  <div class="form-group col-md-2 d-flex align-items-center mt-4">
+    <button type="button" class="btn btn-danger btn-sm removeSubField">-</button>
+  </div>
+</div>`;
+
+            if (!subfieldsContainer.length) subfieldsContainer = $(this).closest('.option-row').find('.subfields');
+            subfieldsContainer.append(newSubField);
+        });
+
+        // Remove SubField
+        $(document).on('click', '.removeSubField', function () {
+            $(this).closest('.subfield-row').remove();
+        });
+
+
+        $(document).on('click', '.addRow', function () {
+            var original = $(this).closest('.fieldRow');
+            var clone = original.clone(true, true);
+            var uniq = guid();
+
+            clone.find('textarea').val('');
+            clone.find('select').prop('selectedIndex', 0);
+
+            clone.find('.dropdown-options, .options-container, .subfields').remove();
+
+            clone.find('.fieldName').each(function () {
+                $(this).attr('id', 'fieldName_' + uniq);
+            });
+
+            clone.find('.isMandatory').each(function (i) {
+                var newId = 'mandatory_' + uniq + '_' + i;
+                $(this).attr('name', 'mandatory_' + uniq)
+                    .attr('id', newId)
+                    .prop('checked', false);
+                $(this).next('label').attr('for', newId);
+            });
+
+            clone.find('.option-mandatory, .subfield-mandatory').each(function (i) {
+                var isOption = $(this).hasClass('option-mandatory');
+                var newName = isOption
+                    ? 'optMandatory_' + uniq + '_' + i
+                    : 'subMandatory_' + uniq + '_' + i;
+                var newId = newName;
+
+                $(this).attr('name', newName)
+                    .attr('id', newId)
+                    .prop('checked', false);
+                $(this).next('label').attr('for', newId);
+            });
+
+            // Insert the new row after the current row
+            original.after(clone);
+        });
+        function guid() {
+            return 'xxxxxxxxxxxx4xxxyxxxxxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+
+        $(document).on('click', '.removeRow', function () {
+            if ($('.fieldRow').length > 1) {
+                $(this).closest('.fieldRow').remove();
+            } else {
+                alert('At least one row is required.');
+            }
+        });
+
+        // Ajax Load Module on Separation change
+     $("#separationType").change(function () {
+     var sepTypeId = $(this).val();
+     if (sepTypeId) {
+         $.ajax({
+             url: '@Url.Action("GetModuleTypeList", "ExitDeclaration")',
+             type: 'GET',
+             data: { id: sepTypeId },
+             success: function (data) {
+                 var moduleDropdown = $("#moduleName");
+                 moduleDropdown.empty();
+                 $.each(data, function (index, item) {
+                     moduleDropdown.append($("<option>").val(item.dropdown_key).text(item.dropdown_name));
+                 });
+             },
+             error: function () {
+                 alert("Error loading module names");
+             }
+         });
+     } else {
+         $("#moduleName").empty().append($("<option>").val("").text("- Select Module --"));
+     }
+ });
+
+        // Recursive function to extract subfields/options inside an element
+        function extractSubFields(container) {
+            var fields = [];
+            container.find('> .subfield-row').each(function () {
+                var subName = $(this).find('.subfield-name').val();
+                var subType = $(this).find('.subfield-type').val();
+                var subMandatory = $(this).find('.subfield-mandatory:checked').val() === 'true';
+
+                var subObj = {
+                    SubFieldName: subName,
+                    SubFieldType: subType,
+                    IsMandatory: subMandatory,
+                    Options: []
+                };
+
+                // if subfield is dropdown, extract its options
+                if (subType== 11) {
+                    $(this).find('.option-row').each(function () {
+                        var optionObj = {
+                            OptionValue: $(this).find('.option-value').val(),
+                            IsMandatory: $(this).find('.option-mandatory:checked').val() === 'true',
+                            SubFields: extractSubFields($(this).find('.subfields'))
+                        };
+                        subObj.Options.push(optionObj);
+                    });
+                }
+
+                fields.push(subObj);
+            });
+            return fields;
+        }
+
+        // Build model and post to server for update
+        $('#btnUpdateExitDecForm').click(function () {
+            // Basic validation
+            var separationId = $('#separationType').val();
+            var moduleId = $('#moduleName').val();
+            //if (!separationId) { alert('Please select Separation Type.'); return; }
+            //if (!moduleId) { alert('Please select Module.'); return; }
+
+            if (separationId == null || separationId === "" || separationId === "0" || separationId == 0) {
+                alert('Please select Separation Type.');
+                return;
+            }
+
+            if (moduleId == null || moduleId === "" || moduleId === "0" || moduleId == 0) {
+                alert('Please Select Module.');
+                return;
+            }
+
+            var model = {
+                Id: $('#formId').val(),
+                SeparationId: separationId,
+                ModuleId: moduleId,
+                Fields: []
+            };
+
+            $('#fieldRows .fieldRow').each(function () {
+                var fieldName = $(this).find('.fieldName').val();
+                var fieldTypeId = $(this).find('.fieldType').val();
+                var mandatory = $(this).find('.isMandatory:checked').val() === 'true';
+
+                if (!fieldName) { /* skip empty rows */ return; }
+
+                var fieldObj = {
+                    FieldName: fieldName,
+                    FieldTypeId: fieldTypeId,
+                    IsMandatory: mandatory,
+                    Options: []
+                };
+
+                if (parseInt(fieldTypeId) === 11) {
+                    $(this).find('.option-row').each(function () {
+                        var optionObj = {
+                            OptionValue: $(this).find('.option-value').val(),
+                            IsMandatory: $(this).find('.option-mandatory:checked').val() === 'true',
+                            SubFields: extractSubFields($(this).find('.subfields'))
+                        };
+                        fieldObj.Options.push(optionObj);
+                    });
+                }
+
+                model.Fields.push(fieldObj);
+            });
+
+            // send anti-forgery token header
+            var token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+                url: '@Url.Action("UpdateExitDeclarationForm","ExitDeclaration")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(model),
+                headers: { 'RequestVerificationToken': token },
+                success: function (res) {
+                    if (res && res.Status) {
+                        alert('Form updated successfully!');
+                        window.location.href = '/ExitDeclaration/ExitDeclarationFormList';
+                    } else {
+                        alert('Error: ' + (res && res.message ? res.message : 'Unable to update form.'));
+                    }
+                },
+                error: function (xhr) {
+                    var txt = xhr && xhr.responseText ? xhr.responseText : 'Server error';
+                    alert('Error: ' + txt);
+                }
+            });
+        });
+
+        // Cancel button
+        $('#btnCancel').click(function () { window.history.back(); });
+    });
+</script>

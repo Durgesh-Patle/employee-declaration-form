@@ -1,0 +1,254 @@
+﻿
+@{
+    ViewBag.Title = "FamilyAuditReport";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+<style>
+    .dropdown-menu > .active > a, .dropdown-menu > .active > a:focus, .dropdown-menu > .active > a:hover {
+        background-color: #0d6efd;
+    }
+
+    .bootstrap-select > .dropdown-toggle {
+        border: 1px solid #ccc;
+    }
+
+    .bootstrap-select .dropdown-toggle .filter-option-inner-inner {
+        color: #555;
+    }
+
+    .bootstrap-select > .dropdown-toggle.bs-placeholder, .bootstrap-select > .dropdown-toggle.bs-placeholder:active, .bootstrap-select > .dropdown-toggle.bs-placeholder:focus, .bootstrap-select > .dropdown-toggle.bs-placeholder:hover {
+        background-color: white;
+    }
+
+    table.dataTable thead .sorting {
+        background-image: none; /* Hide the background image */
+    }
+
+    h4 {
+        font-size: 2.25rem !important
+    }
+</style>
+
+<header><h4><b>Family Audit Report</b></h4></header>
+<hr>
+<div class="row m-0">
+    <div class="row">
+        <div class="col-md-3 mt-3">
+            <label for="">From Date</label>
+            <input type="date" id="fromDate" class="form-control">
+        </div>
+        <div class="col-md-3 mt-3">
+            <label for="">To Date</label>
+            <input type="date" id="toDate" class="form-control">
+        </div>
+        <div class="col-md-3 mt-3">
+            <label for="employeeCodeSearch">Employee</label>
+
+            <select class="selectpicker form-control" data-live-search="true" id="employeeCodeSearch">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.EmpName)
+                {
+                    <option value="@item.employeecode">@item.employeename, @item.employeecode</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 mt-3">
+            <label for="">Nomination Type</label>
+            <select id="relationshipCodeSearch" class="form-select">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.RelationshipCode)
+                {
+                    <option value="@item.relationship_code"> @item.relationship_name</option>
+                }
+
+            </select>
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-md-12 mt-3" style="text-align:right;">
+            <button class="btn btn-primary" id="btnSearch">Search</button>
+            <button class="btn btn-secondary" id="btnClear">Clear</button>
+            @*<button class="btn btn-success" id="btnExportExcel">Export to Excel</button>*@
+        </div>
+    </div>
+
+</div>
+
+
+<div class="table-responsive mt-5" style="border: 1px solid #ccc; padding: 1%;">
+    <table class="table" id="famauditreport" cellspacing="0" width="100%">
+        <thead>
+            <tr>
+                <th scope="col">S.No.</th>
+                <th scope="col">Employee Code</th>
+                <th scope="col">Employee Name</th>
+                @*<th scope="col">Nomination Type</th>*@
+                <th scope="col">Family Member Name</th>
+                <th scope="col">Old Data</th>
+                <th scope="col">New Data</th>
+                <th scope="col">Created By</th>
+                <th scope="col">Action</th>
+
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (Model != null && Model.Count > 0)
+            {
+                int serialNumber = 1;
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@serialNumber</td>
+                        <td>@item.employeecode</td>
+                        <td>@item.employeename</td>
+                        @*<td>@item.nomination_category_name</td>*@
+                        <td>@item.first_name @item.last_name</td>
+                        <td>@item.old_data</td>
+                        <td>@item.new_data</td>
+                        <td>@item.created_by</td>
+                        <td>@item.action</td>
+                    </tr>
+                    serialNumber++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8"><center>No records found.</center></td>
+                </tr>
+            }
+        </tbody>
+
+    </table>
+</div>
+
+
+
+
+
+<script>
+    $(document).ready(function () {
+
+        // Initialize DataTable on page load
+        var dataTable = $('#famauditreport').DataTable({
+            searching: true,
+            scrollX: false,
+            aLengthMenu: [
+                [5, 10, 15, 20, -1],
+                [5, 10, 15, 20, "All"]
+            ],
+            iDisplayLength: 10
+        });
+
+        // Function to update table with new data
+        function updateTable(data) {
+            // Clear existing table data
+            dataTable.clear();
+
+            if (data && data.length > 0) {
+                // Add new rows
+                $.each(data, function (index, item) {
+                    var lastName = item.last_name ? item.last_name : '';
+                    //console.log('Date string:', item.date_of_birth);
+
+                    dataTable.row.add([
+                        index + 1,
+                        item.employeecode,
+                        item.employeename,
+                        item.first_name + " " + lastName,
+                        item.old_data,
+                        item.new_data,
+                        item.created_by,
+                        item.action,
+
+                    ]);
+                });
+                dataTable.draw();
+            } else {
+                // Handle empty response
+                $('#famauditreport tbody').html('<tr><td colspan="8" style="text-align: center;">No data found</td></tr>');
+            }
+        }
+
+        // Search button click event
+        $("#btnSearch").click(function () {
+            //debugger
+            var from_date = $("#fromDate").val();
+            var to_date = $("#toDate").val();
+            var employeeCodeSearch = $("#employeeCodeSearch").val();
+            var relationshipCodeSearch = $("#relationshipCodeSearch").val();
+
+            //  debugger;
+            //  console.log("From Date: ", from_date);
+            // AJAX call to fetch filtered data
+            $.ajax({
+                url: "/NominationReport/FamilyAuditReport",
+                type: 'GET',
+                data: {
+                    from_date: from_date,
+                    to_date: to_date,
+                    employeeCodeSearch: employeeCodeSearch,
+                    relationshipCodeSearch: relationshipCodeSearch,
+
+                },
+                success: function (data) {
+
+                    updateTable(data);
+                },
+                error: function (xhr, status, error) {
+                    console.log(error);
+                }
+            });
+        });
+
+        // Clear button click event
+        $("#btnClear").click(function () {
+            // Reset all filter elements
+            $("#fromDate").val('');
+            $("#toDate").val('');
+            $("#employeeCodeSearch").val('');
+            $("#relationshipCodeSearch").val('');
+
+            // Trigger search to fetch all data again
+            $("#btnSearch").click();
+            location.reload();
+        });
+
+
+        // Function to parse JSON Date
+        //function parseJsonDate(dateString) {
+        //    if (dateString) {
+        //        var jsonDateMatch = dateString.match(/\/Date\(([-\d]+)\)\//);
+        //        if (jsonDateMatch) {
+        //            var timestamp = parseInt(jsonDateMatch[1], 10);
+        //            var date = new Date(timestamp);
+        //            return formatDate(date);
+        //        } else {
+        //            var isoDate = new Date(dateString);
+        //            if (!isNaN(isoDate.getTime())) {
+        //                return formatDate(isoDate);
+        //            }
+        //        }
+        //    }
+        //    return '';
+        //}
+
+        //// Function to format the Date object to "MM/DD/YYYY HH:mm:ss"
+        //function formatDate(date) {
+        //    const options = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+        //    return date.toLocaleString('en-US', options);
+        //}
+
+
+    });
+
+</script>

@@ -1,0 +1,245 @@
+﻿@model IEnumerable<EDF.Web.Models.QuaterlyLabourCompliance.QuaterlyLabourComplianceModel>
+
+@{
+    ViewBag.Title = "ZHHisQtrLabComFormList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int i = 1;
+}
+
+<style>
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 25px;
+    }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 25px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+    input:checked + .slider {
+        background-color: #28a745;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+    .inactive-row {
+        background-color: #E2E2E2 !important;
+    }
+
+    a.disabled {
+        pointer-events: none;
+        opacity: 0.6;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    @*<h4 class="card-title mb-0">ZH - CM Quarterly Compliance Form List</h4>*@
+                    <h4 class="card-title mb-0">CM Quarterly Compliance Form History</h4>
+                </div>
+
+                <div class="card-body">
+                    <div class="table-responsive w-100">
+                        @*<table id="cmFormMasterTable" class="table table-hover table-bordered w-100">*@
+                        <table id="cmFormMasterTable" class="table table-hover table-bordered nowrap" style="width:100%">
+                            <thead>
+                                <tr style="background-color:#193984;color:white">
+                                    <th>S. No.</th>
+                                    <th>UFC</th>
+                                    <th>Employee Code</th>
+                                    <th>Employee Name</th>
+                                    <th>Designation</th>
+                                    <th>Department</th>
+                                    <th>Location</th>
+                                    <th>Role</th>
+                                    <th>Quarter</th>
+                                    <th>FY Year</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        var rowClass = item.IsActive ? "" : "inactive-row";
+                                        var disabled = item.IsActive ? "" : "disabled";
+                                        <tr class="@rowClass">
+                                            <td>@(i++)</td>
+                                            @*<td>@item.Zone</td>*@
+                                            <td>
+                                                <a href="@Url.Action("CMQtrLabComZHHistoryForm", "CMQuarterlyLabComp", new { id = item.Id ,source = item.RecordSource})" class="@disabled">
+                                                    @item.Zone
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("CMQtrLabComZHHistoryForm", "CMQuarterlyLabComp", new { id = item.Id ,source = item.RecordSource})" class="@disabled">
+                                                    @item.EmployeeCode
+                                                </a>
+                                            </td>
+
+                                            <td>@item.EmployeeName</td>
+                                            <td>@item.Designation</td>
+                                            <td>@item.Department</td>
+                                            <td>@item.Location</td>
+                                            <td>@item.Role</td>
+                                            <td>@item.SelectedQuarter</td>
+                                            <td>@item.FYYear</td>
+                                            @*<td>
+                                                    @(item.rh_is_approve == null? "Submitted": (item.rh_is_approve == true? "Approved": "Rejected"))
+                                                </td>*@
+                                            @*<td>
+                                                    @{
+                                                        string statusText = "";
+
+                                                        if (item.zh_is_approve == null)
+                                                        {
+                                                            statusText = "Pending";
+                                                        }
+                                                        else if (item.zh_is_approve == false)
+                                                        {
+                                                            statusText = "Rejected by ZH";
+                                                        }
+                                                        else if (item.zh_is_approve == true && item.hr_is_approve == null)
+                                                        {
+                                                            statusText = "Sent to HR for Approval";
+                                                        }
+                                                        else if (item.zh_is_approve == true && item.hr_is_approve == true)
+                                                        {
+                                                            statusText = "Approved";
+                                                        }
+                                                        else if (item.zh_is_approve == true && item.hr_is_approve == false)
+                                                        {
+                                                            statusText = "Rejected by HR";
+                                                        }
+                                                    }
+                                                    @statusText
+                                                </td>*@
+                                            <td>
+                                                @{
+                                                    string statusText = "";
+                                                    string statusClass = "";
+
+                                                    // 1️⃣ RH Pending
+                                                    if (item.rh_is_approve == null)
+                                                    {
+                                                        statusText = "Sent to Regional Head";
+                                                        statusClass = "status-pending";
+                                                    }
+                                                    // 2️⃣ RH Rejected
+                                                    else if (item.rh_is_approve == false)
+                                                    {
+                                                        statusText = "Rejected by Regional Head";
+                                                        statusClass = "status-rejected";
+                                                    }
+                                                    // 3️⃣ RH Approved → ZH Pending
+                                                    else if (item.rh_is_approve == true && item.zh_is_approve == null)
+                                                    {
+                                                        statusText = "Sent to Zonal Head";
+                                                        statusClass = "status-pending";
+                                                    }
+                                                    // 4️⃣ ZH Rejected
+                                                    else if (item.zh_is_approve == false)
+                                                    {
+                                                        statusText = "Rejected by Zonal Head";
+                                                        statusClass = "status-rejected";
+                                                    }
+                                                    // 5️⃣ ZH Approved → HR Pending
+                                                    else if (item.zh_is_approve == true && item.hr_is_approve == null)
+                                                    {
+                                                        statusText = "Sent to HR";
+                                                        statusClass = "status-pending";
+                                                    }
+                                                    // 6️⃣ HR Rejected
+                                                    else if (item.hr_is_approve == false)
+                                                    {
+                                                        statusText = "Rejected by HR";
+                                                        statusClass = "status-rejected";
+                                                    }
+                                                    // 7️⃣ Final Approved
+                                                    else if (item.rh_is_approve == true
+                                                          && item.zh_is_approve == true
+                                                          && item.hr_is_approve == true)
+                                                    {
+                                                        statusText = "Approved";
+                                                        statusClass = "status-approved";
+                                                    }
+                                                }
+
+                                                <span>@statusText</span>
+                                            </td>
+
+
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="10" class="text-center text-danger fw-bold">No Data Found !!</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        $("#cmFormMasterTable").DataTable({
+            searching: true,
+            scrollX: true,
+            info: true,
+            autoWidth: false,
+            responsive: true,
+            aLengthMenu: [[5, 10, 50, 100, -1], [5, 10, 50, 100, "All"]],
+            iDisplayLength: 10,
+            columnDefs: [{ targets: "_all", className: "text-center align-middle" }]
+        });
+    });
+</script>
+
+
+
+

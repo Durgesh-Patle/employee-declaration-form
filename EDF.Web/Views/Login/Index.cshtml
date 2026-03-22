@@ -1,0 +1,53 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width,initial-scale=1" name="viewport">
+    <title>UTI</title>
+
+    <link href="~/Content/css/bootstrap.min.v5.1.3.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="~/Content/bootstrap-icons/bootstrap-icons.css" rel="stylesheet" />
+    <link href="~/Content/css/main.css" rel="stylesheet" />
+    <link href="~/Content/css/style.css" rel="stylesheet" />
+</head>
+<body class="bg-white">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-6 bguti">
+                <img src="~/Content/images/logo.png" alt="Logo" class="bg-white" />
+            </div>
+            <div class="col-md-4 mt-5 p-5 col-md-3 loginr">
+                <div class="row text-center">
+                    <div class="col-md-12">
+                        <img src="~/Content/images/logo.png" alt="Logo">
+                        <h1 class="logintext mt-4 mb-5">Login</h1>
+                    </div>
+                </div>
+
+                @using (Html.BeginForm("Index", "Login", FormMethod.Post))
+                {
+                    <div class="form-group mb-3">
+                        <input type="text" class="form-control" name="login_id" placeholder="Enter User ID" style="padding:8px; width:60%; margin:auto;" required>
+                    </div>
+
+                    if (!string.IsNullOrEmpty(ViewBag.errorMessage))
+                    {
+                        <span class="has-error">@ViewBag.errorMessage</span>
+                        <br /><br />
+                    }
+
+                    <div class="form-group text-center">
+                        <button type="submit" class="btn btn-primary nbtn mt-4">Login</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</body>
+</html>

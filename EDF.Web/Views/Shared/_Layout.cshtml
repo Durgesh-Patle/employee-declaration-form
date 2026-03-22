@@ -1,0 +1,774 @@
+@using ITASSET.Controllers.WebControllers;
+@using EDF.Web.Models;
+
+<!DOCTYPE html>
+<html ng-app="myApp">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Request</title>
+    <link rel="icon" href="~/Content/images/logo_1.png"
+          type="image/x-icon">
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/css/bootstrap.min.v5.1.3.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/css/main.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/css/style.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/multiSelect2.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+    <link href="~/Content/editor/editor.css" rel="stylesheet" />
+
+    <link href="~/Content/bootstrap-icons/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    @*<link href="~/Content/css/font-awesome.min.css" rel="stylesheet" />*@
+    <link href="~/Content/bootstrap-select-min.css" rel="stylesheet" />
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>*@
+
+    <!-- Multiselect CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-multiselect@1.1.0/dist/css/bootstrap-multiselect.css" />
+
+</head>
+<style>
+    .form-status {
+        color: red;
+        font-weight: bold;
+    }
+
+    input[type="date"] {
+        height: 35px !important;
+    }
+</style>
+<body>
+    <header id="header" class="header fixed-top d-flex align-items-center">
+        <div class="d-flex align-items-center justify-content-between"><i class="toggle-sidebar-btn pe-2"> <span class="fa fa-align-justify text-white"></span> </i><img src="~/Content/images/logo_1.png" alt="" width="100"></div>
+
+        <div class="col-md-10">
+            <h6 class="text-center text-white small pt-2">Login User : @UserManager.User.employeecode</h6>
+        </div>
+
+        <nav class="header-nav ms-auto">
+            <ul class="d-flex align-items-center" style="margin-left:-30%">
+                <li class="nav-item dropdown pe-4">
+                    <a class="nav-link dropdown-toggle text-white small" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        @UserManager.User.employeename
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile shadow-lg">
+
+                        <!-- User Name Header -->
+                        <li class="dropdown-header text-center fw-bold bg-light py-2">
+                            @UserManager.User.employeename
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+
+                        <!-- User Info -->
+                        <li class="dropdown-item"><strong>Email:</strong> @UserManager.User.email</li>
+                        <li class="dropdown-item"><strong>Mobile:</strong> @UserManager.User.mobile</li>
+                        <li class="dropdown-item"><strong>DOB:</strong> @UserManager.User.DateofBirth</li>
+                        <li class="dropdown-item"><strong>Department:</strong> @UserManager.User.department</li>
+                        <li class="dropdown-item"><strong>Designation:</strong> @UserManager.User.designation</li>
+                        <li class="dropdown-item"><strong>Band:</strong> @UserManager.User.band</li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <!-- Logout -->
+                        <li><a class="dropdown-item d-flex align-items-center" href="@Url.Action("Logout","Login")"><i class="fa fa-sign-out"></i> <span>Logout</span></a></li>
+
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+
+    </header>
+    <aside id="sidebar" class="sidebar">
+        <ul class="sidebar-nav" id="sidebar-nav">
+            <li class="nav-item">
+                <a class="nav-link" href="@Url.Action("Index","Main")">
+                    <img src="assets/img/home.svg" alt="" class="pe-1">
+                    <span>Home</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <ul id="tour" class="nav-content" data-bs-parent="#sidebar-nav">
+
+                    <div class="accordion shadow-none" id="declarationFormsAccordion">
+
+                        <!-- Declaration Forms -->
+                        <div class="accordion-item  border-0">
+                            <h2 class="accordion-header  border-0">
+                                <button class="accordion-button  border-0" data-bs-toggle="collapse" data-bs-target="#declarationForms" aria-expanded="false">
+                                    <strong style="font-size:13px;">Declaration Forms</strong>
+                                </button>
+                            </h2>
+                            <div id="declarationForms" class="accordion-collapse collapse show">
+                                <div class="accordion-body">
+                                    <div class="accordion" id="nestedAccordion">
+
+                                        <!-- Data Entry Declaration Forms -->
+                                        <div class="accordion-item  border-0">
+                                            <h2 class="accordion-header  border-0">
+                                                <button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#dataEntry" aria-expanded="false">
+                                                    <strong style="font-size:13px;">Data Entry Declaration Forms</strong>
+                                                </button>
+                                            </h2>
+                                            <div id="dataEntry" class="accordion-collapse collapse">
+                                                <div class="accordion-body">
+                                                    <ul class="list-unstyled">
+                                                        <a class="dropdown-item" href="/Form2A/Item/0" id="Form2ADataEntry">
+                                                            <i class="bi bi-arrow-right"></i>Form 2A <span class="form-status">(Pending)</span>
+                                                        </a>
+
+                                                        <a class="dropdown-item" href="/Form5/Item/0" id="form5DataEntry">
+                                                            <i class="bi bi-arrow-right"></i> Form 5  <span class="form-status">(Pending)</span>
+                                                        </a>
+                                                        <a class="dropdown-item" href="/NonDisclosureForm/Index" id="nonDisclosureForm">
+                                                            <i class="bi bi-arrow-right"></i> Non-Disclosure Obligation Agreement
+                                                        </a>
+
+                                                        <a class="dropdown-item" href="/AffComplianceObl/Item" id="affComplianceObl">
+                                                            <i class="bi bi-arrow-right"></i> Affirmation for compliance of Obl  <span class="form-status">(Pending)</span>
+                                                        </a>
+
+                                                        <a class="dropdown-item" href="/QueGiftRewardForm/Item" id="qtrlyDeclForm">
+                                                            <i class="bi bi-arrow-right"></i> Quarterly Declaration Gift/Reward <span class="form-status">(Pending)</span>
+                                                        </a>
+
+                                                        @if (UserManager.User.employeecode == "2941" || UserManager.User.employeecode == "4119")
+                                                        {
+                                                            <a class="dropdown-item" href="/AntiBriberyDeclaration/Item" id="AntibrdeclEmp">
+                                                                <i class="bi bi-arrow-right"></i>Anti-Bribery Declaration - Employees  <span class="form-status">(Pending)</span>
+                                                            </a>
+
+                                                            <a class="dropdown-item" href="/HodAntiBriberyDecl/Item" id="hodAntibrdeclEmp">
+                                                                <i class="bi bi-arrow-right"></i>Anti-Bribery Declaration - HOD  <span class="form-status">(Pending)</span>
+                                                            </a>
+
+                                                            <a class="dropdown-item" href="/AffirmationComplianceGuidelines/Index" id="AffCompliance">
+                                                                <i class="bi bi-arrow-right"></i> Affirmation of Compliance to the AML&CFT  <span class="form-status">(Pending)</span>
+                                                            </a>
+
+                                                            <a class="dropdown-item" href="/AnnDeclDealWithConfOfIntrstForm/Index" id="AnnDeclDealWithConfOfIntrstForm">
+                                                                <i class="bi bi-arrow-right"></i>
+                                                                Annual Declaration under Policy for Dealing  <br /> with Conflicts of Interest form <span class="form-status">(Pending)</span>
+                                                            </a>
+
+                                                            <a class="dropdown-item" href="/AnnualFraudDeclaration/Index" id="AnnualFraudDeclaration">
+                                                                <i class="bi bi-arrow-right"></i> Annual Declaration under Anti-Fraud Policy <span class="form-status">(Pending)</span>
+                                                            </a>
+
+                                                            <a class="dropdown-item" href="/AntiFroudDecl_HOD/Index" id="AntiFroudDeclHod">
+                                                                <i class="bi bi-arrow-right"></i>
+                                                                Anti-Fraud Declaration - HOD Form <span class="form-status">(Pending)</span>
+                                                            </a>
+
+                                                            <a class="dropdown-item" href="/ConOfIntrestHOD/Index" id="conOfIntrestHOD">
+                                                                <i class="bi bi-arrow-right"></i> Conflict of Interest_HOD <span class="form-status">(Pending)</span>
+                                                            </a>
+
+                                                            <a class="dropdown-item" href="/CODEOFETHICS/item" id="codeOfEthics">
+                                                                <i class="bi bi-arrow-right"></i>Code Of Ethics <span class="form-status">(Pending)</span>
+                                                            </a>
+                                                        }
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                        @*Data List*@
+                                        <div class="accordion-item  border-0">
+                                            <h2 class="accordion-header">
+                                                <button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#dataList" aria-expanded="false">
+                                                    <strong style="font-size:13px;">Data List Declaration Forms</strong>
+                                                </button>
+                                            </h2>
+                                            <div id="dataList" class="accordion-collapse collapse">
+                                                <div class="accordion-body">
+                                                    <ul class="list-unstyled">
+                                                        <a class="dropdown-item" href="/Form2A">
+                                                            <i class="bi bi-arrow-right"></i>Form 2A List
+                                                        </a>
+
+                                                        <a class="dropdown-item" href="/Form5">
+                                                            <i class="bi bi-arrow-right"></i> Form 5 List
+                                                        </a>
+
+                                                        <a class="dropdown-item" href="/NonDisclosureForm/GridView" id="">
+                                                            <i class="bi bi-arrow-right"></i> Non-Disclosure Obligation Agreement List
+                                                        </a>
+
+                                                        <a class="dropdown-item" href="/AffComplianceObl">
+                                                            <i class="bi bi-arrow-right"></i> Affirmation for compliance of Obl List
+                                                        </a>
+
+                                                        <a class="dropdown-item" href="/QueGiftRewardForm/Index" id="">
+                                                            <i class="bi bi-arrow-right"></i> Quarterly Declaration Gift/Reward List
+                                                        </a>
+
+                                                        <a class="dropdown-item" href="/AntiBriberyDeclaration/Index" id="">
+                                                            <i class="bi bi-arrow-right"></i> Anti-Bribery Declaration - Employees List
+                                                        </a>
+
+                                                        <a class="dropdown-item" href="/AffirmationComplianceGuidelines/GridView" id="">
+                                                            <i class="bi bi-arrow-right"></i> Affirmation of Compliance to the AML List
+                                                        </a>
+
+
+                                                        <a class="dropdown-item" href="/AnnDeclDealWithConfOfIntrstForm/Item" id="">
+                                                            <i class="bi bi-arrow-right"></i>
+                                                            Annual Declaration under Policy for Dealing  <br /> with Conflicts of Interest List
+                                                        </a>
+
+                                                        <a class="dropdown-item" href="/AnnualFraudDeclaration/GridView" id="">
+                                                            <i class="bi bi-arrow-right"></i> Annual Declaration under Anti-Fraud List
+                                                        </a>
+
+
+                                                        <a class="dropdown-item isHod" href="/HodAntiBriberyDecl/Index">
+                                                            <i class="bi bi-arrow-right"></i> Anti-Bribery Declaration - HOD List
+                                                        </a>
+
+                                                        <a class="dropdown-item isHod" href="/AntiFroudDecl_HOD/Item">
+                                                            <i class="bi bi-arrow-right"></i>
+                                                            Anti-Fraud Declaration - HOD List
+                                                        </a>
+
+                                                        <a class="dropdown-item isHod" href="/ConOfIntrestHOD/GridView">
+                                                            <i class="bi bi-arrow-right"></i> Conflict of Interest_HODList
+                                                        </a>
+
+                                                        <a class="dropdown-item" href="/CODEOFETHICS/Index" id="">
+                                                            <i class="bi bi-arrow-right"></i> Code Of Ethics List
+                                                        </a>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Reports for Specific Users -->
+                                        @if (UserManager.User.employeecode == "2941" || UserManager.User.employeecode == "4119")
+                                        {
+                                            <div class="accordion-item my-4">
+                                                @*<h2 class="">*@
+                                                <a class="dropdown-item text-decoration-none" style="background-color: #f6f9ff;" href="/Report">
+                                                    <strong style="font-size: 13px;">Reports</strong>
+                                                </a>
+                                                @*</h2>*@
+                                            </div>
+                                        }
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ul>
+
+        </ul>
+
+
+        @*///////---------Nomination layout-----------//////////////*@
+
+        <ul class="sidebar-nav" id="sidebar-nav" style="margin-top:-8%;">
+            <li class="nav-item">
+                <ul id="tour" class="nav-content" data-bs-parent="#sidebar-nav">
+                    <div class="accordion shadow-none" id="nominationModuleAccordion">
+                        <!-- Declaration Forms -->
+                        <div class="accordion-item  border-0">
+                            <h2 class="accordion-header  border-0">
+                                <button class="accordion-button  border-0" data-bs-toggle="collapse" data-bs-target="#NominationForms" aria-expanded="false">
+                                    <strong style="font-size:13px;">Nomination Module</strong>
+                                </button>
+                            </h2>
+
+                            <div id="NominationForms" class="accordion-collapse collapse ">
+                                <div class="accordion-body">
+
+                                    <ul class="list-unstyled">
+
+                                        <a class="dropdown-item" href="/FamilyDetails">
+                                            <i class="bi bi-arrow-right"></i> Family Details
+                                        </a>
+
+                                        @if (UserManager.User.employeecode == "2941" || UserManager.User.employeecode == "4119")
+
+                                        {
+                                            <a class="dropdown-item" href="/EmpDetails">
+                                                <i class="bi bi-arrow-right"></i> Nomination Category Master
+                                            </a>
+                                            <a class="dropdown-item" href="/NominationReport">
+                                                <i class="bi bi-arrow-right"></i> Nomination Report
+                                            </a>
+                                            <a class="dropdown-item" href="/NominationReport/FamilyReport">
+                                                <i class="bi bi-arrow-right"></i> Family Report
+                                            </a>
+                                            <a class="dropdown-item" href="/NominationReport/AuditReport">
+                                                <i class="bi bi-arrow-right"></i>Nomination Audit Report
+                                            </a>
+                                            <a class="dropdown-item" href="/NominationReport/FamilyAuditReport">
+                                                <i class="bi bi-arrow-right"></i>Family Audit Report
+                                            </a>
+                                        }
+
+                                        <a class="dropdown-item" href="/NomineDetails">
+                                            <i class="bi bi-arrow-right"></i>Manage Nominee Details
+                                        </a>
+
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ul>
+
+            </li>
+        </ul>
+
+        @*///////---------Exit Declaration layout-----------//////////////*@
+
+        <ul class="sidebar-nav" id="sidebar-nav" style="margin-top:-8%;">
+            <li class="nav-item">
+                <ul id="tour" class="nav-content" data-bs-parent="#sidebar-nav">
+                    <div class="accordion shadow-none isFNFInitiated" id="exitformModuleAccordion">
+                        <!-- Declaration Forms -->
+                        <div class="accordion-item  border-0">
+                            <h2 class="accordion-header  border-0">
+                                <button class="accordion-button  border-0" data-bs-toggle="collapse" data-bs-target="#exitdecForms" aria-expanded="false">
+                                    <strong style="font-size:13px;">Exit Declaration Module</strong>
+                                </button>
+                            </h2>
+
+                            <div id="exitdecForms" class="accordion-collapse collapse ">
+                                <div class="accordion-body">
+
+                                    <ul class="list-unstyled">
+                                        @if (UserManager.User.employeecode == "2941" || UserManager.User.employeecode == "4119")
+                                        {
+                                            <a class="dropdown-item" href="/ExitDeclaration/ExitDeclarationFormCreation">
+                                                <i class="bi bi-arrow-right"></i> Exit Declaration Form Creation
+                                            </a>
+
+                                            <a class="dropdown-item" href="/ExitDeclaration/ExitDeclarationFormList">
+                                                <i class="bi bi-arrow-right"></i>Exit Declaration Created Form List
+                                            </a>
+
+                                            <a class="dropdown-item" href="/UndertakingForm/EmployeeDemiseUndertakingSubmission">
+                                                <i class="bi bi-arrow-right"></i>Demise Case - Undertaking Form
+                                            </a>
+
+                                            <a class="dropdown-item" href="/UndertakingForm/EmployeeDemiseUndertakingFrmList">
+                                                <i class="bi bi-arrow-right"></i>Demise Case - Undertaking Form List
+                                            </a>
+                                        }
+
+                                        <a class="dropdown-item " href="/UndertakingForm/UndertakingFormSubmission">
+                                            <i class="bi bi-arrow-right"></i> Undertaking Form
+                                        </a>
+
+                                        <a class="dropdown-item " href="/UndertakingForm/UndertakingFormEmpList">
+                                            <i class="bi bi-arrow-right"></i> Undertaking Form List
+                                        </a>
+                                        @if (UserManager.User.employeecode == "2941" || UserManager.User.employeecode == "4119")
+                                        {
+                                            <a class="dropdown-item" href="/ApproveRejectUndertakingform/UndertakingFormsEmpList">
+                                                <i class="bi bi-arrow-right"></i>Admin Undertaking Form List
+                                            </a>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ul>
+
+            </li>
+        </ul>
+
+
+        @*///////--------- NISM Certification Form layout-----------//////////////*@
+
+        <ul class="sidebar-nav" id="sidebar-nav" style="margin-top:-2%;">
+            <li class="nav-item">
+                <ul id="tour" class="nav-content" data-bs-parent="#sidebar-nav">
+                    <div class="accordion shadow-none" id="nismformModuleAccordion" style="display:none">
+                        <div class="accordion-item  border-0">
+                            <h2 class="accordion-header  border-0">
+                                <button class="accordion-button  border-0" data-bs-toggle="collapse" data-bs-target="#nismCerForms" aria-expanded="false">
+                                    <strong style="font-size:13px;">NISM Certification Module</strong>
+                                </button>
+                            </h2>
+
+                            <div id="nismCerForms" class="accordion-collapse collapse ">
+                                <div class="accordion-body">
+
+                                    <ul class="list-unstyled">
+                                        @if (UserManager.User.employeecode == "2941" || UserManager.User.employeecode == "4119")
+                                        {
+                                            <a class="dropdown-item" href="/NISMCertifications/NISMCertificationEmployeeList">
+                                                <i class="bi bi-arrow-right"></i>NISM Certification Employee Master
+                                            </a>
+
+                                            <a class="dropdown-item" href="/NISMCertifications/NISMCertificationNamesList">
+                                                <i class="bi bi-arrow-right"></i>NISM Certification Names Creation
+                                            </a>
+
+                                            <a class="dropdown-item" href="/NISMCertifications/NISMCertificationsList">
+                                                <i class="bi bi-arrow-right"></i>NISM Certification Form Creation
+                                            </a>
+                                        }
+
+                                        <a class="dropdown-item" href="/NISMCertifications/NISMCertSubmissionForm">
+                                            <i class="bi bi-arrow-right"></i>NISM Certification Submission Form
+                                        </a>
+
+                                        <a class="dropdown-item" href="/NISMCertifications/GetNISMCertSaveList">
+                                            <i class="bi bi-arrow-right"></i>NISM Certification Submission Form List
+                                        </a>
+
+                                        @if (UserManager.User.employeecode == "2941" || UserManager.User.employeecode == "4119")
+                                        {
+                                            <a class="dropdown-item" href="/NISMCertifications/GetNISMCertSaveAllEMPList">
+                                                <i class="bi bi-arrow-right"></i>Admin NISM Certification Submission Form List
+                                            </a>
+
+                                            <a class="dropdown-item" href="/NISMCertifications/GetNISMCertApprovedEMPList">
+                                                <i class="bi bi-arrow-right"></i>NISM Certification Lot Generation
+                                            </a>
+
+                                            <a class="dropdown-item" href="/NISMCertifications/GetNISMCertLotGenEMPList">
+                                                <i class="bi bi-arrow-right"></i>NISM Certification Batch Creation
+                                            </a>
+                                            <a class="dropdown-item" href="/NISMCertifications/GetNISMCertBatchGenEMPList">
+                                                <i class="bi bi-arrow-right"></i>NISM Certification SAP Creation
+                                            </a>
+
+                                            <ul class="list-unstyled" id="nismReports">
+                                                <li class="sidebar-subheading mt-2 mb-1" style="font-weight:bold; font-size:13px; padding-left:5px; color:#555;">
+                                                    Reports
+                                                </li>
+                                                <li><a class="dropdown-item" href="/NISMCertifications/GetNismCertificationReport"><i class="bi bi-arrow-right"></i>NISM Certification Reports</a></li>
+                                            </ul>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ul>
+
+            </li>
+        </ul>
+
+        @*///////--------- QUATERLY LABOUR COMPLIANCE Form layout-----------//////////////*@
+
+        <ul class="sidebar-nav" id="sidebar-nav" style="margin-top:-8%;">
+            <li class="nav-item">
+                <ul id="tour" class="nav-content" data-bs-parent="#sidebar-nav">
+                    <div class="accordion shadow-none" id="QuatLabComformModuleAccordion" style="display:none;">
+
+                        <div class="accordion-item  border-0">
+                            <h2 class="accordion-header  border-0">
+                                <button class="accordion-button  border-0" data-bs-toggle="collapse" data-bs-target="#QuatLabComForms" aria-expanded="false">
+                                    <strong style="font-size:13px;">Quaterly Labour Compliance Module</strong>
+                                </button>
+                            </h2>
+
+                            <div id="QuatLabComForms" class="accordion-collapse collapse ">
+                                <div class="accordion-body">
+                                    <!-- Admin Section -->
+                                    @if (UserManager.User.employeecode == "2941" || UserManager.User.employeecode == "4119")
+                                    {
+
+                                        <ul class="list-unstyled" id="adminSection">
+                                            <li class="sidebar-subheading mt-2 mb-1" style="font-weight:bold; font-size:13px; padding-left:5px; color:#555;">
+                                            </li>
+                                            <li><a class="dropdown-item" href="/QuaterlyLabourComp/Index"><i class="bi bi-arrow-right"></i> Zone Master</a></li>
+                                            <li><a class="dropdown-item" href="/QuaterlyLabourComp/RegionMasterList"><i class="bi bi-arrow-right"></i> Region Master</a></li>
+                                            <li><a class="dropdown-item" href="/QuaterlyLabourComp/UFCMasterList"><i class="bi bi-arrow-right"></i> UFC Master</a></li>
+                                            <li><a class="dropdown-item" href="/QuaterlyLabourComp/LocationAssignmentList"><i class="bi bi-arrow-right"></i> Assign Location to Employees</a></li>
+                                        </ul>
+                                    }
+                                    <!-- CM Forms Section -->
+                                    <ul class="list-unstyled" id="CMFormsSection" style="display:none;">
+                                        <li class="sidebar-subheading mt-2 mb-1" style="font-weight:bold; font-size:13px; padding-left:5px; color:#555;">
+                                            CM Module
+                                        </li>
+                                        <li><a class="dropdown-item" href="/CMQuarterlyLabComp/Index"><i class="bi bi-arrow-right"></i> CM Quarterly Compliance Form</a></li>
+                                        <li><a class="dropdown-item" href="/CMQuarterlyLabComp/CMQuarterlyLabCompFormsList"><i class="bi bi-arrow-right"></i>CM - CM Quarterly Compliance Form List</a></li>
+                                    </ul>
+                                    <!-- RH Approve / Reject  Section -->
+                                    <ul class="list-unstyled" id="RHFormsSection">
+                                        <li class="sidebar-subheading mt-2 mb-1" style="font-weight:bold; font-size:13px; padding-left:5px; color:#555;">
+                                            RH Module
+                                        </li>
+                                        <li><a class="dropdown-item" href="/CMQuarterlyLabComp/RHAppRejQtrLabComFormList"><i class="bi bi-arrow-right"></i>RH - CM Quarterly Compliance Form List</a></li>
+                                        <li><a class="dropdown-item" href="/CMQuarterlyLabComp/RHHisQtrLabComFormList"><i class="bi bi-arrow-right"></i>CM Quarterly Compliance Form Action History</a></li>
+                                    </ul>
+
+                                    <!-- ZH View Section-->
+                                    <ul class="list-unstyled" id="ZHFormsSection">
+                                        <li class="sidebar-subheading mt-2 mb-1" style="font-weight:bold; font-size:13px; padding-left:5px; color:#555;">
+                                            ZH Module
+                                        </li>
+
+                                        <li><a class="dropdown-item" href="/CMQuarterlyLabComp/ZHQtrLabComFormList"><i class="bi bi-arrow-right"></i>ZH - CM Quarterly Compliance Form List</a></li>
+                                        <li><a class="dropdown-item" href="/CMQuarterlyLabComp/ZHHisQtrLabComFormList"><i class="bi bi-arrow-right"></i>CM Quarterly Compliance Form Action History</a></li>
+
+                                    </ul>
+                                    <!-- HR Approve / Reject  Section -->
+                                    <ul class="list-unstyled" id="hrFormsSections">
+                                        <li class="sidebar-subheading mt-2 mb-1" style="font-weight:bold; font-size:13px; padding-left:5px; color:#555;">
+                                            HR Module
+                                        </li>
+                                        <li><a class="dropdown-item" href="/CMQuarterlyLabComp/HRAppRejQtrLabComFormList"><i class="bi bi-arrow-right"></i>HR - CM Quarterly Compliance Form List</a></li>
+                                    </ul>
+                                    <!-- HR Adnin Reports Section -->
+                                    <ul class="list-unstyled" id="QtrLabComReportSection">
+                                        <li class="sidebar-subheading mt-2 mb-1" style="font-weight:bold; font-size:13px; padding-left:5px; color:#555;">
+                                            Reports
+                                        </li>
+                                        <li><a class="dropdown-item" href="/QuaterlyLabourComp/CMQtrLabComFormReport"><i class="bi bi-arrow-right"></i>HR - CM Quarterly Compliance Form List</a></li>
+                                    </ul>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ul>
+
+            </li>
+        </ul>
+
+    </aside>
+    <div id="dloading" class="loadercs" style="display:none">
+        <img style="margin:0 auto;" width="30%" src="~/Content/images/loader.gif" />
+        <div class="Commonoverlay"></div>
+    </div>
+    <main id="main" class="main">
+        <div class="bg-white p-3 border">
+            @RenderBody()
+        </div>
+    </main>
+    <footer id="footer" class="footer">
+        <div class="copyright">
+            &copy; Copyright <strong><span>UTI</span></strong>
+            <script type="text/javascript">
+                var d = new Date();
+                yr = d.getFullYear();
+                document.write(yr);
+            </script>. All Rights Reserved
+        </div>
+    </footer>
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+
+    @Scripts.Render("~/bundles/custom")
+    <script src="~/Scripts/ng-file-upload.min.js"></script>
+    <script src="~/Assets/mutliSelect21.js"></script>
+    @* <script src="~/Assets/anglr.js"></script>*@
+    <script src="~/Assets/multiSelect2.js"></script>
+    @RenderSection("scripts", required: false)
+    <script src="~/Scripts/js/bootstrap.min.v5.1.3.js"></script>
+    <!-- include script -->
+    <script src="~/Scripts/js/emp-inc.js"></script>
+    <script src="~/Scripts/js/custom.js"></script>
+
+    @*<script src="~/Scripts/jquery-2.2.3.min.js"></script>
+        <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+        <script src="~/Scripts/jquery-3.4.1.js"></script>*@
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Multiselect JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap-multiselect@1.1.0/dist/js/bootstrap-multiselect.min.js"></script>
+
+    <script src="~/Content/js/xlsx.full.min.js"></script>
+
+    <script src="~/Assets/bootstrap.bundle.min.js"></script>
+
+    <script src="~/Assets/bootstrap-select.min.js"></script>
+    <script>
+        var empcd = @UserManager.User.employeecode;
+
+        function showHideMenuBar() {
+
+            $.ajax({
+                type: "POST",
+                url: "/Login/EligibilityCheck",
+                data: '{}',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+
+                    // Undertaking Form cheack is_FNFInitiated.
+                    if (data.is_FNFInitiated == true || empcd == '2941' || empcd == '4119' ) {
+                        $('.isFNFInitiated').show();
+                    } else {
+                        $('.isFNFInitiated').hide();
+                    }
+
+                    // Show/hide NISM Certification Module
+                    if (data.is_NISMAvail === true || empcd == '2941' || empcd == '4119') {
+                        $('#nismformModuleAccordion').show();
+                    } else {
+                        $('#nismformModuleAccordion').hide();
+                    }
+
+                    // Show/hide QuarterlyComplianceForm
+                    if (data.is_quaterlylbr === "CM") {
+                        $('#QuatLabComformModuleAccordion').show();   // show accordion
+                        $('#CMFormsSection').show();
+                        $('#QtrLabComReportSection').hide();
+                        $('#hrFormsSections').hide();
+                        $('#RHFormsSection').hide();
+                        $('#ZHFormsSection').hide();
+                    }
+                    else if (data.vrsStatus === "HOD") {
+                        $('#newformModuleAccordion').show();   // show accordion
+                        $('#empFormsSection').hide();
+                        $('#hrFormsSections').hide();
+                        $('#RHFormsSection').hide();
+                        $('#ZHFormsSection').hide();
+                        $('#hodFormsSection').show();
+                        $('#QtrLabComReportSection').hide();
+                    }
+                    else if (data.is_quaterlylbr === "RH") {
+                        $('#QuatLabComformModuleAccordion').show();   // show accordion
+                        $('#RHFormsSection').show();
+                        $('#hrFormsSections').hide();
+                        $('#ZHFormsSection').hide();
+                        $('#QtrLabComReportSection').hide();
+                    }else if (data.is_quaterlylbr === "ZH") {
+                        $('#QuatLabComformModuleAccordion').show();   // ZH show accordion
+                        $('#ZHFormsSection').show();
+                        $('#RHFormsSection').hide();
+                        $('#hrFormsSections').hide();
+                        $('#QtrLabComReportSection').hide();
+                    }
+                    else {
+                        $('#newformModuleAccordion').hide();
+                        $('#RHFormsSection').hide();
+                        $('#ZHFormsSection').hide();
+                    }
+
+
+                    if (empcd == '2941' || empcd == '4119') {
+                        $('#RHFormsSection').hide();
+                    }
+
+
+                    if (empcd == '2941' || empcd == '4119') {
+                        $('#QuatLabComformModuleAccordion').show();   // show accordion
+                        $('#CMFormsSection').hide();
+                        $('#hodFormsSection').show();
+                        $('#RHFormsSection').hide();
+                        $('#QtrLabComReportSection').show();
+                    }
+
+                    if (data.countForm5 != '0') {
+                        $('#form5DataEntry').show();
+                    } else {
+                        $('#form5DataEntry').hide();
+                    }
+
+                    if (data.countForm2A != '0') {
+                        $('#Form2ADataEntry').show();
+                    }
+                    else {
+                        $('#Form2ADataEntry').hide();
+                    }
+
+                    if (data.elgibNonDisFormCount != '0') {
+                        $('#nonDisclosureForm').css("pointer-events", "auto");
+                    } else {
+                        $('#nonDisclosureForm').css("pointer-events", "none");
+                    }
+
+                    if (data.affirCompOblFormCount != '0') {
+                        $('#affComplianceObl').show();
+                    }
+                    else {
+                        $('#affComplianceObl').hide();
+                    }
+
+                    if (data.qtrlyDecFrmCount != '0') {
+                        $('#qtrlyDeclForm').show();
+                    }
+                    else {
+                        $('#qtrlyDeclForm').hide();
+                    }
+                    if (data.countAntibrdeclEmp != '0') {
+                        $('#AntibrdeclEmp').show();
+                    }
+                    else {
+                        $('#AntibrdeclEmp').hide();
+                    }
+                    if (data.hodantibribery != '0') {
+                        $('#hodAntibrdeclEmp').show();
+                    }
+                    else {
+                        $('#hodAntibrdeclEmp').hide();
+                    }
+                    if (data.AffConFrmCounts != '0') {
+                        $('#AffCompliance').show();
+                    } else {
+                        $('#AffCompliance').hide();
+                    }
+                    if (data.AnnDeclDealConflCounts != '0') {
+                        $('#AnnDeclDealWithConfOfIntrstForm').show();
+                    }
+                    else {
+                        $('#AnnDeclDealWithConfOfIntrstForm').hide();
+                    }
+
+                    if (data.AnnFraudDecFrmCounts != '0') {
+                        $('#AnnualFraudDeclaration').show();
+                    } else {
+                        $('#AnnualFraudDeclaration').hide();
+                    }
+
+                    if (data.AntiFroudHodCounts != '0') {
+                        $('#AntiFroudDeclHod').show();
+                    }
+                    else {
+                        $('#AntiFroudDeclHod').hide();
+                    }
+
+                    if (data.ConOfIntHODFrmCounts != '0') {
+                        $('#conOfIntrestHOD').show();
+                    } else {
+                        $('#conOfIntrestHOD').hide();
+                    }
+
+                    if (data.codeOfEthicsFrmCounts != '0') {
+                        $('#codeOfEthics').show();
+                    } else {
+                        $('#codeOfEthics').hide();
+                    }
+
+                    if (data.is_Hod != true) {
+                        $('.isHod').hide();
+                    } else {
+                        $('.isHod').show();
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("AJAX Error:", status, error);
+                }
+            });
+
+        }
+
+        showHideMenuBar();
+    </script>
+    <script src="~/Scripts/js/uti.js"></script>
+    <script src="~/Scripts/js/main.js"></script>
+    <script src="~/Scripts/jquery.validate.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.dataTables.min.js"></script>
+    <script src="~/Content/editor/editor.js"></script>
+    <script src="~/Scripts/moment.min.js"></script>
+
+</body>
+</html>

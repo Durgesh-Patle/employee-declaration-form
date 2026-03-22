@@ -1,0 +1,411 @@
+﻿@using EDF.Web.Models;
+@{
+    ViewBag.Title = "Item";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    #mainContainer {
+        font-family: 'Aptos';
+        margin: 5px;
+        padding: 0;
+        /*background-color: #f4f4f4;*/
+    }
+
+    h2 {
+        text-align: center;
+        color: #333;
+    }
+
+    /*form {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        max-width: 820px;
+        margin: auto;
+    }*/
+
+    label {
+        font-weight: bold;
+    }
+
+    input[type="text"], textarea {
+        width: 100%;
+        padding: 8px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 16px;
+    }
+
+    input[type="radio"] {
+        margin-right: 10px;
+    }
+
+    .agreement-details {
+        display: none;
+    }
+
+    .btn {
+        align-items: center;
+        display: inline-block;
+        /*background-color: #28a745;
+        color: white;*/
+        padding: 10px 15px;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 5px;
+        margin-top: 15px;
+        cursor: pointer;
+    }
+
+        .btn:hover {
+            background-color: #218838;
+        }
+
+    .submit-container {
+        text-align: center;
+        margin-top: 20px;
+    }
+</style>
+<script>
+    function toggleAgreementDetails() {
+        var option2 = document.getElementById("option2").checked;
+        var detailsSection = document.getElementById("agreementDetails");
+        if (option2) {
+            detailsSection.style.display = "block";
+        } else {
+            detailsSection.style.display = "none";
+        }
+    }
+</script>
+
+<div id="mainContainer">
+
+
+    <div style="border:1px solid black;" class="mb-5">
+        <header class="site-header">
+            <table width="100%">
+                <tr>
+                    <td>
+                        <img src="data:D:\Kiran_cylsys\Medical R Project\Project1\MedicalR\Includes\img;base64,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" />
+                    </td>
+                    @if (ViewBag.AsOnDate.Count > 0)
+                    {
+                        <td align="center">
+
+                            <h4>
+                                <span>Quarterly Declaration under the Policy on booking expenses for Training, Event/ Meet, Gifts & Rewards to MFDs/ Partners</span>
+                                <br />
+                                <b style="color:blue" id="asOnDate"> (@ViewBag.AsOnDate[0].elg_period) @ViewBag.AsOnDate[0].fyflag )</b>
+                            </h4>
+
+                        </td>
+                    }
+
+                    <!--<td align="center">
+
+                        <h4>
+                            <span>Quarterly Declaration under the Policy on booking Training, Event/ Meet, Gifts & Rewards to MFDs/ Partners </span>
+                            <b style="color:blue" id="asOnDate">(Quarter 2 of Financial Year 2024-25)</b>-->
+                    @*<b style="color:blue" id="asOnDate"> @ViewBag.AsOnDate[0].elg_period (@ViewBag.AsOnDate[0].elg_flag)</b>*@
+                    <!--</h4>
+
+                    </td>-->
+                </tr>
+            </table>
+        </header>
+    </div>
+
+
+    <div>
+        <form id="giftForm">
+            <center><h5><b>Quarterly Declaration under the Policy on booking expenses for Training, Event/ Meet, Gifts & Rewards to MFDs/ Partners  (@ViewBag.AsOnDate[0].elg_period) @ViewBag.AsOnDate[0].fyflag )</b></h5></center>
+            <br />
+            <p>
+                As per AMFI email Circular no. 35P/MEM-COR/121/2023-24 dated March 05, 2024, AMC shall strictly avoid / refrain from offering any incentivisation to MFDs for achieving sales target in kind or/ and in the form of, including but not limited to, gift vouchers or actual gifts (such as electronic gadgets) or any form of entertainment, directly or through any associate/group company or the sponsor or the Trustee of the mutual fund.
+            </p>
+
+            <p>
+                <input type="radio" id="option1" name="agreement" value="Option1" onclick="toggleAgreementDetails()" required checked>
+                <strong>Option 1: </strong><label for="option1"> In this connection, I hereby declare that I am aware of the said AMFI circular and our policy on booking expenses for Training, Event/ Meet, Gifts & Rewards to MFDs/ Partners (as appended in SoP). I declare that I am not indulged in any activity, directly or indirectly, relating to offering any incentive to MFDs for achieving sales target in kind or/ and in the form of, including but not limited to, gift vouchers or actual gifts (such as electronic gadgets) or any form of entertainment to MFDs/ Distributors (including their staff) mapped to me, which will violate the AMFI guidelines and our policy.</label>
+            </p>
+
+            <p>
+                <input type="radio" id="option2" name="agreement" value="Option2" onclick="toggleAgreementDetails()" required>
+                <strong>Option 2: </strong><label for="option2">I hereby declare that I have offered gifts/ rewards to MFDs/ Partners in specified period as detailed below:</label>
+            </p>
+
+            <div id="agreementDetails" class="agreement-details">
+                <input type="button" class="btn btn-primary add-row mb-1" value="+" style="float:right;">
+
+                <table width="100%" class="border table table-sm small table-bordered table-hover" id="agreementTable" style="border: 1px solid black">
+                    <thead>
+                        <tr>
+                            <th> </th>
+                            <th class="col">Arn No.</th>
+                            <th class="col">Name of MFD/ Distributor</th>
+                            <th class="col">Description of Gift/ Reward</th>
+                            <th class="col">Amount of Gift/ Reward</th>
+                            <th class="col">Occasion</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="hidden" value="1" class="sequence_no"></td>
+                            <td><input type="text" class="arnNo form-control" /></td>
+                            <td><input type="text" class="nameOfDistributor form-control" /></td>
+                            <td><textarea rows="1" cols="20" class="gift_rwd-desc form-control" style="width: 12pc;"></textarea></td>
+                            <th scope="row" class=""><input type="text" class="gift_amount form-control mt-3" /></th>
+                            @*<th scope="row" class=""><input type="text" class="occasion form-control" /></th>*@
+                            <th scope="row" class=""><textarea rows="1" cols="20" class="occasion form-control"></textarea></th>
+
+                            <td>
+                                <input type="button" class="btn btn-danger remove-row mt-3" value="-" disabled>
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="submit-container">
+                <button type="submit" class="btn btn-primary" id="submit_btn">Submit</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    //document.addEventListener("input", function (evt) {
+    //    if (evt.target.classList.contains("gift_amount")) {
+    //        // Allow only numbers and prevent any other characters (including 'e', '.', '+', etc.)
+    //        evt.target.value = evt.target.value.replace(/[^0-9]/g, "");
+    //    }
+    //});
+
+    document.addEventListener("input", function (evt) {
+        if (evt.target.classList.contains("gift_amount")) {
+            // Allow digits and at most one decimal point
+            let value = evt.target.value;
+
+            // Remove anything that's not a digit or a single decimal point
+            value = value.replace(/[^0-9.]/g, "");
+
+            // Prevent more than one decimal point
+            if ((value.split(".").length > 2)) {
+                value = value.slice(0, -1);  // Remove the last character if there's more than one decimal point
+            }
+
+            // Limit to two decimal places
+            if (value.includes(".")) {
+                let parts = value.split(".");
+                if (parts[1].length > 2) {
+                    value = parts[0] + "." + parts[1].slice(0, 2); // Limit to two decimals
+                }
+            }
+
+            // Update the value of the input field
+            evt.target.value = value;
+        }
+    });
+
+
+    $(document).ready(function () {
+
+
+
+        // Function to add a new row
+        function addRow() {
+            const rowCount = $('#agreementTable tbody tr').length;
+
+            if (rowCount > 0) {
+                // Validate the last row
+                const lastRow = $('#agreementTable tbody tr').last();
+                //const personName = lastRow.find('.person-name').val().trim();
+                const arnNo = lastRow.find('.arnNo').val().trim();
+                const nameOfDistributor = lastRow.find('.nameOfDistributor').val().trim();
+                const gift_amount = lastRow.find('.gift_amount').val().trim();
+                const giftDes = lastRow.find('.gift_rwd-desc').val().trim();
+                const occasion = lastRow.find('.occasion').val().trim();
+
+                if (giftDes.length > 1000) {
+                    alert("Please fill the Gift description less than 1000 character")
+                    return;
+                }
+                // Check if mandatory fields in the last row are filled
+                if (!arnNo || !nameOfDistributor || !giftDes || !occasion) {
+                    alert("Please fill in all mandatory fields in the previous row before adding a new row.");
+                    return; // Stop adding the new row
+                }
+                if (gift_amount <= 0) {
+                    alert("Amount cannot be 0 or less than 0")
+                    return;
+                }
+
+            }
+
+            if (rowCount < 5) {
+                const newRow = `<tr>
+                                    <td><input type="hidden" value="${rowCount + 1}" class="sequence_no"></td>
+                                    <td><input type="text" class="arnNo form-control" /></td>
+                                    <td><input type="text" class="nameOfDistributor form-control" /></td>
+                                    <td><textarea rows="1" cols="20" class="gift_rwd-desc form-control" style="width: 12pc;"></textarea></td>
+                                    <th scope="row" class=""><input type="text" class="gift_amount form-control mt-3" /></th>
+                                    <th scope="row" class=""><textarea rows="1" cols="20" class="occasion form-control"></textarea></th>
+
+                                    <td>
+                                        <input type="button" class="btn btn-danger remove-row mt-3" value="-">
+                                    </td>
+                                </tr>`;
+                $('#agreementTable tbody').append(newRow);
+                updateSequenceNumbers();
+            } else {
+                alert("You cannot add more than 5 rows.");
+            }
+        }
+
+        // Function to remove a row
+        function removeRow(button) {
+            const rowCount = $('#agreementTable tbody tr').length;
+            if (rowCount > 1) {
+                button.closest('tr').remove();
+                updateSequenceNumbers();
+            }
+        }
+
+        // Function to update the sequence numbers
+        function updateSequenceNumbers() {
+            $('#agreementTable tbody tr').each(function (index, row) {
+                $(row).find('.sequence_no').text(index + 1);
+                const removeBtn = $(row).find('.remove-row');
+                if (index === 0) {
+                    removeBtn.prop('disabled', true);
+                } else {
+                    removeBtn.prop('disabled', false);
+                }
+            });
+        }
+
+        // Toggle the visibility of the agreement details section
+        window.toggleAgreementDetails = function () {
+            if ($('#option2').is(':checked')) {
+                $('#agreementDetails').show();
+            } else {
+                $('#agreementDetails').hide();
+            }
+        };
+
+
+        $('#giftForm').on('submit', function (e) {
+            e.preventDefault();
+            debugger;
+            var errors = false;
+
+            var selectedOption = $("input[name='agreement']:checked").val();
+            const obj = { SlctedOption: selectedOption, giftDetails: [] };
+
+            if (selectedOption == "Option2") {
+
+                // Collect agreement details from table rows
+                $('#agreementTable tbody tr').each(function (index, row) {
+                    const arnNo = $(row).find('.arnNo').val();
+                    const nameOfDistributor = $(row).find('.nameOfDistributor').val();
+                    const gift_amount = $(row).find('.gift_amount').val();
+                    const giftDesc = $(row).find('.gift_rwd-desc').val();
+                    const occasion = $(row).find('.occasion').val();
+                    const seqno = $(row).find('.sequence_no').val();
+
+
+                    if (!arnNo) {
+                        errors = true;
+                        alert("Arn No is required!");
+                        return false;
+                    }
+
+                    if (!nameOfDistributor) {
+                        errors = true;
+                        alert("Distributor name is required!");
+                        return false;
+                    }
+
+
+                    if (!giftDesc) {
+                        errors = true;
+                        alert("Gift desc is required!");
+                        return false;
+                    }
+                    if (!gift_amount) {
+                        errors = true;
+                        alert("Gift amount is required!");
+                        return false;
+                    }
+                    if (gift_amount <= 0) {
+                        errors = true;
+                        alert("Gift amount cannot be 0 or less than 0!");
+                        return false;
+                    }
+                    if (giftDesc.length > 1000) {
+                        errors = true;
+                        alert("Please fill the Gift desc with less than 1000 characters");
+                        return false;
+                    }
+                    if (!occasion) {
+                        errors = true;
+                        alert("Occasion is required!");
+                        return false;
+                    }
+
+                    obj.giftDetails.push({
+                        SeqNo: seqno,
+                        ArnNumber: arnNo,
+                        NameOfDistributor: nameOfDistributor,
+                        GiftDesc: giftDesc,
+                        GiftAmount: gift_amount,
+                        Occasion: occasion
+                    });
+                });
+            }
+            console.log("Object data: ", obj);
+
+            // Only proceed if there are no errors
+            if (!errors) {
+
+                // Send the data via AJAX
+                $.ajax({
+                    url: '/QueGiftRewardForm/Add',  // Adjust this URL as needed
+                    type: 'POST',
+                    contentType: 'application/json', // Set content type to JSON
+                    data: JSON.stringify(obj), // Convert the object to a JSON string
+                    success: function (response) {
+                        if (response.Status) {
+                            alert('Form submitted successfully!');
+                            location.href = "/QueGiftRewardForm"; // Redirect on success
+                        } else {
+                            alert("Something went wrong: " + response.Message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert('Failed to submit the form.');
+                    }
+                });
+
+            }
+        });
+
+
+
+        // Initialize
+        toggleAgreementDetails();
+
+        // Add and remove rows event handlers
+        $(document).on('click', '.add-row', addRow);
+        $('#agreementTable').on('click', '.remove-row', function () { removeRow($(this)); });
+    });
+</script>
+
+

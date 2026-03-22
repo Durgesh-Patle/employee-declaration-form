@@ -1,0 +1,615 @@
+﻿@model EDF.Web.Models.ExitDeclaration.ExitDeclarationFormVM
+@using System.Globalization
+@{
+    ViewBag.Title = "EditUndertakingForm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isEditable = Model.is_demise;
+}
+
+<style>
+    /*    .container {
+        width: 1033px !important;
+    } */
+    /* Active tab color */
+    .nav-tabs > li.active > a,
+    .nav-tabs > li.active > a:focus,
+    .nav-tabs > li.active > a:hover {
+        background-color: #337ab7; /* Blue background */
+        color: #fff; /* White text */
+        border-color: #337ab7; /* Border match */
+    }
+
+    /* Optional: hover effect for non-active tabs */
+    .nav-tabs > li > a:hover {
+        background-color: #eee;
+        border-color: #ddd;
+    }
+
+    label {
+        font-weight: 500;
+    }
+</style>
+
+<div class="col-md-12 mt-3">
+
+    <div style="border:1px solid black;">
+        <header class="site-header">
+            <table width="100%">
+                <tr>
+                    <td style="width: 45%;">
+                        <img src="data:D:\Kiran_cylsys\Medical R Project\Project1\MedicalR\Includes\img;base64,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" />
+                    </td>
+                    <td>
+                        <h4>Undertaking Form</h4>
+                    </td>
+
+                </tr>
+            </table>
+        </header>
+    </div>
+
+
+
+    <form class="p-3" style="border:1px solid black;">
+
+        <div class="row">
+            <input type="hidden" class="form-control" id="employeeEmail" value="@Model.employee_email">
+            <input type="hidden" class="form-control" id="formid" value="@Model.id">
+
+            <div class="col-md-6">
+                <label for="">Employee Code <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="employeeCode" value="@Model.employeecode" @(isEditable ? "" : "readonly")>
+
+            </div>
+            <div class="col-md-6">
+                <label for="">Employee Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="employeeName" value="@Model.employeename" @(isEditable ? "" : "readonly")>
+            </div>
+            <div class="col-md-6">
+                <label for="">Designation <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="designation" value="@Model.designation" @(isEditable ? "" : "readonly")>
+            </div>
+
+            <div class="col-md-6">
+                <label for="">Department <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="department" value="@Model.department" @(isEditable ? "" : "readonly")>
+            </div>
+
+            <div class="col-md-6">
+                <label for="">Last Place Of Posting <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="lastPlaceOfPosting" value="@Model.last_place_of_posting" @(isEditable ? "" : "readonly")>
+            </div>
+
+            <div class="col-md-6">
+                <label for="">Date of Appointment <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="dateOfAppointments" value="@(Model.date_of_appointment.HasValue ? Model.date_of_appointment.Value.ToString("dd-MM-yyyy") : "")"
+                       data-db-date="@(Model.date_of_appointment.HasValue
+                        ? Model.date_of_appointment.Value.ToString("yyyy-MM-dd")
+                        : "")" @(isEditable ? "" : "readonly")>
+            </div>
+        </div>
+
+        <hr>
+        <h5 class="pt-3"><strong>FILLED BY EMPLOYEE </strong></h5><br>
+
+        <div class="row">
+            <div class="form-group col-md-6">
+                <label for="">Mobile Number</label>
+                <input type="number" class="form-control" id="mobileNumber" placeholder="Enter Mobile Number" value="@Model.mobile_no">
+                <span class="text-danger error" id="err_mobileNumber"></span>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="">Alternative Contact Number</label>
+                <input type="number" class="form-control" id="alternateContactNumber" placeholder="Enter Alternative Mobile Number" value="@Model.alternate_contact_no">
+                <span class="text-danger error" id="err_alternateContactNumber"></span>
+            </div>
+            <!-- Personal Email ID -->
+            <div class="form-group col-md-6">
+                <label for="personalEmail">Personal Email Id</label>
+                <input type="text" class="form-control" id="personalEmail" name="personalEmail" placeholder="Enter Personal Email Id" value="@Model.personal_email_id">
+                <span class="text-danger error" id="err_personalEmail"></span>
+            </div>
+
+            <!-- Permanent Address with Edit Button and a Line -->
+            <div class="form-group col-md-6">
+                <label for="permanentAddress">Permanent Address</label>
+                <input type="text" class="form-control" id="permanentAddress" name="permanentAddress" placeholder="Enter Permanent Address" value="@Model.permanent_address">
+                <span class="text-danger error" id="err_permanentAddress"></span>
+            </div>
+
+
+            <div class="form-group col-md-6">
+                <label for="currentAddress">Current Address</label>
+                <input type="text" class="form-control" id="currentAddress" placeholder="Enter Current Address" value="@Model.current_address">
+                <span class="text-danger error" id="err_currentAddress"></span>
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" id="sameAsPermanent">
+                    <label class="form-check-label" for="sameAsPermanent">
+                        Same as Permanent Address
+                    </label>
+                </div>
+            </div>
+
+            @{
+                DateTime? dateOfRelieving = null;
+
+                if (!string.IsNullOrEmpty(Model.DateOfRelieving))
+                {
+                    DateTime tempDate;
+                    if (DateTime.TryParseExact(
+                            Model.DateOfRelieving,
+                            "dd-MM-yyyy",
+                            CultureInfo.InvariantCulture,
+                            DateTimeStyles.None,
+                            out tempDate))
+                    {
+                        dateOfRelieving = tempDate;
+                    }
+                }
+            }
+
+            <div class="form-group col-md-6">
+                <label for="dateOfRelieving">Date Of Relieving</label>
+                @*<input type="date" class="form-control" id="dateOfRelieving" placeholder="Enter Relieving Address" value="@(dateOfRelieving.HasValue ? dateOfRelieving.Value.ToString("dd-MM-yyyy") : "")">*@
+                <input type="date" class="form-control" id="dateOfRelieving"
+                       placeholder="Enter Relieving Date"
+                       value="@(dateOfRelieving.HasValue ? dateOfRelieving.Value.ToString("yyyy-MM-dd") : "")">
+                <span class="text-danger error" id="err_dateOfRelieving"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label for="totalService">Total Period Of Service</label>
+                <input type="text" class="form-control" id="totalService" placeholder="Enter Period Of Service " readonly value="@Model.total_period_of_service">
+                <span class="text-danger error" id="err_totalService"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label for="separationType">Separation Type</label>
+                <select class="form-control select" id="separationType" name="separation_id">
+
+                    @if (isEditable)
+                    {
+                        <option value="2"> Demise-Retirement </option>
+                    }
+                    else
+                    {
+                        foreach (var item in ViewBag.seprationType)
+                        {
+                            <option value="@item.dropdown_key"
+                                    @(Model != null && Model.separation_id == item.dropdown_key ? "selected" : "")>
+                                @item.dropdown_name
+                            </option>
+                        }
+                    }
+                </select>
+                <span class="text-danger error" id="err_separationType"></span>
+            </div>
+        </div>
+
+        <div id="dynamicFormContainerUpdate">
+            <!-- Dynamic content (tabs + fields) will load here -->
+        </div>
+        <div class="row">
+            <div class="col-md-12 mt-5 text-center">
+                <button type="button" id="btnSaveDraft" class="btn btn-primary" @( (@Model.IsApproved == false || @Model.is_save_for_later == true) ? "" : "disabled")>Save as Draft</button>
+
+                <button type="button" id="btnUpdate" class="btn btn-primary" @( (@Model.IsApproved == false || @Model.is_save_for_later == true) ? "" : "disabled")>Submit</button>
+
+                <button type="button" id="btnCancel" class="btn btn-danger">Cancel</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="col-md-2"></div>
+
+
+
+<!-- jQuery (already included by you, keep your version) -->
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+
+
+
+
+<script>
+    $(document).ready(function () {
+        $("#separationType").select();
+
+        function calculateServicePeriod() {
+            //var appointmentDate = $('#dateOfAppointments').val();
+            var appointmentDate = $('#dateOfAppointments').data('db-date');
+            var relievingDate = $('#dateOfRelieving').val();
+
+            if (appointmentDate) {
+                var start = new Date(appointmentDate);
+                var end = relievingDate ? new Date(relievingDate) : null;
+
+                if (end && end >= start) {
+                    var years = end.getFullYear() - start.getFullYear();
+                    var months = end.getMonth() - start.getMonth();
+                    var days = end.getDate() - start.getDate();
+
+                    if (days < 0) {
+                        months--;
+                        days += new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+                    }
+                    if (months < 0) {
+                        years--;
+                        months += 12;
+                    }
+
+                    $('#totalService').val(years + " Years " + months + " Months " + days + " Days");
+                } else {
+                    $('#totalService').val(""); // clear if no valid relieving date
+                }
+            }
+        }
+
+        // Run on page load
+        calculateServicePeriod();
+
+        // Run whenever relieving date changes
+        $('#dateOfRelieving').on('change', function () {
+            calculateServicePeriod();
+        });
+
+        $("#separationType").change(function () {
+            var sepId = $(this).val();
+            var formId = @Model.id ?? 0;
+            var empcd = '@Model.employeecode';
+
+            if (sepId) {
+                $.ajax({
+                    url: '@Url.Action("LoadEditDynamicForm", "UndertakingForm")',
+                    type: 'GET',
+                    //data: { separationId: sepId, empcd: empcd },
+                    data: { separationId: sepId, formId: formId, empcd: empcd },
+                     success: function (result) {
+                        $("#dynamicFormContainerUpdate").html(result);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX Error: ", status, error, xhr.responseText);
+                        alert("Error in LoadEditDynamicForm: " + xhr.responseText);
+                    }
+                });
+            }
+        });
+
+
+        var preselected = $("#separationType").val();
+        if (preselected) {
+            $("#separationType").trigger("change");
+        }
+        $("#btnSaveDraft").on("click", function () {
+        saveForm("draft");
+        });
+        $("#btnUpdate").on("click", function () {
+            saveForm("submit");
+        });
+        $("#btnCancel").on("click", function () {
+            if (confirm("Are you sure you want to cancel?")) {
+                window.location.href = '@Url.Action("UndertakingFormEmpList", "UndertakingForm")';
+            }
+        });
+
+        function validateForm(actionType) {
+            var isValid = true;
+
+            // Clear all previous errors
+            $(".error").text("");
+            $(".error-span").text("");
+
+            if (actionType === "submit") {
+
+                let mobile = $("#mobileNumber").val().trim();
+                if (mobile === "") {
+                    $("#err_mobileNumber").text("Mobile Number is required");
+                    isValid = false;
+                } else if (!/^\d{10}$/.test(mobile)) {
+                    $("#err_mobileNumber").text("Enter a valid 10-digit Mobile Number");
+                    isValid = false;
+                }
+
+                if ($("#alternateContactNumber").val().trim() === "") {
+                    $("#err_alternateContactNumber").text("Alternate Contact Number is required");
+                    isValid = false;
+                }
+
+                let email = $("#personalEmail").val().trim();
+                let emailRegex = /^[^\s]+[^\s]+\.[^\s]+$/;
+                if (email === "") {
+                    $("#err_personalEmail").text("Personal Email is required");
+                    isValid = false;
+                } else if (!emailRegex.test(email)) {
+                    $("#err_personalEmail").text("Enter a valid email address");
+                    isValid = false;
+                }
+
+                if ($("#permanentAddress").val().trim() === "") {
+                    $("#err_permanentAddress").text("Permanent Address is required");
+                    isValid = false;
+                }
+
+                if ($("#sameAsPermanent").is(":checked")) {
+                    $("#currentAddress").val($("#permanentAddress").val().trim());
+                } else {
+                    if ($("#currentAddress").val().trim() === "") {
+                        $("#err_currentAddress").text("Current Address is required");
+                        isValid = false;
+                    }
+                }
+
+                if ($("#dateOfRelieving").val().trim() === "") {
+                    $("#err_dateOfRelieving").text("Date of Relieving is required");
+                    isValid = false;
+                }
+
+                if ($("#totalService").val().trim() === "") {
+                    $("#err_totalService").text("Total Period of Service is required");
+                    isValid = false;
+                }
+
+                let separationType = $("#separationType").val();
+                if (separationType === "" || separationType === "0") {
+                    $("#err_separationType").text("Separation Type is required");
+                    isValid = false;
+                }
+
+                //  Dynamic field validations
+                $(".tab-pane").each(function () {
+
+                    $(this).find("input, select, textarea").not(".subfields input, .subfields select, .subfields textarea").each(function () {
+                        var $el = $(this);
+                        var fieldId = $el.data("fieldid");
+                        var fieldType = ($el.data("fieldtype") || "").toLowerCase();
+
+                        //var isMandatory = ($el.data("ismandatory") === true || $el.data("ismandatory") === "true");
+
+                        var isMandatory = String($el.data("ismandatory")).toLowerCase() === "true";
+
+                        var value = $el.val();
+
+                        //console.log(value, "value");
+
+                        var $errorSpan = $(".error-span[data-for='" + fieldId + "']");
+
+                        if (!isMandatory) {
+                            $errorSpan.text("");
+                            return;
+                        }
+
+                        let hasError = false;
+                        //console.log(fieldType, "fieldType");
+
+                        //console.log(isMandatory, "isMandatory");
+
+                        switch (fieldType) {
+                            case "text":
+                            case "textarea":
+                            case "email":
+                            case "number":
+                            case "date":
+                                if (!value || value.trim() === "") {
+                                    hasError = true;
+                                }
+                                break;
+
+                            case "readonlytext":
+                                break;
+
+                            case "checkbox":
+                                if (!$el.is(":checked")) {
+                                    hasError = true;
+                                }
+                                break;
+
+                            case "radio":
+                                if ($("input[name='" + $el.attr("name") + "']:checked").length === 0) {
+                                    hasError = true;
+                                }
+                                break;
+
+                            case "Select (Dropdown)":
+                                //case "dropdown":
+                                //case "select":
+                                if (!value || value === "" || value === "0") {
+                                    hasError = true;
+                                }
+                                break;
+                        }
+
+                        if (hasError) {
+                            //$errorSpan.text("This field is required.");
+                            isValid = false;
+                        } else {
+                            $errorSpan.text("");
+                        }
+                    });
+
+                    // subfields validate
+                    $(this).find(".subfields input, .subfields select, .subfields textarea").each(function () {
+                        var $sf = $(this);
+                        var sfId = $sf.data("subfieldid");
+                        var isMandatory = ($sf.data("ismandatory") === true || $sf.data("ismandatory") === "true");
+                        var value = $sf.val();
+                        var $errorSpan = $(".error-span[data-for='" + sfId + "']");
+
+                        if (isMandatory && (!value || value.trim() === "")) {
+                            //$errorSpan.text("This field is required.");
+                            isValid = false;
+                        } else {
+                            $errorSpan.text("");
+                        }
+                    });
+                });
+            }
+
+            if (!isValid) {
+                alert("Please fill all mandatory fields before submitting.");
+            }
+            return isValid;
+        }
+       function saveForm(actionType) {
+           if (actionType === "submit") {
+               if (!validateForm(actionType)) {
+                   return false;
+               }
+           }
+
+       var request = {
+           id: $("#formid").val(),
+           employeecode: $("#employeeCode").val(),
+           employeename: $("#employeeName").val(),
+           employee_email: $("#employeeEmail").val(),
+           designation: $("#designation").val(),
+           department: $("#department").val(),
+           last_place_of_posting: $("#lastPlaceOfPosting").val(),
+           //date_of_appointment: $("#dateOfAppointments").val(),
+           date_of_appointment: $('#dateOfAppointments').data('db-date'),
+
+           mobile_no: $("#mobileNumber").val(),
+           alternate_contact_no: $("#alternateContactNumber").val(),
+           personal_email_id: $("#personalEmail").val(),
+           permanent_address: $("#permanentAddress").val(),
+           current_address: $("#currentAddress").val(),
+           date_of_relieving: $("#dateOfRelieving").val(),
+           total_period_of_service: $("#totalService").val(),
+           separation_id: $("#separationType").val(),
+           ActionType: actionType,   // "draft" or "submit"
+
+           Modules: []
+       };
+       // build modules
+       $(".tab-pane").each(function () {
+           var moduleId = $(this).attr("id").replace("module-", "");
+           var fields = [];
+           // handle normal inputs
+           // $(this).find("input, select, textarea").each(function () {
+           $(this).find("input, select, textarea").not(".subfields input, .subfields select, .subfields textarea").each(function () {
+
+               var $el = $(this);
+               var fieldValue = null;
+
+               if ($el.attr("type") === "checkbox") {
+                   fieldValue = $el.is(":checked") ? true : false;
+               }
+               else if ($el.attr("type") === "radio") {
+                   if ($el.is(":checked")) {
+                       fieldValue = $el.val() || true;
+                   } else {
+                       return; // skip unchecked radios
+                   }
+               }
+               else {
+                   fieldValue = $el.val();
+               }
+
+               // base field object
+               var fieldObj = {
+                   FieldId: parseInt($el.data("fieldid")) || 0,
+                   Options: [],
+                   FieldName: $el.data("fieldname") || $el.attr("name"),
+                   FieldTypeName: $el.data("fieldtype"),
+                   SortOrder: parseInt($el.data("sort-order")) || 0,
+                   IsMandatory: ($el.data("ismandatory") === true || $el.data("ismandatory") === "true"),
+                   FieldValue: fieldValue,
+                   Options: []
+               };
+
+               // If dropdown → capture selected option + subfields
+               if ($el.hasClass("dynamic-dropdown")) {
+                   var selectedOption = $el.val();
+
+                   if (selectedOption) {
+                       var optionObj = {
+                           OptionId: parseInt(selectedOption),
+                           OptionName: $el.find("option:selected").text(),
+                           OptionValue: selectedOption,
+                           IsMandatory: ($el.data("ismandatory") === true || $el.data("ismandatory") === "true"),
+                           SubFields: []
+                       };
+
+                       // loop through subfields for this selected option
+                       $(".subfields[data-parent='" + fieldObj.FieldId + "'][data-option='" + selectedOption + "']")
+                           .find("input, select, textarea")
+                           .each(function () {
+                               var $sf = $(this);
+                               optionObj.SubFields.push({
+                                   SubFieldId: parseInt($sf.data("subfieldid")) || 0,
+                                   SubFieldName: $sf.attr("name"),
+                                   SubFieldType: $sf.data("subfieldtype") || "text",
+                                   SubFieldTypeId: parseInt($sf.data("subfieldtypeid")) || 0,
+                                   IsMandatory: ($sf.data("ismandatory") === true || $sf.data("ismandatory") === "true"),
+                                   SubFieldValue: $sf.val()
+                               });
+                           });
+
+                       fieldObj.Options.push(optionObj);
+                   }
+               }
+
+               fields.push(fieldObj);
+           });
+
+
+
+           // handle readonlytable (Nomination details)
+           $(this).find("table[data-fieldtype='readonlytable']").each(function () {
+               var $table = $(this);
+               var rows = [];
+
+               $table.find("tbody tr").each(function () {
+                   var row = {};
+                   $(this).find("td").each(function (i) {
+                       var header = $table.find("thead th").eq(i).text().trim();
+                       row[header] = $(this).text().trim();
+                   });
+                   rows.push(row);
+               });
+
+               fields.push({
+                   FieldId: parseInt($table.data("fieldid")) || 0,
+                   Options: [],
+                   FieldName: $table.data("fieldname"),
+                   FieldTypeName: "readonlytable",
+                   SortOrder: parseInt($table.data("sort-order")) || 0,
+                   IsMandatory: ($table.data("ismandatory") === true || $table.data("ismandatory") === "true"),
+                   // FieldValue: rows
+                   FieldValue: JSON.stringify(rows)
+               });
+           });
+
+           request.Modules.push({
+               module_id: parseInt(moduleId),
+               Fields: fields
+           });
+       });
+
+       // ---  AJAX call to controller ---
+
+
+    $.ajax({
+        url: '@Url.Action("UpdateExitForm", "UndertakingForm")',
+        type: "POST",
+        data: JSON.stringify(request),
+        contentType: "application/json; charset=utf-8",
+        success: function (response) {
+            console.log(response);
+            if (response.Status) {
+                alert(response.Message);
+                 window.location.href = '@Url.Action("UndertakingFormEmpList", "UndertakingForm")';
+            } else {
+                alert("Error: " + response.Message);
+                 window.location.href = '@Url.Action("UndertakingFormEmpList", "UndertakingForm")';
+            }
+        },
+        error: function (err) {
+            console.log(err);
+            alert("Something went wrong while saving.");
+        }
+    });
+}
+
+
+});
+</script>

@@ -1,0 +1,212 @@
+﻿
+@{
+    ViewBag.Title = "NISMCertificationEmployeeList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int i = 1;
+}
+
+<style>
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 25px;
+    }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 25px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+    input:checked + .slider {
+        background-color: #28a745;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+    .inactive-row {
+        background-color: #E2E2E2 !important;
+    }
+
+    a.disabled {
+        pointer-events: none;
+        opacity: 0.6;
+    }
+</style>
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="card-title mb-0">NISM Certification Employee List</h4>
+                </div>
+
+                @if (ViewBag.NISMCertNames != null && ((IEnumerable<dynamic>)ViewBag.NISMCertNames).Any())
+                {
+                    <div class="col-md-3 m-4">
+                        <label for="cert_name" class="form-label">Certification Name</label>
+                        <select class="form-select" id="cert_name" name="cert_name" required>
+                            @*<option value="">-- Select Certification --</option>*@
+                            @foreach (var cert in ViewBag.NISMCertNames)
+                            {
+                                <option value="@cert.cert_name" data-name="@cert.cert_name">
+                                    @cert.cert_name
+                                </option>
+                            }
+                        </select>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-md-12 m-4">
+                        <div class="alert alert-danger text-center" role="alert">
+                            No certifications found
+                        </div>
+                    </div>
+                }
+
+                <div class="card-body">
+                    <div id="employeeListContainer">
+                        <!-- Partial view will load here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Function to initialize DataTable
+        function initializeDataTable() {
+            $("#nismCertEmpListTable").DataTable({
+                searching: true,
+                scrollX: true,
+                scrollCollapse: true,
+                scrollY: "430px",
+                info: true,
+                autoWidth: false,
+                responsive: true,
+                aLengthMenu: [
+                    [5, 10, 50, 100, -1],
+                    [5, 10, 50, 100, "All"]
+                ],
+                iDisplayLength: 10,
+                destroy: true
+            });
+        }
+
+        // Function to load employees for a given certificate
+        function loadEmployees(certName) {
+            if (!certName) {
+                $('#employeeListContainer').empty();
+                return;
+            }
+
+            $.ajax({
+                url: '/NISMCertifications/_GetNismCertNameByEmp',
+                type: 'GET',
+                data: { certName: certName },
+                success: function (html) {
+                    $('#employeeListContainer').html(html);
+
+                    // Initialize DataTable on the newly loaded table
+                    initializeDataTable();
+                },
+                error: function () {
+                    $('#employeeListContainer').html('<p class="text-danger">Error loading data</p>');
+                }
+            });
+        }
+
+        // Load initial certificate data if selected
+        var initialCert = $('#cert_name').val();
+        loadEmployees(initialCert);
+
+        // Load employees on certificate change
+        //$('#cert_name').change(function () {
+        //    //var certName = $(this).val();
+        //    var certName = $(this).find('option:selected').data('name');
+        //    loadEmployees(certName);
+        //});
+
+        $('#cert_name').change(function () {
+            //var certId = $(this).val(); // id
+            var certName = $(this).find('option:selected').data('name');
+            loadEmployees(certName);
+        });
+
+
+        // Handle Toggle click
+        $(document).on("change", ".toggle-active", function () {
+ var checkbox = $(this);
+ var empcode = checkbox.data("empcode");
+            var status = checkbox.is(":checked");
+            var certName = $('#cert_name').val();
+
+ var message = status
+     ? "Are you sure you want to Activate this record?"
+     : "Are you sure you want to Deactivate this record?";
+
+ if (!confirm(message)) {
+     checkbox.prop("checked", !status);
+     return;
+ }
+
+ $.ajax({
+     url: '@Url.Action("NismCertNtElgEmployee", "NISMCertifications")',
+     type: "POST",
+     data: {
+         certName: certName,
+         employeeCode: empcode,
+         IsActive: status
+     },
+     success: function (response) {
+         if (response.Status == true) {
+             location.reload();
+         } else {
+             checkbox.prop("checked", !status);
+             alert(response.Message || "Failed to update status.");
+         }
+     },
+     error: function () {
+         alert("Something went wrong!");
+         checkbox.prop("checked", !status);
+     }
+ });
+ });
+    });
+
+</script>
+

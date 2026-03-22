@@ -1,0 +1,345 @@
+﻿
+@{
+    ViewBag.Title = "NonObligationAgreementRpt";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@using EDF.Web.Models;
+
+<!-- Datatable script -->
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+
+<style>
+    .dropdown-menu > .active > a, .dropdown-menu > .active > a:focus, .dropdown-menu > .active > a:hover {
+        background-color: #0d6efd;
+    }
+
+    .bootstrap-select > .dropdown-toggle {
+        border: 1px solid #ccc;
+    }
+
+    .bootstrap-select .dropdown-toggle .filter-option-inner-inner {
+        color: #555;
+    }
+
+    .bootstrap-select > .dropdown-toggle.bs-placeholder, .bootstrap-select > .dropdown-toggle.bs-placeholder:active, .bootstrap-select > .dropdown-toggle.bs-placeholder:focus, .bootstrap-select > .dropdown-toggle.bs-placeholder:hover {
+        background-color: white;
+    }
+</style>
+
+<header><h4><b>Non-Disclosure Obligation Agreement Report</b></h4></header>
+<hr>
+
+<div class="row m-0">
+    <div class="row">
+        <div class="col-md-3 mt-3">
+            <label for="">From Date</label>
+            <input type="date" id="fromDate" class="form-control">
+        </div>
+        <div class="col-md-3 mt-3">
+            <label for="">To Date</label>
+            <input type="date" id="toDate" class="form-control">
+        </div>
+
+        <div class="col-md-3 mt-3">
+            <label for="employeeCodeSearch">Employee</label>
+
+            <select class="selectpicker form-control" data-live-search="true" id="employeeCodeSearch">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.EmpName)
+                {
+                    <option value="@item.employeecode">@item.employeename, @item.employeecode</option>
+                }
+            </select>
+
+        </div>
+        <div class="col-md-3 mt-3">
+            <label for="">Designation</label>
+            <select id="designationSearch" class="form-select">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.designation)
+                {
+                    <option value="@item.attribute_type_unit_desc"> @item.attribute_type_unit_desc</option>
+                }
+
+            </select>
+
+        </div>
+
+    </div>
+    <div class="row">
+       
+        <div class="col-md-3 mt-3">
+            <label for="">Band</label>
+            <select id="bandSearch" class="form-select">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.band)
+                {
+                    <option value="@item.attribute_type_unit_desc"> @item.attribute_type_unit_desc</option>
+                }
+
+            </select>
+        </div>
+        <div class="col-md-3 mt-3">
+            <label for="">Department</label>
+            <select id="departmentSearch" class="form-select">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.department)
+                {
+                    <option value="@item.attribute_type_unit_desc"> @item.attribute_type_unit_desc</option>
+                }
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3 mt-3">
+            <label for="">Status</label>
+            <select id="isSubmittedSearch" class="form-select">
+                <option value="0">All</option>
+                <option value="1">Submitted</option>
+                <option value="2">Not Submitted</option>
+
+            </select>
+        </div>
+
+
+
+
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 mt-3" style="text-align:right;">
+            <button class="btn btn-primary" id="btnSearch">Search</button>
+            <button class="btn btn-secondary" id="btnClear">Clear</button>
+            <button class="btn btn-success" id="btnExportExcel" onclick="exportfn()">Export to Excel</button>
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<div class="table-responsive mt-5" style="border: 1px solid #ccc; padding: 1%;">
+    <table class="table table-sm small" id="tblformtworpt" cellspacing="0" width="100%">
+
+
+        <thead>
+            <tr>
+                <th scope="col">ECode</th>
+                <th scope="col">Employee Name</th>
+                <th scope="col">Designation</th>
+                <th scope="col">Department</th>
+                <th scope="col">Submitted Date&Time</th>
+
+                @*<th scope="col">As On Date</th>*@
+                <th scope="col">Is Submitted</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model as List<NonDisclosureFormModelRpt>)
+            {
+
+                <tr>
+                    <td>@item.employee_code</td>
+                    <td>@item.employee_name</td>
+                    <td>@item.designation</td>
+                    <td>@item.department</td>
+
+                    <td>@item.created_date1</td>
+                    @*<td>@item.asondate</td>*@
+                    <td>@item.is_submitted</td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+</div>
+
+
+
+
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        var table = $('#tblformtworpt').DataTable({
+            searching: true,
+            scrollX: true,
+            scrollY: true,
+            aLengthMenu: [
+                [5, 10, 50, 100, -1],
+                [5, 10, 50, 100, "All"]
+            ],
+            iDisplayLength: 5
+        });
+
+
+
+        function updateTable(data) {
+            var dataTable = $('#tblformtworpt').DataTable();
+
+            // Clear existing table data
+            dataTable.clear();
+
+            if (data && data.length > 0) {
+                // Add new rows
+                $.each(data, function (index, item) {
+                    dataTable.row.add([
+
+                        item.employee_code,
+                        item.employee_name,
+                        item.designation,
+                        item.department,
+                        item.created_date1,
+
+                        /* item.asondate,*/
+                        item.is_submitted
+                    ]).draw();
+                });
+            } else {
+                // Handle empty response
+                $('#tblformtworpt tbody').append('<tr><td colspan="10" style="text-align: center;">No data found</td></tr>');
+
+            }
+        }
+        $("#btnSearch").click(function () {
+            debugger;
+            var from_date = $("#fromDate").val();
+            var to_date = $("#toDate").val();
+            var employeeCodeSearch = $("#employeeCodeSearch").val();
+            // var employeeNameSearch = $("#employeeNameSearch").val();
+            var designationSearch = $("#designationSearch").val();
+            var search_band = $("#bandSearch").val();
+            var departmentSearch = $("#departmentSearch").val();
+
+            var p_is_submitted = $("#isSubmittedSearch").val();
+            //var search_period_flag = $("#search_period_flag").val(); by Amit
+            $("#dloading").show();
+            // AJAX call to fetch the data
+            $.ajax({
+                url: "/Report/NonObligationAgreementRpt",
+                type: 'GET',
+                data: {
+                    from_date: from_date,
+                    to_date: to_date,
+                    employeeCodeSearch: employeeCodeSearch,
+                    // employeeNameSearch: employeeNameSearch,
+                    designationSearch: designationSearch,
+                    search_band: search_band,
+                    departmentSearch: departmentSearch,
+                    //  periodSearch: periodSearch,
+                    is_submitted: p_is_submitted,
+                    //search_period_flag: search_period_flag,by Amit
+                },
+
+                success: function (data) {
+                    updateTable(data);
+                    // Reinitialize DataTable
+                    table.destroy(); // Destroy the existing DataTable instance
+                    table = $('#tblformtworpt').DataTable({
+                        searching: true,
+                        scrollX: true,
+                        scrollY: true,
+                        aLengthMenu: [
+                            [5, 10, 50, 100, -1],
+                            [5, 10, 50, 100, "All"]
+                        ],
+                        iDisplayLength: 5
+                    });
+                    $("#dloading").hide();
+                },
+                error: function (xhr, status, error) {
+                    // Handle errors here
+                    console.log(error);
+                }
+            });
+        });
+
+        $("#btnClear").click(function () {
+            // Reset all filter elements
+            $("#fromDate").val('');
+            $("#toDate").val('');
+            $("#employeeCodeSearch").val('');
+            $("#designationSearch").val('');
+            $("#bandSearch").val('');
+            $("#departmentSearch").val('');
+            $("#isSubmittedSearch").val('0');
+            //$("#search_period_flag").val(''); by Amit
+
+            // Trigger change event for selectpicker elements to update their UI
+            $('.selectpicker').selectpicker('refresh');
+
+            // Perform search again to fetch all data
+            //$("#btnSearch").click();
+            // Reload the page
+            location.reload();
+        });
+
+
+        // Add click event for export to Excel button
+        $("#btnExportExcel").click(function () {
+            var from_date = $("#fromDate").val();
+            var to_date = $("#toDate").val();
+            var employeeCodeSearch = $("#employeeCodeSearch").val();
+            var designationSearch = $("#designationSearch").val();
+            var search_band = $("#bandSearch").val();
+            var departmentSearch = $("#departmentSearch").val();
+            var p_is_submitted = $("#isSubmittedSearch").val();
+            // var search_period_flag = $("#search_period_flag").val(); by Amit
+            $("#dloading").show();
+            // AJAX call to fetch data for export to Excel
+            $.ajax({
+                url: "/Report/ExportToExcelNonDisRpt",
+                type: 'GET',
+                data: {
+                    from_date: from_date,
+                    to_date: to_date,
+                    employeeCodeSearch: employeeCodeSearch,
+                    designationSearch: designationSearch,
+                    search_band: search_band,
+                    departmentSearch: departmentSearch,
+                    is_submitted: p_is_submitted,
+                    // search_period_flag: search_period_flag, by Amit
+                },
+                xhrFields: {
+                    responseType: 'blob'
+                },
+                success: function (data) {
+                    // Create a blob object from the response
+                    var blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+                    // Create a temporary URL for the blob
+                    var url = window.URL.createObjectURL(blob);
+
+                    // Create a link element and set its attributes
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'Non_DisclosureOblAgreementReport.xlsx';
+
+                    // Append the link to the document body
+                    document.body.appendChild(a);
+
+                    // Click the link to trigger the download
+                    a.click();
+
+                    // Remove the link from the document body
+                    document.body.removeChild(a);
+
+                    // Revoke the temporary URL
+                    window.URL.revokeObjectURL(url);
+                    $("#dloading").hide();
+                },
+                error: function (xhr, status, error) {
+                    // Handle errors here
+                    console.log(error);
+                }
+            });
+        });
+
+    });
+</script>
+

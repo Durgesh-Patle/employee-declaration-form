@@ -1,0 +1,50 @@
+﻿<!--
+File: reminder_rh_pending_cm.html
+Subject: Immediate Attention Required: CM Compliance Form Submission Still Pending
+Usage: Replace {{RH_NAME}}, {{UFC_TABLE}} dynamically before sending.
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>CM Compliance Form Submission Pending</title>
+</head>
+<body>
+
+    <p>Dear {{RH_NAME}},</p>
+
+    <p>
+        Despite the regional compliance submission being marked as complete,
+        it has been observed that the <strong>Quarterly Labour Compliance Reporting Form</strong>
+        for the below UFC(s) under your jurisdiction remains <strong>unsubmitted</strong>.
+    </p>
+
+    <p><strong>Pending UFC Details:</strong></p>
+
+    <table border="1" cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
+        <tr>
+            <th>UFC Name</th>
+            <th>CM Name</th>
+        </tr>
+        {{UFC_TABLE}}
+    </table>
+
+    <p>
+        This is a serious lapse in the compliance process. Kindly ensure that all Chief Managers
+        under your region fulfill their compliance obligations within the stipulated timelines.
+    </p>
+
+    <p>
+        Your cooperation in maintaining timely and complete compliance reporting is critical.
+    </p>
+
+    <p>
+        Regards,<br>
+        <strong>Human Resources</strong>
+    </p>
+
+    <p><em>This is an automated reminder. Please do not reply to this email.</em></p>
+
+</body>
+</html>

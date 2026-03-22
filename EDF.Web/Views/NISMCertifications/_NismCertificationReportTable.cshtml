@@ -1,0 +1,98 @@
+﻿@model IEnumerable<EDF.Web.Models.NISMCertification.NismCertSaveModel>
+
+@{
+    int i = 1;
+}
+
+<div class="table-responsive" id="reportTableBody">
+    <table id="nismCertificationReportTable"
+           class="table table-striped table-bordered w-100">
+        <thead>
+            <tr style="background-color:#193984;color:white">
+                <th>S. No.</th>
+                <th>Employee Code</th>
+                <th>Employee Name</th>
+                <th>Designation</th>
+                <th>Department</th>
+                <th>NISM Type</th>
+                <th>Reimbursement Type</th>
+                <th>Certification Number</th>
+                <th>Valid From</th>
+                <th>Till Date</th>
+                <th>Amount</th>
+                <th>Reimbursement Amount</th>
+                <th>Batch Number</th>
+                <th>Lot Number</th>
+                <th>Certificate Name</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@(i++)</td>
+                        <td>@item.employeecode</td>
+                        <td>@item.employeename</td>
+                        <td>@item.designation</td>
+                        <td>@item.department</td>
+                        <td>@item.nismtype</td>
+                        <td>@item.nismreimbursementtypeName</td>
+                        <td>@item.certificationnumber</td>
+
+                        <td>@item.validfromdate.ToString("dd-MMM-yyyy")</td>
+                        <td>@item.tilldate.ToString("dd-MMM-yyyy")</td>
+
+                        @*<td>@item.certificationamount</td>*@
+                        @*<td>@item.reimbursement_amt</td>*@
+
+                        <td>
+                            @(
+                                  item.certificationamount == null || string.IsNullOrWhiteSpace(item.certificationamount) || item.certificationamount.ToLower() == "undefined" || item.certificationamount.ToLower() == "null"
+                                  ? "NA"
+                                  : item.certificationamount
+                              )
+                        </td>
+
+                        <td>
+                            @(
+                                  item.reimbursement_amt == null || string.IsNullOrWhiteSpace(item.reimbursement_amt) || item.certificationamount.ToLower() == "undefined" || item.reimbursement_amt.ToLower() == "null"
+                                  ? "NA"
+                                  : item.reimbursement_amt
+                              )
+                        </td>
+
+                        <td>@item.bacth_name</td>
+                        <td>@item.lot_name</td>
+
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.certificatepath))
+                            {
+                                <a href="@Url.Content(item.certificatepath)" target="_blank">
+                                    @item.certificateName
+                                </a>
+                            }
+                            else
+                            {
+                                @item.certificateName
+                            }
+                        </td>
+
+                        <td>@item.Status</td>
+
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="14" class="text-center text-muted">
+                        No records found
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

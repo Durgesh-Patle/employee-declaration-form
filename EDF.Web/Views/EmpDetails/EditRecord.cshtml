@@ -1,0 +1,614 @@
+﻿@model ENF.Models.EmpDetails.EmployeeDetailsNC
+
+
+@{
+    ViewBag.Title = "EditRecord";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>EditRecord</h2>
+
+
+<link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+
+
+
+
+
+
+
+
+<style>
+    table.dataTable thead .sorting {
+        background-image: none; /* Hide the background image */
+    }
+
+    .form-select {
+        font-size: 12px;
+    }
+
+    .error {
+        color: red;
+    }
+
+    .multiselect {
+        width: 100% !important;
+        text-align: left;
+    }
+
+    .btn .caret {
+        margin-left: 0;
+        display: none;
+    }
+
+    .btn-group {
+        /* width: 100%;*/ /* Changed from -webkit-fill-available for better browser compatibility */
+        height: 34px;
+        border: 1px solid #d1e0e0;
+        border-radius: 4px;
+    }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 20px;
+    }
+
+    .slider.round:before {
+        border-radius: 50%;
+        background-color: #0070bd;
+        height: 26px;
+        width: 25px;
+        margin-bottom: -5px;
+    }
+
+    .slider.round {
+        border-radius: 34px;
+    }
+
+    .tbl {
+        width: 100%;
+    }
+
+    .multiselect-container {
+        width: 100% !important;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .tbl,
+    th,
+    td {
+        white-space: nowrap;
+        padding: 10px;
+    }
+
+        .tbl th,
+        .tbl td {
+            white-space: nowrap;
+            padding: 10px;
+            border: 1px solid #ddd;
+            width: 194px;
+        }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 22px;
+    }
+
+        /* Hide default HTML checkbox */
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    /* The slider */
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+        border-radius: 34px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+    input:checked + .slider {
+        background-color: #2196F3;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+    /* Rounded sliders */
+    .slider.round {
+        border-radius: 34px;
+    }
+
+        .slider.round:before {
+            border-radius: 50%;
+        }
+
+    .multiselect-container input[type="checkbox"] {
+        pointer-events: all !important;
+    }
+
+
+    #customtableModal .form-group {
+        width: 100%;
+    }
+
+        #customtableModal .form-group .col-md-6, #customFieldModal .form-group .col-md-6 {
+            max-width: 49% !important;
+            display: inline-block !important;
+        }
+
+    #customFieldModal .form-group {
+        width: 100%;
+    }
+
+        #customFieldModal .form-group .col-md-12 {
+            max-width: 100% !important;
+            display: inline-block !important;
+        }
+
+    .btn-group {
+        position: relative !important;
+        display: -ms-inline-flexbox !important;
+        display: inline-flex !important;
+        vertical-align: middle !important;
+    }
+
+    .Editor-editor {
+        height: 215px;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+
+
+
+        <div class="row pt-2 pb-2">
+            <div class="col-md-12">
+                <h4><b> Nomination Category Master</b></h4>
+                <hr>
+            </div>
+        </div>
+        <div class="bg-white p-3">
+            <div class="row">
+
+
+
+                <div class="tab-pane" id="schedule" role="tabpanel" aria-labelledby="schedule-tab">
+                    <div class="col-md-12 mt-2">
+                        <div class="row">
+                            <div class="d-none">
+                                <label class="mt-4"> Employee Code</label>
+                                <input type="text" class="form-control" id="empCode" value="@Model.employeecode">
+                                <span class="error text-danger"></span>
+                            </div>
+
+                            <div class="d-none">
+
+                                <input type="hidden" class="form-control" id="nomination_id" value="@Model.nomination_id">
+                                <span class="error text-danger"></span>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label class="mt-4">Category Name</label>
+                                <input type="text" class="form-control ,category-code" id="encategoryname" value="@Model.nomination_category_name" style="height: 34px;">
+                                <span class="error text-danger"></span>
+                            </div>
+
+                            <div class="form-group col-md-4">
+
+                                <input type="hidden" class="form-control ,category-code" id="encategorycode" value="@Model.nomination_category_code" style="height: 34px;">
+                                <span class="error text-danger"></span>
+                            </div>
+
+                            <div class="form-group col-md-4" id="eneligibleDiv">
+                                <label class="mt-4">Eligible</label>
+                                <br />
+                                @*<select class="eneligible2 form-select w-100" multiple="multiple" name="eligiblefamilymember">
+                                        @if (ViewBag.eligible != null)
+                                        {
+                                            foreach (var relationship in ViewBag.eligible)
+                                            {
+                                                bool isChecked = Model.relationship_codes.Contains(relationship.relationship_code);
+
+                                                <option value="@relationship.relationship_code" @(isChecked ? "selected" : "")>
+                                                    @relationship.relationship_name
+                                                </option>
+                                            }
+                                        }
+                                    </select>*@
+
+                                <select class="eneligible2 form-select w-100" multiple="multiple" name="eligiblefamilymember">
+                                    @if (ViewBag.eligible != null)
+                                    {
+                                        var eligibleList = ViewBag.employeeEligible as string[]; // Ensure it's cast to a string array
+
+                                        foreach (var relationship in ViewBag.eligible)
+                                        {
+                                            // Find the index of the relationship code in the relationship_codes list
+                                            int index = Model.relationship_codes.IndexOf(relationship.relationship_code);
+                                            bool isChecked = (index != -1 && eligibleList[index] == "Y"); // Check if eligibility is 'Y'
+
+                                            <option value="@relationship.relationship_code" @(isChecked ? "selected" : "")>
+                                                @relationship.relationship_name
+                                            </option>
+                                        }
+                                    }
+                                </select>
+
+
+
+                                <input type="hidden" id="isActiveChecked" value="@Model.is_active" />
+
+                            </div>
+
+
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-2">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        <label class="mt-4">Add Disclaimer for Category (For Header)</label>
+
+                        <textarea id="templateDescription_head" class="form-control">@Html.Raw(Model.category_disclaimer_header)</textarea>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                        <label class="mt-4">Add Disclaimer for Category (For Footer)</label>
+
+                        <textarea id="templateDescription_foot" class="form-control">@Html.Raw(Model.category_disclaimer_footer)</textarea>
+
+                    </div>
+
+                </div>
+            </div>
+            @*<button type="button" class="edit-btn btn-primary" onchange="saveChanges()">Edit</button>*@
+            <button type="button" class="edit-btn btn btn-primary">Update</button>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+<!-- jQuery (Always Load First) -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+
+<!-- Bootstrap 3 -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+
+<!-- Bootstrap Multiselect -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-multiselect/0.9.15/css/bootstrap-multiselect.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-multiselect/0.9.15/js/bootstrap-multiselect.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+<script>
+    var lastSelection;
+    var lastrange;
+    $(document).ready(function () {
+
+        $.fn.extend({
+            andSelf: function () {
+                return this.addBack();
+            }
+        });
+        debugger;
+        $("#templateDescription_head").Editor();
+        $("#templateDescription_foot").Editor();
+
+        //------------ create mee------------------------------------------
+          setTimeout(function () {
+        let headerData = `@Html.Raw(Model.category_disclaimer_header)`;
+        let footerData = `@Html.Raw(Model.category_disclaimer_footer)`;
+
+        // Debugging: Check if Data Exists
+        console.log("Header Data:", headerData);
+        console.log("Footer Data:", footerData);
+
+        // Now Set Data in Editor
+        $("#templateDescription_head").parent().find(".Editor-editor").html(headerData);
+        $("#templateDescription_foot").parent().find(".Editor-editor").html(footerData);
+    }, 1500);
+
+        setTimeout(function () {
+            $("#menuBarDiv_templateDescription_head").append('<div class="btn-group"><a href="javascript:void(0)" class="btn btn-default" title="Custom Table" style="cursor: pointer;" onclick="insertCustomTable();">CT</a></div>');
+            $("#menuBarDiv_templateDescription_head").append('<div class="btn-group"><a href="javascript:void(0)" class="btn btn-default" title="Custom Field" style="cursor: pointer;" onclick="insertCustomField();">CF</a></div>');
+        }, 1000);
+        setTimeout(function () {
+            $("#menuBarDiv_templateDescription_foot").append('<div class="btn-group"><a href="javascript:void(0)" class="btn btn-default" title="Custom Table" style="cursor: pointer;" onclick="insertCustomTable();">CT</a></div>');
+            $("#menuBarDiv_templateDescription_foot").append('<div class="btn-group"><a href="javascript:void(0)" class="btn btn-default" title="Custom Field" style="cursor: pointer;" onclick="insertCustomField();">CF</a></div>');
+        }, 1000);
+
+           $('#btn_submit').click(function () {
+               debugger
+               var error = false;
+               $(".error").html("");
+
+               let empcode = $("#empCode").val();
+               //let cat_disclaimer = $("#cat_disclaimer").val();
+               let category_disclaimer_header = $("#templateDescription_head").parent().find(".Editor-editor").html();
+               let category_disclaimer_footer = $("#templateDescription_foot").parent().find(".Editor-editor").html();
+
+               let categoryname = $("#encategoryname").val();
+               if (categoryname === "") {
+                   $('#encategoryname').parent().find("span.error").html("Required*");
+                   error = true;
+               }
+
+               let eligble = $("#eneligible").val();
+               if (eligble === "" || eligble.length === 0) {
+                   $('#eneligibleDiv').find("span.error").html("Please select at least one member.*");
+                   error = true;
+               }
+
+               if (error) {
+                   return;
+               }
+
+               var obj = {
+                   'employeecode': empcode,
+                   'Eligble': eligble,
+                   'nomination_category_name': categoryname,
+                   'category_disclaimer_header': category_disclaimer_header,
+                   'category_disclaimer_footer': category_disclaimer_footer
+               };
+               console.log(obj);
+
+               $("#btn_submit").find("img").show();
+               $("#btn_submit").attr("disabled", true);
+
+               $.ajax({
+                   url: '@Url.Action("CreateRecord", "EmpDetails")',
+                   type: "POST",
+                   //data: obj,
+                   data: JSON.stringify(obj),
+                   contentType: "application/json; charset=utf-8",
+                   dataType: "json",
+                   success: function (data) {
+                       if (data.status === true) {
+                           toastr.success(data.message);
+                           setTimeout(function () {
+                               window.location.reload();
+                           }, 6000);
+                       } else {
+
+                           toastr.error(data.message);
+                           //window.location.reload();
+                       }
+                       $("#btn_submit").find("img").hide();
+                       $("#btn_submit").attr("disabled", false);
+                   },
+                   error: function (err) {
+                       console.error(err.message);
+                       $("#btn_submit").find("img").hide();
+                       $("#btn_submit").attr("disabled", false);
+
+                   },
+               });
+           });
+           toastr.options = {
+               closeButton: true,
+               progressBar: true,
+               positionClass: 'toast-top-right',
+               timeOut: 5000,
+        };
+
+
+
+
+
+
+
+    });
+
+</script>
+
+@*//dropdown for------------*@
+
+<script>
+    $(document).ready(function () {
+        // Reload Bootstrap Multiselect if missing
+        if ($.fn.multiselect === undefined) {
+            // console.error("Bootstrap Multiselect was lost. Reloading...");
+
+            $.getScript("https://cdnjs.cloudflare.com/ajax/libs/bootstrap-multiselect/0.9.15/js/bootstrap-multiselect.min.js", function () {
+                //  console.log("Bootstrap Multiselect reloaded.");
+                $('.eneligible2').multiselect({
+                    enableFiltering: true, // Corrected from 'search'
+                    includeSelectAllOption: true, // Corrected from 'selectAll'
+                    selectAllText: 'Select All',
+                    allSelectedText: 'All Selected',
+                    buttonWidth: '100%',
+                    maxHeight: 200,
+                    numberDisplayed: 2
+                });
+            });
+        } else {
+            //  console.log("Bootstrap Multiselect is available.");
+            $('.eneligible2').multiselect({
+                enableFiltering: true, // Corrected from 'search'
+                includeSelectAllOption: true, // Corrected from 'selectAll'
+                selectAllText: 'Select All',
+                allSelectedText: 'All Selected',
+                buttonWidth: '100%',
+                maxHeight: 200,
+                numberDisplayed: 2
+            });
+        }
+        // update for------------me create by abhay
+
+
+        $(".edit-btn").click(function () {
+            debugger
+            //  Fetching values from the form
+
+            var employeecode = $("#empCode").val();
+            var categoryName = $("#encategoryname").val();
+            var categoryCode = $("#encategorycode").val();
+            var nominationId = $("#nomination_id").val();
+            var selectedValues = $(".eneligible2").val() || [];
+            //var disclaimerHeader = $("#templateDescription_head").val();
+            //var disclaimerFooter = $("#templateDescription_foot").val();
+            let disclaimerHeader = $("#templateDescription_head").parent().find(".Editor-editor").html();
+            let disclaimerFooter = $("#templateDescription_foot").parent().find(".Editor-editor").html();
+
+            var isActiveChecked = $("#isActiveChecked").val();
+
+
+            //  Finding Unselected Values
+            var allOptions = $(".eneligible2 option").map(function () { return $(this).val(); }).get();
+            var unselectedValues = allOptions.filter(function (val) { return !selectedValues.includes(val); });
+
+            //  Fetch Relationship Names
+            var relationshipNames = $(".eneligible2 option:selected").map(function () {
+                return $(this).text().trim();
+            }).get(); //  FIX: Fetch Relationship Names
+
+            console.log("Sending Data:", JSON.stringify(data));
+
+            //  Creating data object for AJAX
+            var data = [{
+                 employeecode: employeecode,
+                NominationID: nominationId,
+                NominationCategoryCode: categoryCode,
+                nomination_category_name: categoryName,
+                SelectedValues: selectedValues,
+                UnselectedValues: unselectedValues,
+                RelationshipNames: relationshipNames,
+                category_disclaimer_header: disclaimerHeader,
+                category_disclaimer_footer: disclaimerFooter,
+                //IsActive: "Y"
+                 IsActive: isActiveChecked
+            }];
+
+            // ✅ AJAX Call for Updating Data
+            $.ajax({
+                url: "/EmpDetails/UpdateGetById",
+                type: "POST",
+                data: JSON.stringify(data),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    if (response.status) {
+                        alert("Update Successful!");
+                        window.location.href = response.redirectUrl;
+                        //location.reload();
+                    } else {
+                        alert("Update Failed: " + response.message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log("AJAX Error:", error);
+                    alert("Something went wrong. Please try again.");
+                }
+            });
+        });
+
+
+
+    });
+</script>
+
+
+
+@*<script>
+
+        $(document).ready(function () {
+            $(".edit-btn").click(function () {
+                debugger
+                //  Fetching values from the form
+
+                var employeeCode = $("#empCode").val();
+                var categoryName = $("#encategoryname").val();
+                var categoryCode = $("#encategoryname").attr("data-category-code");
+                var nominationId = $("#nomination_id").val();
+                var selectedValues = $(".eneligible2").val() || [];
+                var disclaimerHeader = $("#templateDescription_head").val();
+                var disclaimerFooter = $("#templateDescription_foot").val();
+
+                //  Finding Unselected Values
+                var allOptions = $(".eneligible2 option").map(function () { return $(this).val(); }).get();
+                var unselectedValues = allOptions.filter(function (val) { return !selectedValues.includes(val); });
+
+                //  Fetch Relationship Names
+                var relationshipNames = $(".eneligible2 option:selected").map(function () {
+                    return $(this).text().trim();
+                }).get(); //  FIX: Fetch Relationship Names
+
+                //  Creating data object for AJAX
+                var data = [{
+                    employeecode: employeeCode,
+                    NominationID: nominationId,
+                    NominationCategoryCode: categoryCode,
+                    nomination_category_name: categoryName,
+                    SelectedValues: selectedValues,
+                    UnselectedValues: unselectedValues,
+                    RelationshipNames: relationshipNames,
+                    category_disclaimer_header: disclaimerHeader,
+                    category_disclaimer_footer: disclaimerFooter,
+                    IsActive: "Y"
+                }];
+
+                // ✅ AJAX Call for Updating Data
+                $.ajax({
+                    url: "/EmpDetails/UpdateGetById",
+                    type: "POST",
+                    data: JSON.stringify(data),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+                        if (response.status) {
+                            alert("Update Successful!");
+                            location.reload();
+                        } else {
+                            alert("Update Failed: " + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log("AJAX Error:", error);
+                        alert("Something went wrong. Please try again.");
+                    }
+                });
+            });
+        });
+
+
+
+    </script>*@
+

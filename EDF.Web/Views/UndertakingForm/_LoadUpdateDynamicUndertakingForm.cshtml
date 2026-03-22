@@ -1,0 +1,217 @@
+﻿@model EDF.Web.Models.ExitDeclaration.ExitDeclarationFormVM
+@using Newtonsoft.Json.Linq;
+
+@{
+    var jsonModules = (IEnumerable<dynamic>)ViewBag.FormData;
+    //var employee = Model.employee_details;
+}
+
+<!-- Nav tabs -->
+<ul class="nav nav-tabs" id="myTab">
+    @foreach (var module in Model.Modules)
+    {
+        var isActive = module == Model.Modules.First();
+        <li class="@(isActive ? "active" : "")">
+            <a href="#module-@module.module_id" data-toggle="tab">@module.module_name</a>
+        </li>
+    }
+</ul>
+
+<!-- Tab content -->
+<div class="tab-content mt-4" id="myTabContent">
+    @foreach (var module in Model.Modules)
+    {
+        var isActive = module == Model.Modules.First();
+        var moduleSavedData = jsonModules.FirstOrDefault(m => m.module_id == module.module_id);
+
+        <div class="tab-pane @(isActive ? "in active" : "")" id="module-@module.module_id">
+            <div class="row">
+                @foreach (var field in module.Fields)
+                {
+                    var savedValue = string.Empty;
+
+                    if (moduleSavedData?.form_data != null && moduleSavedData.form_data is JObject)
+                    {
+                        JObject formDataObj = (JObject)moduleSavedData.form_data;
+
+                        JToken value;
+                        if (formDataObj.TryGetValue(field.FieldName, out value))
+                        {
+                            savedValue = value.ToString();
+                        }
+                    }
+
+                    if (field.FieldTypeName == "heading")
+                    {
+                        <div class="col-md-12 mt-3">
+                            <h4>@field.FieldName</h4>
+                            <hr />
+                        </div>
+                    }
+                    else if (field.FieldTypeName == "readonlytable" &&
+                             module.module_name == "APPLICATION FOR INCLUSION IN THE GROUP MEDICLAIM (FAMILY FLOATER) POLICY")
+                    {
+                        <div class="col-md-12 mt-4">
+                            <h4>@field.FieldName</h4>
+                            <hr />
+                            @if (Model.NominationDetails != null)
+                            {
+                                <table class="table table-bordered" data-fieldid="@field.FieldId"
+                                       data-fieldname="@field.FieldName"
+                                       data-fieldtype="readonlytable"
+                                       data-sort-order="@field.sort_order"
+                                       data-ismandatory="@field.IsMandatory">
+                                    <thead>
+                                        <tr>
+                                            <th>Name of Dependent</th>
+                                            <th>DOB</th>
+                                            <th>Sex</th>
+                                            <th>Relation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var dep in Model.NominationDetails)
+                                        {
+                                            <tr>
+                                                <td>@dep.DependentName</td>
+                                                <td>@dep.Date_of_birth</td>
+                                                <td>@dep.Gender</td>
+                                                <td>@dep.Relation</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                                <p class="text-danger"><i>NOTE: For any corrections, please update details in Nomination Master.</i></p>
+                            }
+                            else
+                            {
+                                <p class="text-danger">No dependent details available in Nomination Module.</p>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="form-group col-md-11">
+                            @if (field.FieldTypeName != "checkbox" && field.FieldTypeName != "radio")
+                            {
+                                <label>@field.FieldName</label>
+                            }
+
+                            @{
+                                var commonAttrs = new
+                                {
+                                    data_fieldid = field.FieldId,
+                                    data_fieldname = field.FieldName,
+                                    data_fieldtype = field.FieldTypeName,
+                                    data_sort_order = field.sort_order,
+                                    data_ismandatory = field.IsMandatory
+                                };
+                            }
+
+                            @* Text / readonlytext / email / date *@
+                            @if (field.FieldTypeName == "text" || field.FieldTypeName == "readonlytext" || field.FieldTypeName == "email" || field.FieldTypeName == "date")
+                            {
+                                var isReadonly = field.FieldTypeName == "readonlytext";
+                                var inputType = field.FieldTypeName == "date" ? "date" : (field.FieldTypeName == "email" ? "email" : "text");
+                                <input type="@inputType" class="form-control" name="@field.FieldName"
+                                       value="@savedValue"
+                                       @(isReadonly ? "readonly" : "")
+                                       @Html.Raw(string.Join(" ", commonAttrs.GetType().GetProperties().Select(p => $"{p.Name.Replace('_', '-')}='{p.GetValue(commonAttrs)}'"))) />
+                            }
+                            @* Radio Buttons *@
+                            else if (field.FieldTypeName == "radio")
+                            {
+                                foreach (var opt in field.Options)
+                                {
+                                    <div class="radio">
+                                        <label>
+                                            <input type="radio" name="@field.FieldName"
+                                                   value="@opt.OptionId"
+                                                   @(savedValue == opt.OptionId.ToString() ? "checked" : "")
+                                                   @Html.Raw(string.Join(" ", commonAttrs.GetType().GetProperties().Select(p => $"{p.Name.Replace('_', '-')}='{p.GetValue(commonAttrs)}'"))) />
+                                            @opt.OptionName
+                                        </label>
+                                    </div>
+                                }
+                            }
+                            @* Checkboxes *@
+                            else if (field.FieldTypeName == "checkbox")
+                            {
+                                foreach (var opt in field.Options)
+                                {
+                                    <div class="checkbox">
+                                        <label>
+                                            <input type="checkbox" name="@field.FieldName"
+                                                   value="@opt.OptionId"
+                                                   @(savedValue?.Split(',').Contains(opt.OptionId.ToString()) == true ? "checked" : "")
+                                                   @Html.Raw(string.Join(" ", commonAttrs.GetType().GetProperties().Select(p => $"{p.Name.Replace('_', '-')}='{p.GetValue(commonAttrs)}'"))) />
+                                            @opt.OptionName
+                                        </label>
+                                    </div>
+                                }
+                            }
+                            @* Dropdown with subfields *@
+                            else if (field.FieldTypeName == "Select (Dropdown)")
+                            {
+                                <select class="form-control dynamic-dropdown" name="@field.FieldName"
+                                        data-fieldid="@field.FieldId"
+                                        data-fieldname="@field.FieldName"
+                                        data-fieldtype="@field.FieldTypeName"
+                                        data-sort-order="@field.sort_order"
+                                        data-ismandatory="@field.IsMandatory"
+                                        @Html.Raw(string.Join(" ", commonAttrs.GetType().GetProperties().Select(p => $"{p.Name.Replace('_', '-')}='{p.GetValue(commonAttrs)}'")))>
+                                    <option value="">Select</option>
+                                    @foreach (var opt in field.Options)
+                                    {
+                                        <option value="@opt.OptionId" @(savedValue == opt.OptionId.ToString() ? "selected" : "")>@opt.OptionName</option>
+                                    }
+                                </select>
+
+                                foreach (var opt in field.Options)
+                                {
+                                    <div class="subfields" data-parent="@field.FieldId" data-option="@opt.OptionId"
+                                         style="display:@(savedValue == opt.OptionId.ToString() ? "block" : "none");">
+                                        @foreach (var sf in opt.SubFields)
+                                        {
+                                            var subValue = string.Empty;
+
+                                            if (moduleSavedData?.form_data != null && moduleSavedData.form_data is JObject)
+                                            {
+                                                JObject formDataObj = (JObject)moduleSavedData.form_data;
+                                                JToken value;
+                                                if (formDataObj.TryGetValue(sf.SubFieldName, out value))
+                                                {
+                                                    subValue = value.ToString();
+                                                }
+                                            }
+                                            <label>@sf.SubFieldName</label>
+                                            <input type="text" name="@sf.SubFieldName" class="form-control"
+                                                   value="@subValue"
+                                                   data-subfieldid="@sf.SubFieldId"
+                                                   data-subfieldtype="@sf.SubFieldType"
+                                                   data-subfieldtypeid="@sf.SubFieldTypeId"
+                                                   data-ismandatory="@sf.IsMandatory" />
+                                        }
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    $(document).on("change", ".dynamic-dropdown", function () {
+        var fieldId = $(this).data("fieldid");
+        var selectedOption = $(this).val();
+
+        $(".subfields[data-parent='" + fieldId + "']").hide();
+
+        if (selectedOption) {
+            $(".subfields[data-parent='" + fieldId + "'][data-option='" + selectedOption + "']").show();
+        }
+    });
+</script>

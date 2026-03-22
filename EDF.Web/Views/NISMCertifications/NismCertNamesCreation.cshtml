@@ -1,0 +1,202 @@
+﻿@{
+    ViewBag.Title = "NismCertNamesCreation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .mdb-multiselect {
+        width: 100% !important;
+        max-width: 250px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 3px 5px;
+        margin-left: 0;
+        background-color: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .btn-group > .multiselect {
+        width: 100% !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        padding: 6px 10px;
+        font-size: 14px;
+        color: #333;
+        background-color: #fff;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+    }
+
+    .btn-group .dropdown-menu {
+        max-height: 250px;
+        overflow-y: auto;
+        width: 100% !important;
+        border-radius: 4px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        padding: 5px 0;
+    }
+
+        .btn-group .dropdown-menu li a {
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .btn-group .dropdown-menu li.active a {
+            background-color: #007bff;
+            color: #fff;
+        }
+
+        .btn-group .dropdown-menu li a:hover {
+            background-color: #f1f1f1;
+            color: #333;
+        }
+
+    /*        .btn-group .dropdown-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .btn-group .dropdown-menu::-webkit-scrollbar-thumb {
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 3px;
+        }*/
+
+    .multiselect-container.dropdown-menu {
+/*        max-height: 145px;*/
+        max-height: 180px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        width: 100% !important;
+        border-radius: 4px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        padding: 5px 0;
+        position: absolute !important;
+        z-index: 1050;
+    }
+
+        .multiselect-container.dropdown-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .multiselect-container.dropdown-menu::-webkit-scrollbar-thumb {
+            background-color: rgba(0,0,0,0.3);
+            border-radius: 3px;
+        }
+</style>
+
+<div class="mt-4">
+    <div class="card">
+        <div class="card-body">
+            <h4 class="card-title">NISM Certification Names Creation</h4>
+            <hr>
+
+            <form id="nismForm">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="cert_name" class="form-label">Certification Name</label>
+                        <input type="text" class="form-control" id="cert_name" name="cert_name"
+                               placeholder="Enter Certification Name" required>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label for="department">Department Name</label>
+                        <select class="form-control  mdb-multiselect" multiple id="department">
+                            @foreach (var dept in ViewBag.Departments)
+                            {
+                                if (dept.DepartmentName != "NA")
+                                {
+                                    <option value="@dept.DepartmentId">@dept.DepartmentName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+
+                </div>
+
+                <br /><br /><br /><br /><br /><br />
+
+                <div class="col-md-3 d-flex">
+                    <button type="button" class="btn btn-primary me-2" id="btnSubmit">Submit</button>
+                    <button type="reset" class="btn btn-danger" id="btnCancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap Multiselect JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-multiselect@1.1.0/dist/js/bootstrap-multiselect.min.js"></script>
+
+
+<script>
+    $(document).ready(function () {
+
+        // Initialize Multiselect
+        $('#department').multiselect({
+            includeSelectAllOption: true,
+            enableFiltering: true,
+            buttonWidth: '100%',
+            nonSelectedText: 'Select Department'
+        });
+
+        // Submit button click
+        $("#btnSubmit").click(function () {
+            var cert_name = $("#cert_name").val().trim();
+           
+            var selectedDepartments = $("#department").val() ? $("#department").val().join(",") : "";
+            var selectedDeptNames = $("#department option:selected").map(function () {
+                return $(this).text();
+            }).get().join(",");
+
+
+            if (cert_name === "") {
+                alert("Please enter Certification Name");
+                return;
+            }
+
+            if (selectedDepartments === "") {
+                alert("Please select at least one Department");
+                return;
+            }
+
+
+            $.ajax({
+                url: '@Url.Action("SaveNismCertName", "NISMCertifications")',
+                type: "POST",
+                // data: { certification_name: cert_name },
+                data: {
+                    certification_name: cert_name,
+                    department_ids: selectedDepartments,
+                    department_names: selectedDeptNames
+                },
+                dataType: "json",
+                success: function (response) {
+                    if (response.Status) {
+                        alert(response.Message);
+                        window.location.href = '@Url.Action("NISMCertificationNamesList", "NISMCertifications")';
+                    } else {
+                        alert(response.Message || "Failed to save certification.");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error(xhr, status, error);
+                    alert("Something went wrong while saving the certification!");
+                }
+            });
+        });
+
+        // Cancel button click
+        $("#btnCancel").click(function () {
+            //if (confirm("Are you sure you want to cancel?")) {
+                window.location.href = '@Url.Action("NISMCertificationNamesList", "NISMCertifications")';
+            //}
+        });
+    });
+</script>

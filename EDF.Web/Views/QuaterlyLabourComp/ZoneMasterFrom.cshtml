@@ -1,0 +1,85 @@
+﻿
+@{
+    ViewBag.Title = "ZoneMasterFrom";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mt-4">
+    <div class="card" style="width:994px">
+        <div class="card-body">
+            <h5 class="card-title">Quaterly Labour Compliance Zone Creation</h5>
+            <hr>
+
+            <form id="zoneForm">
+                @*<div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="zone_code" class="form-label">Zone Code</label>
+                            <input type="text" class="form-control" id="zone_code" name="zone_code"
+                                   placeholder="Enter Zone Name" required>
+                        </div>
+                    </div>*@
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="zone_name" class="form-label">Zone Name</label>
+                        <input type="text" class="form-control" id="zone_name" name="zone_name"
+                               placeholder="Enter Zone Name" required>
+                    </div>
+                </div>
+
+                <div class="d-flex">
+                    <button type="button" class="btn btn-primary me-2" id="btnSubmit">Submit</button>
+                    <button type="reset" class="btn btn-danger" id="btnCancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // Submit button click
+        $("#btnSubmit").click(function () {
+        var zone_name = $("#zone_name").val().trim();
+        console.log(zone_name, "zone_name");
+
+        if (zone_name === "") {
+            alert("Please enter zone Name");
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("SaveZoneName", "QuaterlyLabourComp")',
+            type: "POST",
+            data: { zone_name: zone_name },
+            dataType: "json",
+            success: function (response) {
+                if (response.Status) {
+                    alert(response.Message);
+                    window.location.href = '@Url.Action("Index", "QuaterlyLabourComp")';
+                } else {
+                    alert(response.Message || "Failed to save zone.");
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error(xhr, status, error);
+                alert("Something went wrong while saving the zone!");
+            }
+        });
+        });
+
+
+
+
+        // Cancel button click
+        $("#btnCancel").click(function () {
+            if (confirm("Are you sure you want to cancel?")) {
+                window.location.href = '@Url.Action("Index", "QuaterlyLabourComp")';
+            }
+        });
+    });
+</script>
+
+

@@ -1,0 +1,4 @@
+25-Nov-25 11:58:21	loginid :2941
+25-Nov-25 11:58:27	loginid :34320
+25-Nov-25 12:29:36	error :42703: column "nism_id" does not exist
+25-Nov-25 12:31:20	error :42703: column "nism_id" does not exist

@@ -1,0 +1,422 @@
+@model EDF.Web.Models.ExitDeclaration.ExitDeclarationFormVM
+@{
+    Layout = null;
+    var employee = ViewBag.EmployeeDetails;
+
+    bool isDemise = employee.is_demise_case ?? false;
+
+    var separationTypes = new Dictionary<int, string>();
+    if (ViewBag.seprationType != null)
+    {
+        foreach (var item in ViewBag.seprationType)
+        {
+            separationTypes[Convert.ToInt32(item.dropdown_key)] = Convert.ToString(item.dropdown_name);
+        }
+    }
+
+    int sepId = 0;
+    try { sepId = Convert.ToInt32(employee.sepration_type); } catch { }
+    //string sepName = separationTypes.ContainsKey(sepId) ? separationTypes[sepId] : "";
+
+    string sepName = isDemise ? "Demise-Retirement" : (separationTypes.ContainsKey(sepId) ? separationTypes[sepId] : "");
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Undertaking Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            line-height: 1.6;
+            color: #222;
+            font-size: 13px;
+        }
+
+        h2 {
+            text-align: center;
+            text-transform: uppercase;
+            border-bottom: 2px solid #444;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            margin: 10px 0 15px 0;
+            border-bottom: 1px solid #bbb;
+            padding-bottom: 5px;
+            font-size: 16px;
+            color: #333;
+            background-color: #e8f0fe;
+            padding: 6px 10px;
+            border-radius: 4px;
+        }
+
+        /* Field-level heading (type=heading from form builder) */
+        .field-heading {
+            font-size: 14px;
+            font-weight: bold;
+            color: #1a1a2e;
+            margin: 14px 0 6px 0;
+            padding-bottom: 4px;
+            border-bottom: 2px solid #0d6efd;
+        }
+
+        .section {
+            border: 1px solid #aaa;
+            padding: 16px;
+            margin-bottom: 22px;
+            border-radius: 6px;
+            background: #fdfdfd;
+        }
+
+        table.details {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+            table.details th,
+            table.details td {
+                border: 1px solid #ccc;
+                padding: 7px 12px;
+                text-align: left;
+            }
+
+            table.details th {
+                background: #f2f2f2;
+                font-weight: bold;
+                width: 35%;
+            }
+
+            table.details td {
+                background: #fff;
+            }
+
+        table.readonly {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0;
+            font-size: 13px;
+        }
+
+            table.readonly th,
+            table.readonly td {
+                border: 1px solid #aaa;
+                padding: 6px 10px;
+                text-align: left;
+            }
+
+            table.readonly th {
+                background: #f4f4f4;
+                font-weight: bold;
+            }
+
+        .field {
+            margin: 6px 0;
+        }
+
+            .field .label {
+                font-weight: bold;
+            }
+
+        .sub-field {
+            margin: 4px 0 4px 20px;
+            padding-left: 10px;
+            border-left: 3px solid #b0c4de;
+        }
+
+            .sub-field .label {
+                font-weight: bold;
+            }
+
+        .checkbox-group,
+        .radio-group {
+            margin: 4px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="col-md-12 mt-3">
+        <div style="border:1px solid black; padding:8px; margin-bottom:15px;">
+            <table width="100%">
+                <tr>
+                    <td style="width:45%;">
+                        <img />
+                    </td>
+                    <td style="text-align:center;">
+                        <h4 style="margin:0;">Undertaking Form</h4>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        @* ===== EMPLOYEE DETAILS ===== *@
+        <div class="section">
+            <h3>Employee Details</h3>
+            <table class="details">
+                <tr>
+                    <th>Employee Code</th>
+                    <td>@employee.employeecode</td>
+                </tr>
+                <tr>
+                    <th>Employee Name</th>
+                    <td>@employee.employeename</td>
+                </tr>
+                <tr>
+                    <th>Designation</th>
+                    <td>@employee.designation</td>
+                </tr>
+                <tr>
+                    <th>Department</th>
+                    <td>@employee.department</td>
+                </tr>
+                <tr>
+                    <th>Last Place of Posting</th>
+                    <td>@employee.last_place_of_posting</td>
+                </tr>
+                <tr>
+                    <th>Date of Appointment</th>
+                    <td>
+                        @{
+                            string doaStr = "";
+                            try { doaStr = Convert.ToDateTime(employee.date_of_appointment.ToString()).ToString("dd-MM-yyyy"); } catch { }
+                        }
+                        @doaStr
+                    </td>
+                </tr>
+                <tr>
+                    <th>Mobile Number</th>
+                    <td>@employee.contact_number</td>
+                </tr>
+                <tr>
+                    <th>Alternate Contact</th>
+                    <td>@employee.alternate_contact_number</td>
+                </tr>
+                <tr>
+                    <th>Personal Email</th>
+                    <td>@employee.personalemailaddress</td>
+                </tr>
+                <tr>
+                    <th>Permanent Address</th>
+                    <td>@employee.permanent_address</td>
+                </tr>
+                <tr>
+                    <th>Current Address</th>
+                    <td>@employee.current_address</td>
+                </tr>
+                <tr>
+                    <th>Date of Relieving</th>
+                    <td>@employee.date_of_relieving</td>
+                </tr>
+                <tr>
+                    <th>Total Period of Service</th>
+                    <td>@employee.total_period_of_service</td>
+                </tr>
+                <tr>
+                    <th>Separation Type</th>
+                    <td>@sepName</td>
+                </tr>
+            </table>
+        </div>
+
+        @* ===== MODULE WISE DETAILS ===== *@
+        @foreach (var module in Model.Modules)
+        {
+            <div class="section">
+                <h3>@module.module_name</h3>
+
+                @foreach (var field in module.Fields)
+                {
+                    string fType = field.FieldTypeName ?? "";
+                    string fName = field.FieldName ?? "";
+                    string fValue = field.FieldValue ?? "";
+
+                    @* ?? HEADING ?? *@
+                    if (fType == "heading")
+                    {
+                        <div class="field-heading">@fName</div>
+                    }
+
+                    @* ?? READONLY TABLE ?? *@
+                    else if (fType == "readonlytable")
+                    {
+                        <div class="field">
+                            <span class="label">@fName :</span>
+                            @{
+                                List<Dictionary<string, object>> dependents = null;
+                                try
+                                {
+                                    if (!string.IsNullOrEmpty(fValue) && fValue != "[]")
+                                    {
+                                        dependents = Newtonsoft.Json.JsonConvert
+                                            .DeserializeObject<List<Dictionary<string, object>>>(fValue);
+                                    }
+                                }
+                                catch { }
+                            }
+                            @if (dependents != null && dependents.Count > 0)
+                            {
+                                <table class="readonly" border="1" style="border-collapse:collapse; width:100%;">
+                                    <thead>
+                                        <tr>
+                                            @foreach (var header in dependents[0].Keys)
+                                            {
+                                                <th style="text-align:left; padding:5px;">@header</th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var row in dependents)
+                                        {
+                                            <tr>
+                                                @foreach (var cell in row.Values)
+                                                {
+                                                    <td style="text-align:left; padding:5px;">@cell</td>
+                                                }
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <span>No records found.</span>
+                            }
+                        </div>
+                    }
+
+                    @* ?? CHECKBOX ?? *@
+                    else if (fType == "checkbox")
+                    {
+                        bool chkVal = !string.IsNullOrEmpty(fValue) &&
+                                      fValue.Equals("True", StringComparison.OrdinalIgnoreCase);
+                        <div class="checkbox-group">
+                            <input type="checkbox" @(chkVal ? "checked" : "") disabled />
+                            <label>@fName</label>
+                        </div>
+                    }
+
+                    @* ?? RADIO ?? *@
+                    else if (fType == "radio")
+                    {
+                        <div class="radio-group">
+                            <label><strong>@fName :</strong></label>
+                            @if (field.Options != null)
+                            {
+                                foreach (var ropt in field.Options)
+                                {
+                                    <input type="radio"
+                                           name="radio_@field.FieldId"
+                                           value="@ropt.OptionValue"
+                                           @(ropt.OptionValue == fValue ? "checked" : "")
+                                           disabled />
+                                    <span style="margin-right:10px;">@ropt.OptionName</span>
+                                }
+                            }
+                        </div>
+                    }
+
+                    @* ?? PASSWORD (masked) ?? *@
+                    else if (fType == "password")
+                    {
+                        string masked = new string('*', fValue?.Length ?? 0);
+                        <div class="field">
+                            <span class="label">@fName :</span>
+                            <span class="value">@masked</span>
+                        </div>
+                    }
+
+                    @* ?? SELECT DROPDOWN + SUBFIELDS ?? *@
+                    else if (fType == "Select (Dropdown)")
+                    {
+                        string displayValue = fValue;
+
+                        if (field.Options != null)
+                        {
+                            var selOpt = field.Options.FirstOrDefault(o => o.OptionId.ToString() == fValue);
+
+                            if (selOpt != null)
+                            {
+                                displayValue = selOpt.OptionName ?? fValue;
+
+                                <div class="field">
+                                    <span class="label">@fName :</span>
+                                    <span class="value">@displayValue</span>
+                                </div>
+
+                                if (selOpt.SubFields != null)
+                                {
+                                    foreach (var sub in selOpt.SubFields)
+                                    {
+                                        string sfType = sub.SubFieldType ?? "";
+                                        string sfName = sub.SubFieldName ?? "";
+                                        string sfValue = sub.SubFieldValue ?? "";
+
+                                        if (sfType == "heading")
+                                        {
+                                            <div class="field-heading" style="margin-left:20px; font-size:13px;">@sfName</div>
+                                        }
+                                        else if (sfType == "checkbox")
+                                        {
+                                            bool sfChk = sfValue.Equals("True", StringComparison.OrdinalIgnoreCase);
+                                            <div class="sub-field">
+                                                <input type="checkbox" @(sfChk ? "checked" : "") disabled />
+                                                <label>@sfName</label>
+                                            </div>
+                                        }
+                                        else if (sfType == "radio")
+                                        {
+                                            <div class="sub-field">
+                                                <span class="label">@sfName :</span>
+                                                <input type="radio" value="on" @(sfValue == "on" ? "checked" : "") disabled /> Yes
+                                                <input type="radio" value="off" @(sfValue != "on" ? "checked" : "") disabled style="margin-left:8px;" /> No
+                                            </div>
+                                        }
+                                        else if (sfType == "password")
+                                        {
+                                            string sfMasked = new string('*', sfValue?.Length ?? 0);
+                                            <div class="sub-field">
+                                                <span class="label">@sfName :</span>
+                                                <span class="value">@sfMasked</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="sub-field">
+                                                <span class="label">@sfName :</span>
+                                                <span class="value">@sfValue</span>
+                                            </div>
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                <div class="field">
+                                    <span class="label">@fName :</span>
+                                    <span class="value">@displayValue</span>
+                                </div>
+                            }
+                        }
+                    }
+
+                    @* ?? TEXT / NUMBER / DATE / EMAIL / readonlytext / DEFAULT ?? *@
+                    else
+                    {
+                        <div class="field">
+                            <span class="label">@fName :</span>
+                            <span class="value">@fValue</span>
+                        </div>
+                    }
+                }
+            </div>
+        }
+
+    </div>
+</body>
+</html>

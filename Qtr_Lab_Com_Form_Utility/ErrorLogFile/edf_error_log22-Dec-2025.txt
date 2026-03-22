@@ -1,0 +1,89 @@
+22-Dec-25 10:13:50	loginid :0159
+22-Dec-25 10:14:02	loginid :35127
+22-Dec-25 10:41:07	loginid :0159
+22-Dec-25 10:41:09	loginid :35127
+22-Dec-25 10:47:35	loginid :0159
+22-Dec-25 10:47:50	error :The operation has timed out.
+22-Dec-25 10:47:50	loginid :0
+22-Dec-25 10:48:04	loginid :0159
+22-Dec-25 10:48:05	loginid :35127
+22-Dec-25 10:50:20	loginid :0159
+22-Dec-25 10:50:22	loginid :35127
+22-Dec-25 10:56:43	loginid :0159
+22-Dec-25 10:56:45	loginid :35127
+22-Dec-25 11:17:36	loginid :0159
+22-Dec-25 11:17:38	loginid :35127
+22-Dec-25 11:26:23	loginid :0159
+22-Dec-25 11:26:25	loginid :35127
+22-Dec-25 11:38:25	error :The operation has timed out.
+22-Dec-25 11:43:54	loginid :0159
+22-Dec-25 11:43:56	loginid :35127
+22-Dec-25 11:46:13	error :Exception while reading from stream
+22-Dec-25 11:48:02	loginid :2941
+22-Dec-25 11:48:02	loginid :34320
+22-Dec-25 11:50:29	loginid :0159
+22-Dec-25 11:50:29	loginid :35127
+22-Dec-25 11:51:14	loginid :0159
+22-Dec-25 11:51:15	loginid :35127
+22-Dec-25 11:51:19	loginid :2941
+22-Dec-25 11:51:20	loginid :34320
+22-Dec-25 11:58:28	loginid :0903
+22-Dec-25 11:58:28	loginid :33548
+22-Dec-25 11:58:59	loginid :4854
+22-Dec-25 11:58:59	loginid :36389
+22-Dec-25 12:01:08	loginid :2941
+22-Dec-25 12:01:08	loginid :34320
+22-Dec-25 12:08:48	loginid :4854
+22-Dec-25 12:08:48	loginid :36389
+22-Dec-25 12:10:06	loginid :0159
+22-Dec-25 12:10:06	loginid :35127
+22-Dec-25 12:11:19	loginid :2941
+22-Dec-25 12:11:20	loginid :34320
+22-Dec-25 12:11:50	loginid :0159
+22-Dec-25 12:11:51	loginid :35127
+22-Dec-25 12:13:19	loginid :4119
+22-Dec-25 12:13:19	loginid :34732
+22-Dec-25 12:17:30	error :Field not found in row: nismreimbursementtype
+22-Dec-25 12:20:37	error :Field not found in row: nismreimbursementtype
+22-Dec-25 12:21:05	error :Field not found in row: nismreimbursementtype
+22-Dec-25 12:40:31	loginid :2941
+22-Dec-25 12:40:33	loginid :34320
+22-Dec-25 12:51:34	loginid :2941
+22-Dec-25 12:51:35	loginid :34320
+22-Dec-25 12:51:46	loginid :0159
+22-Dec-25 12:51:46	loginid :35127
+22-Dec-25 12:54:23	error :The operation has timed out.
+22-Dec-25 14:12:50	loginid :0159
+22-Dec-25 14:12:52	loginid :35127
+22-Dec-25 14:26:14	loginid :2941
+22-Dec-25 14:26:14	loginid :34320
+22-Dec-25 14:48:07	error :Field not found in row: nismreimbursementtype
+22-Dec-25 14:52:03	error :Field not found in row: nismreimbursementtype
+22-Dec-25 14:54:29	error :Field not found in row: nismreimbursementtype
+22-Dec-25 14:55:48	error :42703: column "nism_id" does not exist
+22-Dec-25 14:57:09	loginid :0159
+22-Dec-25 14:57:09	loginid :35127
+22-Dec-25 15:01:32	error :The operation has timed out.
+22-Dec-25 15:01:47	error :The operation has timed out.
+22-Dec-25 15:06:00	loginid :2941
+22-Dec-25 15:06:00	loginid :34320
+22-Dec-25 15:13:22	loginid :0159
+22-Dec-25 15:13:23	loginid :35127
+22-Dec-25 15:17:14	loginid :2941
+22-Dec-25 15:17:14	loginid :34320
+22-Dec-25 15:22:30	loginid :2941
+22-Dec-25 15:22:30	loginid :34320
+22-Dec-25 15:22:40	loginid :0159
+22-Dec-25 15:22:41	loginid :35127
+22-Dec-25 15:23:47	loginid :2941
+22-Dec-25 15:23:47	loginid :34320
+22-Dec-25 15:24:17	loginid :0159
+22-Dec-25 15:24:17	loginid :35127
+22-Dec-25 15:27:09	loginid :2941
+22-Dec-25 15:27:09	loginid :34320
+22-Dec-25 15:35:22	loginid :2941
+22-Dec-25 15:35:24	loginid :34320
+22-Dec-25 15:40:10	error :42703: column "nism_id" does not exist
+22-Dec-25 15:43:37	error :The operation has timed out.
+22-Dec-25 15:57:45	loginid :0159
+22-Dec-25 15:57:46	loginid :35127

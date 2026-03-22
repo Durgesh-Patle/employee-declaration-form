@@ -1,0 +1,70 @@
+19-Dec-25 11:10:28	loginid :2941
+19-Dec-25 11:10:43	error :The operation has timed out.
+19-Dec-25 11:10:43	loginid :0
+19-Dec-25 11:11:24	loginid :2941
+19-Dec-25 11:11:34	loginid :34320
+19-Dec-25 11:17:00	loginid :2947
+19-Dec-25 11:17:00	loginid :34321
+19-Dec-25 11:17:18	error :The operation has timed out.
+19-Dec-25 11:18:31	loginid :2941
+19-Dec-25 11:18:31	loginid :34320
+19-Dec-25 11:19:47	loginid :4297
+19-Dec-25 11:19:47	loginid :34984
+19-Dec-25 11:20:01	loginid :2941
+19-Dec-25 11:20:01	loginid :34320
+19-Dec-25 11:21:06	loginid :4297
+19-Dec-25 11:21:06	loginid :34984
+19-Dec-25 12:27:54	loginid :2941
+19-Dec-25 12:27:56	loginid :34320
+19-Dec-25 12:29:35	loginid :0838
+19-Dec-25 12:29:36	loginid :33536
+19-Dec-25 12:29:55	loginid :2941
+19-Dec-25 12:29:55	loginid :34320
+19-Dec-25 12:30:31	loginid :0838
+19-Dec-25 12:30:31	loginid :33536
+19-Dec-25 12:41:23	error :The operation has timed out.
+19-Dec-25 13:10:48	error :The operation has timed out.
+19-Dec-25 14:10:10	loginid :2941
+19-Dec-25 14:10:13	loginid :34320
+19-Dec-25 14:10:32	loginid :0159
+19-Dec-25 14:10:32	loginid :35127
+19-Dec-25 14:19:10	error :The operation has timed out.
+19-Dec-25 14:37:49	loginid :2941
+19-Dec-25 14:37:51	loginid :34320
+19-Dec-25 14:40:42	loginid :0159
+19-Dec-25 14:40:44	loginid :35127
+19-Dec-25 14:42:44	loginid :2941
+19-Dec-25 14:42:44	loginid :34320
+19-Dec-25 14:54:44	loginid :0159
+19-Dec-25 14:54:46	loginid :35127
+19-Dec-25 14:55:20	loginid :2941
+19-Dec-25 14:55:20	loginid :34320
+19-Dec-25 14:55:46	error :42703: column "nism_id" does not exist
+19-Dec-25 14:58:55	loginid :0159
+19-Dec-25 14:58:55	loginid :35127
+19-Dec-25 15:06:56	error :The operation has timed out.
+19-Dec-25 15:10:33	loginid :2941
+19-Dec-25 15:10:33	loginid :34320
+19-Dec-25 15:15:47	loginid :0159
+19-Dec-25 15:15:47	loginid :35127
+19-Dec-25 15:16:00	loginid :2941
+19-Dec-25 15:16:00	loginid :34320
+19-Dec-25 15:19:14	error :42703: column "nism_id" does not exist
+19-Dec-25 15:20:06	error :42703: column "nism_id" does not exist
+19-Dec-25 15:20:08	error :42703: column "nism_id" does not exist
+19-Dec-25 15:27:54	loginid :2941
+19-Dec-25 15:27:56	loginid :34320
+19-Dec-25 15:32:51	loginid :0159
+19-Dec-25 15:32:51	loginid :35127
+19-Dec-25 15:33:08	loginid :2941
+19-Dec-25 15:33:08	loginid :34320
+19-Dec-25 15:42:09	loginid :2941
+19-Dec-25 15:42:11	loginid :34320
+19-Dec-25 16:23:30	loginid :2941
+19-Dec-25 16:23:32	loginid :34320
+19-Dec-25 16:57:34	loginid :2941
+19-Dec-25 16:57:36	loginid :34320
+19-Dec-25 17:26:07	loginid :2941
+19-Dec-25 17:26:09	loginid :34320
+19-Dec-25 17:26:16	error :Field not found in row: nismreimbursementtype_id
+19-Dec-25 17:27:40	error :Field not found in row: nismreimbursementtype_id

@@ -1,0 +1,91 @@
+14-Jan-26 10:48:23	loginid :2941
+14-Jan-26 10:48:30	loginid :34320
+14-Jan-26 11:35:43	loginid :2784
+14-Jan-26 11:35:45	error :Sequence contains no elements
+14-Jan-26 11:35:45	loginid :0
+14-Jan-26 11:35:54	loginid :2941
+14-Jan-26 11:35:54	loginid :34320
+14-Jan-26 11:43:35	Processing field | FieldName=Below line items will be confirmed by employee through checkbox, FieldTypeId=12
+14-Jan-26 11:43:35	Processing field | FieldName=I confirm and certify that I am not in possession of any official document/data etc. (in either hard copy or soft copy) at any place including my residence., FieldTypeId=4
+14-Jan-26 11:43:35	Processing field | FieldName=I also undertake that I will not reveal or divulge or put to use any confidential/sensitive information pertaining to UTI Mutual Fund., FieldTypeId=4
+14-Jan-26 11:43:35	Processing field | FieldName=I hereby authorize the company to recover and adjust/remit the amount if dues payable by me to the company/ UTI AMC Employee's Co-operative Credit Society Ltd/ Reserve Bank Co-operative Credit Society, from/against the PF dues and any other dues payable by the company to me., FieldTypeId=4
+14-Jan-26 11:43:35	Processing field | FieldName=I will make myself available for any enquiry or any other similar process in case a need arises for it in future. I have updated my contact details in Zing HR., FieldTypeId=4
+14-Jan-26 11:43:35	Processing field | FieldName=I hereby declare that the information provided by me is true, complete, and accurate to the best of my knowledge and belief., FieldTypeId=4
+14-Jan-26 11:43:36	Processing field | FieldName=I have resigned from the services of the company and would get relieved w.e.f. close of office hours on, FieldTypeId=12
+14-Jan-26 11:43:36	Processing field | FieldName=ENTER DATE OF RELIEVING, FieldTypeId=3
+14-Jan-26 11:43:36	Processing field | FieldName=I give my undertaking as under:, FieldTypeId=12
+14-Jan-26 11:43:36	Processing field | FieldName=Gratuity:, FieldTypeId=12
+14-Jan-26 11:43:36	Processing field | FieldName=I request that the amount of Gratuity payable to me may please be credited to my bank a/c directly., FieldTypeId=4
+14-Jan-26 11:43:36	Processing field | FieldName=Provident Fund (PF):, FieldTypeId=12
+14-Jan-26 11:43:36	Processing field | FieldName=I request that the amount of the Provident Fund balance payable to me may please be credited to my bank a/c directly., FieldTypeId=4
+14-Jan-26 11:43:36	Processing field | FieldName=All Other Dues:, FieldTypeId=12
+14-Jan-26 11:43:36	Processing field | FieldName=I also undertake to clear all outstanding dues payable to UTI AMC immediately and in any case before my date of relieving by direct credit to UTI AMC., FieldTypeId=4
+14-Jan-26 11:51:01	loginid :4119
+14-Jan-26 11:51:02	loginid :34732
+14-Jan-26 11:52:36	loginid :4664
+14-Jan-26 11:52:36	loginid :36198
+14-Jan-26 11:54:38	loginid :4418
+14-Jan-26 11:54:38	loginid :35106
+14-Jan-26 12:00:03	loginid :4637
+14-Jan-26 12:00:09	loginid :36167
+14-Jan-26 12:04:42	loginid :2941
+14-Jan-26 12:04:42	loginid :34320
+14-Jan-26 12:05:47	loginid :4637
+14-Jan-26 12:05:47	loginid :36167
+14-Jan-26 12:08:42	loginid :4620
+14-Jan-26 12:08:42	loginid :36151
+14-Jan-26 12:11:09	loginid :4620 
+14-Jan-26 12:11:10	error :Sequence contains no elements
+14-Jan-26 12:11:10	loginid :0
+14-Jan-26 12:11:16	loginid :4620
+14-Jan-26 12:11:16	loginid :36151
+14-Jan-26 12:12:37	loginid :2941
+14-Jan-26 12:12:37	loginid :34320
+14-Jan-26 12:13:57	error :Exception while reading from stream
+14-Jan-26 12:14:32	loginid :4620
+14-Jan-26 12:14:32	loginid :36151
+14-Jan-26 12:15:18	loginid :0159
+14-Jan-26 12:15:18	loginid :35127
+14-Jan-26 12:16:55	loginid :2941
+14-Jan-26 12:16:55	loginid :34320
+14-Jan-26 12:17:34	loginid :0159
+14-Jan-26 12:17:35	loginid :35127
+14-Jan-26 12:18:57	loginid :2941
+14-Jan-26 12:18:57	loginid :34320
+14-Jan-26 12:22:47	error :21000: more than one row returned by a subquery used as an expression
+14-Jan-26 12:47:57	loginid :2941
+14-Jan-26 12:48:03	loginid :34320
+14-Jan-26 12:58:50	loginid :4056
+14-Jan-26 12:58:50	loginid :34768
+14-Jan-26 14:10:32	loginid :3478
+14-Jan-26 14:10:34	loginid :34416
+14-Jan-26 14:10:44	loginid :2941
+14-Jan-26 14:10:44	loginid :34320
+14-Jan-26 14:27:47	loginid :2941
+14-Jan-26 14:27:49	loginid :34320
+14-Jan-26 14:33:27	loginid :3478
+14-Jan-26 14:33:27	loginid :34416
+14-Jan-26 14:37:40	loginid :4921
+14-Jan-26 14:37:40	loginid :36456
+14-Jan-26 14:38:27	loginid :3478
+14-Jan-26 14:38:27	loginid :34416
+14-Jan-26 14:39:57	loginid :4921
+14-Jan-26 14:39:57	loginid :36456
+14-Jan-26 14:43:18	loginid :5152
+14-Jan-26 14:43:18	loginid :36699
+14-Jan-26 14:44:15	loginid :4921
+14-Jan-26 14:44:15	loginid :36456
+14-Jan-26 14:44:45	loginid :3478
+14-Jan-26 14:44:45	loginid :34416
+14-Jan-26 14:45:28	loginid :4921
+14-Jan-26 14:45:28	loginid :36456
+14-Jan-26 14:48:19	loginid :5152
+14-Jan-26 14:48:19	loginid :36699
+14-Jan-26 14:49:40	loginid :2941
+14-Jan-26 14:49:40	loginid :34320
+14-Jan-26 15:00:05	loginid :4637
+14-Jan-26 15:00:05	loginid :36167
+14-Jan-26 15:02:42	loginid :2941
+14-Jan-26 15:02:42	loginid :34320
+14-Jan-26 16:38:23	loginid :3478
+14-Jan-26 16:38:25	loginid :34416

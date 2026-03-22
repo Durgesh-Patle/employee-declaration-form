@@ -1,0 +1,222 @@
+﻿
+@{
+    ViewBag.Title = "AssignLocation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<!-- Datatable script -->
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.0/xlsx.full.min.js"></script>
+
+<style>
+    .dropdown-menu > .active > a, .dropdown-menu > .active > a:focus, .dropdown-menu > .active > a:hover {
+        background-color: #0d6efd;
+    }
+
+    .bootstrap-select > .dropdown-toggle {
+        border: 1px solid #ccc;
+    }
+
+    .bootstrap-select .dropdown-toggle .filter-option-inner-inner {
+        color: #555;
+    }
+
+    .bootstrap-select > .dropdown-toggle.bs-placeholder, .bootstrap-select > .dropdown-toggle.bs-placeholder:active, .bootstrap-select > .dropdown-toggle.bs-placeholder:focus, .bootstrap-select > .dropdown-toggle.bs-placeholder:hover {
+        background-color: white;
+    }
+</style>
+
+
+<div class="mt-2">
+    <div class="card">
+        <div class="card-body">
+            <h4 class="card-title mb-3">Assign Location</h4>
+            <hr />
+
+            <form id="frmLocationAssignment" method="post">
+                <div class="row mb-3">
+
+                    <div class="col-md-4">
+                        <label for="empCode">Employee</label>
+
+                        <select class="selectpicker form-control" data-live-search="true" id="empCode">
+                            <option value="">Select</option>
+                            @foreach (var item in ViewBag.Emplst)
+                            {
+                                <option value="@item.employeecode">@item.employeename, @item.employeecode</option>
+                            }
+                        </select>
+                    </div>
+
+
+                    <div class="col-md-4">
+                        <label for="assignmentLevel" class="form-label">Assignment Level</label>
+                        <select id="assignmentLevel" name="assignmentLevel" class="form-control" required>
+                            <option value="">-- Select Level --</option>
+                            <option value="ZONE">Zone</option>
+                            <option value="REGION">Region</option>
+                            <option value="UFC">UFC</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="levelId" class="form-label">Select Location</label>
+                        <select id="levelId" name="levelId" class="form-control" required>
+                            <option value="">-- Select --</option>
+                            <!-- Dynamically populate based on Level -->
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="roleType" class="form-label">Role Type</label>
+                        <select id="roleType" name="roleType" class="form-control" required>
+                            <option value="">-- Select Role --</option>
+                        </select>
+                    </div>
+
+                    @*<div class="col-md-4">
+                            <label for="roleType" class="form-label">Role Type</label>
+                            <select id="roleType" name="roleType" class="form-control" required>
+                                <option value="">-- Select Role --</option>
+                                <option value="CM">Cluster Manager</option>
+                                <option value="ZH">ZONAL HEAD</option>
+                                <option value="RH">REGIONAL HEAD</option>
+                            </select>
+                        </div>*@
+
+                    @*<option value="SPOC">SPOC</option>
+                        <option value="ALT_SPOC">Alternate SPOC</option>*@
+
+                    <div class="col-md-4">
+                        <label for="effectiveFrom" class="form-label">Effective From</label>
+                        <input type="date" id="effectiveFrom" name="effectiveFrom" class="form-control" required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="effectiveTo" class="form-label">Effective To</label>
+                        <input type="date" id="effectiveTo" name="effectiveTo" class="form-control" />
+                    </div>
+
+                </div>
+
+
+                <br /><br /><br /><br /><br />
+                <div class="row mb-3 mt-4">
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" class="btn btn-primary w-100 me-2" id="btnSave">Submit Assignment</button>
+                        <button type="reset" class="btn btn-danger w-100" id="btnCancel">Cancel</button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+
+
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker();
+
+
+         $('#assignmentLevel').change(function () {
+              var level = $(this).val();
+              $('#levelId').empty().append('<option value="">Loading...</option>');
+
+              if (level !== "") {
+                  $.ajax({
+                      url: '@Url.Action("GetLocations", "QuaterlyLabourComp")',
+                      type: 'GET',
+                      data: { level: level },
+                      success: function (data) {
+                          //console.log(data);
+                          $('#levelId').empty().append('<option value="">-- Select --</option>');
+                          $.each(data, function (i, item) {
+                              $('#levelId').append('<option value="' + item.code + '">' + item.name + '</option>');
+                          });
+                      },
+                      error: function () {
+                          $('#levelId').empty().append('<option value="">Error loading locations</option>');
+                      }
+                  });
+              } else {
+                  $('#levelId').empty().append('<option value="">-- Select --</option>');
+              }
+         });
+
+        $('#assignmentLevel').change(function () {
+            var selectedLevel = $(this).val();
+            var roleDropdown = $('#roleType');
+
+            roleDropdown.empty();
+
+            roleDropdown.append('<option value="">-- Select Role --</option>');
+
+            if (selectedLevel === "ZONE") {
+                roleDropdown.append('<option value="ZH">ZONAL HEAD</option>');
+            }
+            else if (selectedLevel === "REGION") {
+                roleDropdown.append('<option value="RH">REGIONAL HEAD</option>');
+            }
+            else if (selectedLevel === "UFC") {
+                roleDropdown.append('<option value="CM">Cluster Manager</option>');
+            }
+        });
+
+
+        // AJAX form submit
+          $('#btnSave').click(function () {
+            // Prepare form data
+                var formData = {
+                    employeecode: $('#empCode').val(),
+                    assignment_level: $('#assignmentLevel').val(),
+                    level_code: $('#levelId').val(),
+                    role_type: $('#roleType').val(),
+                    effective_from: $('#effectiveFrom').val(),
+                    effective_to: $('#effectiveTo').val()
+                };
+
+                // Basic client-side validation
+                if (!formData.employeecode || !formData.assignment_level || !formData.level_code || !formData.role_type || !formData.effective_from) {
+                    alert('Please fill all required fields.');
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("SubmitLocationAssignment", "QuaterlyLabourComp")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(formData),
+                    success: function (response) {
+                        console.log(response);
+                        if (response.Status) {
+                            alert(response.Message); // Success message
+                            window.location.href = '/QuaterlyLabourComp/LocationAssignmentList';
+                        } else {
+                            alert(response.Message || 'Failed to submit.');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        var errMsg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Error submitting form';
+                        alert(errMsg);
+                    }
+                });
+          });
+
+             // Cancel button click
+   $("#btnCancel").click(function () {
+       if (confirm("Are you sure you want to cancel?")) {
+           window.location.href = '@Url.Action("LocationAssignmentList", "QuaterlyLabourComp")';
+       }
+   });
+
+
+    });
+
+</script>

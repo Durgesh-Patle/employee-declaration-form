@@ -1,0 +1,208 @@
+﻿@model IEnumerable<EDF.Web.Models.NISMCertification.NismCertSaveModel>
+@{
+    ViewBag.Title = "NISM Certification Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .filter-section {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+    }
+
+    .filter-group label {
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h4>NISM Certification Reports</h4>
+        </div>
+
+        <!-- 🔍 FILTER SECTION -->
+        <div class="card-body filter-section">
+            <div class="row">
+                <div class="col-md-3">
+                    <label>NISM Certification Name</label>
+                    <select id="nismTypeFilter" class="form-select">
+                        <option value="">Select Certification</option>
+                        @foreach (var cert in ViewBag.NISMCertNames)
+                        {
+                            <option value="@cert.cert_name">@cert.cert_name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label>NISM Certification Type</label>
+                    <select id="nismreimbursementtype" class="form-select">
+                        <option value="">Select Certification Type</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label>From Date</label>
+                    <input type="date" id="fromDate" class="form-control" />
+                </div>
+
+                <div class="col-md-3">
+                    <label>To Date</label>
+                    <input type="date" id="toDate" class="form-control" />
+                </div>
+            </div>
+
+            <div class="row mt-2">
+                <div class="col-md-3">
+                    <label>Payment Status</label>
+                    <select id="paymentStatusFilter" class="form-control">
+                        <option value="">Select Payment Status</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Un-Paid">Un-Paid</option>
+                    </select>
+                </div>
+
+                <div class="col-md-9 d-flex align-items-end">
+                    <button class="btn btn-primary me-2" id="searchBtn">Search</button>
+                    <button class="btn btn-secondary me-2" id="clearBtn">Clear</button>
+                    <button class="btn btn-success" onclick="exportExcel()">Export To Excel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLE SECTION -->
+        <div class="card-body" id="reportTableBody">
+            @Html.Partial("_NismCertificationReportTable", Model)
+        </div>
+    </div>
+</div>
+
+<!-- REQUIRED SCRIPTS -->
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- DataTables core -->
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+<!-- DataTables Buttons -->
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+
+<!-- Excel button -->
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+
+<!-- Required for Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script>
+    var table;
+
+    //  INIT DATATABLE
+    function initDataTable() {
+
+        if ($.fn.DataTable.isDataTable("#nismCertificationReportTable")) {
+            $("#nismCertificationReportTable").DataTable().destroy();
+        }
+
+        table = $("#nismCertificationReportTable").DataTable({
+            searching: true,
+            scrollX: true,
+            responsive: true,
+            pageLength: 10,
+            order: [[0, "asc"]],
+            dom: 'Bfrtip',
+            buttons: [
+                {
+                    extend: 'excelHtml5',
+                    title: 'NISM Certification Report',
+                    className: 'd-none', // hide internal button
+                    exportOptions: {
+                        columns: ':visible'
+                    }
+                }
+            ]
+        });
+    }
+
+    $(document).ready(function () {
+        initDataTable();
+    });
+
+    // 🔍 SEARCH
+    $("#searchBtn").click(function () {
+
+        $.ajax({
+            url: '@Url.Action("GetFilteredNismReport", "NISMCertifications")',
+            type: 'GET',
+            data: {
+                nismType: $("#nismTypeFilter").val(),
+                reimType: $("#nismreimbursementtype").val(),
+                fromDate: $("#fromDate").val(),
+                toDate: $("#toDate").val(),
+                paymentStatus: $("#paymentStatusFilter").val()
+            },
+            success: function (html) {
+                $("#reportTableBody").html(html);
+                initDataTable();
+            },
+            error: function () {
+                alert("Error loading report");
+            }
+        });
+    });
+
+    //  CLEAR
+    $("#clearBtn").click(function () {
+        location.reload();
+    });
+
+    //  LOAD REIMBURSEMENT TYPES
+    $("#nismTypeFilter").change(function () {
+
+        var nismType = $(this).val();
+        var $ddl = $("#nismreimbursementtype");
+
+        $ddl.empty().append('<option value="">Select Certification Type</option>');
+
+        if (!nismType) return;
+
+        $.ajax({
+            url: '@Url.Action("GetReimbursementTypes", "NISMCertifications")',
+            type: 'GET',
+            data: { nismType: nismType },
+            success: function (res) {
+                if (res.success) {
+                    $.each(res.data, function (i, item) {
+                        $ddl.append(`<option value="${item.cert_name}">
+                            ${item.cert_name}
+                        </option>`);
+                    });
+                }
+            }
+        });
+    });
+
+    //  EXPORT TO EXCEL
+    function exportExcel() {
+
+    var params = {
+        nismType: $("#nismTypeFilter").val(),
+        reimType: $("#nismreimbursementtype").val(),
+        fromDate: $("#fromDate").val(),
+        toDate: $("#toDate").val(),
+        paymentStatus: $("#paymentStatusFilter").val()
+    };
+
+    // Build query string
+    var query = $.param(params);
+
+    // Redirect to download
+    window.location.href =
+        '@Url.Action("ExportNismCertificationReportExcel", "NISMCertifications")'
+        + '?' + query;
+}
+
+</script>

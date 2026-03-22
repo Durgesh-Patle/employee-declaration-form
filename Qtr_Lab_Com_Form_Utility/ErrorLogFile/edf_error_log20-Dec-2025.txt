@@ -1,0 +1,36 @@
+20-Dec-25 10:28:12	loginid :0159
+20-Dec-25 10:28:26	loginid :35127
+20-Dec-25 10:29:02	loginid :2941
+20-Dec-25 10:29:02	loginid :34320
+20-Dec-25 10:29:14	error :Field not found in row: nismreimbursementtype_id
+20-Dec-25 10:33:16	error :Field not found in row: nismreimbursementtype_id
+20-Dec-25 10:33:47	error :Field not found in row: nismreimbursementtype_name
+20-Dec-25 10:34:44	error :Field not found in row: nismreimbursementtype_name
+20-Dec-25 10:44:00	error :Field not found in row: nismreimbursementtype_name
+20-Dec-25 10:49:21	loginid :2941
+20-Dec-25 10:49:36	error :The operation has timed out.
+20-Dec-25 10:49:36	loginid :0
+20-Dec-25 10:49:45	loginid :2941
+20-Dec-25 10:49:47	loginid :34320
+20-Dec-25 11:02:15	error :42883: function edf_fn_get_all_nism_cert_reports(text, text, timestamp without time zone, unknown, text, unknown) does not exist
+20-Dec-25 11:03:36	error :Field not found in row: nismreimbursementtype
+20-Dec-25 11:04:54	error :Field not found in row: nismreimbursementtype
+20-Dec-25 11:11:01	error :Field not found in row: bacth_name
+20-Dec-25 11:12:44	error :Field not found in row: bacth_name
+20-Dec-25 11:15:00	loginid :2941
+20-Dec-25 11:15:02	loginid :34320
+20-Dec-25 11:29:47	error :Field not found in row: bacth_name
+20-Dec-25 11:29:50	error :Field not found in row: bacth_name
+20-Dec-25 11:30:36	error :Field not found in row: bacth_name
+20-Dec-25 12:00:28	error :The operation has timed out.
+20-Dec-25 12:15:52	loginid :2941
+20-Dec-25 12:15:53	loginid :34320
+20-Dec-25 12:22:12	error :42883: function edf_fn_get_all_nism_cert_reports(text, text, timestamp without time zone, timestamp without time zone, text, unknown) does not exist
+20-Dec-25 12:28:15	loginid :2941
+20-Dec-25 12:28:17	loginid :34320
+20-Dec-25 12:32:44	loginid :2941
+20-Dec-25 12:32:46	loginid :34320
+20-Dec-25 12:47:22	loginid :0159
+20-Dec-25 12:47:22	loginid :35127
+20-Dec-25 12:47:56	error :The operation has timed out.
+20-Dec-25 12:48:11	error :The operation has timed out.

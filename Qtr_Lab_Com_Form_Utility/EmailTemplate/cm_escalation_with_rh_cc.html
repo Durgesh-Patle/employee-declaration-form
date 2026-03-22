@@ -1,0 +1,57 @@
+﻿<!--
+File: reminder_cm_with_rh.html
+Subject: Immediate Action Required: Labour Compliance Form Submission Pending
+Usage: Replace {{CM_NAME}}, {{QUARTER}}, {{FORM_LINK}} dynamically before sending.
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Labour Compliance Reminder</title>
+</head>
+<body>
+
+    <p>Dear {{CM_NAME}},</p>
+
+    <p>
+        This is to formally notify you that the <strong>Quarterly Labour Compliance Reporting Form</strong>
+        for the period <strong>{{QUARTER}}</strong> remains unsubmitted for your UFC(s).
+    </p>
+
+    <p>
+        As per the compliance mandate, please ensure timely and accurate submission of this form.
+        This delay is causing a bottleneck in the regional compliance reporting process.
+    </p>
+
+    <p>You are hereby instructed to:</p>
+
+    <ul>
+        <li>Log in to the portal.</li>
+        <li>Select the relevant quarter from the date picker & fill the form.</li>
+    </ul>
+
+    <p><strong>Please note:</strong></p>
+
+    <ul>
+        <li>If your previous submission was rejected, the form will be auto-filled with earlier data for correction and resubmission.</li>
+        <li>Continued non-compliance will be escalated to higher authorities.</li>
+    </ul>
+
+    <p>
+        Your immediate attention to this matter is expected and appreciated.
+    </p>
+
+    <p>
+        <a href="{{FORM_LINK}}" target="_blank">Click here to open the Compliance Form</a>
+    </p>
+
+    <p>
+        Regards,<br>
+        <strong>Human Resources</strong>
+    </p>
+
+    <p><em>This is an automated reminder. Please do not reply to this email.</em></p>
+
+</body>
+</html>

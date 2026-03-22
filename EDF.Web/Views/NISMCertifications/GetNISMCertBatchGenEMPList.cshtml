@@ -1,0 +1,197 @@
+﻿@model IEnumerable<EDF.Web.Models.NISMCertification.NismCertSaveModel>
+
+@{
+    ViewBag.Title = "GetNISMCertBatchGenEMPList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    table td {
+        white-space: nowrap;
+    }
+
+    table tr {
+        white-space: nowrap;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">NISM Certification SAP File Creation</h4>
+                </div>
+
+                <!-- Dropdown -->
+                @*<div class="col-md-4 mb-5 mt-5 ml-3">
+                        <select id="actionDropdown" class="custom-select" onchange="saveAction()">
+                            <option value="">Select Action</option>
+                            <option value="1">Generate Lot</option>
+                        </select>
+                    </div>*@
+
+                <div class="col-md-4 mb-5 mt-5 ml-4">
+                    <button type="button" class="btn btn-primary" onclick="saveAction()">Generate Sap File</button>
+                </div>
+
+
+                <div class="card-body">
+                    <div class="table-responsive w-100">
+                        <table id="nismCertificationTable" class="table table-hover table-bordered w-100">
+                            <thead>
+                                <tr style="background-color:#193984;color:white">
+                                    <th><input type="checkbox" id="checkAll" onclick="toggleAll(this)"></th>
+                                    <th>S. No.</th>
+                                    <th>Employee Code</th>
+                                    <th>Employee Name</th>
+                                    <th>Designation</th>
+                                    <th>Department</th>
+                                    <th>NISM Type</th>
+                                    <th>Certification Number</th>
+                                    @*<th>Issue Date</th>*@
+                                    <th>Valid From</th>
+                                    <th>Till Date</th>
+                                    <th>Reimbursement Type</th>
+                                    <th>Amount</th>
+                                    <th>Reimbursement Amount</th>
+                                    <th>Batch Number</th>
+                                    <th>Lot Number</th>
+                                    <th>Certificate Name</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int i = 1;
+                                }
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <input type="checkbox" name="rowCheckbox" value="@item.Id">
+                                        </td>
+                                        <td>@(i++)</td>
+                                        @*<td>
+                                                <a href="@Url.Action("AppRejNISMCertForm", "NISMCertifications", new { id = item.Id, empcd = item.employeecode })">
+                                                    @item.employeecode
+                                                </a>
+                                            </td>*@
+                                        <td>@item.employeecode</td>
+
+                                        <td>@item.employeename</td>
+                                        <td>@item.designation</td>
+                                        <td>@item.department</td>
+                                        <td>@item.nismtype</td>
+                                        <td>@item.certificationnumber</td>
+                                        @*<td>@item.issuedate.ToString("yyyy-MM-dd")</td>*@
+                                        <td>@item.validfromdate.ToString("dd-MMM-yyyy")</td>
+                                        <td>@item.tilldate.ToString("dd-MMM-yyyy")</td>
+                                        <td>@item.nismreimbursementtypeName</td>
+                                        <td>@item.certificationamount</td>
+                                        <td>@item.reimbursement_amt</td>
+
+                                        <td>@item.bacth_name</td>
+                                        <td>@item.lot_name</td>
+
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.certificatepath))
+                                            {
+                                                <a href="@Url.Content(item.certificatepath)" target="_blank">
+                                                    @item.certificateName
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                @item.certificateName
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+
+<script>
+    $("#nismCertificationTable").DataTable({
+        searching: true,
+        scrollX: true,
+        scrollY: true,
+        info: true,
+        autoWidth: false,
+        responsive: true,
+        aLengthMenu: [
+            [5, 10, 50, 100, -1],
+            [5, 10, 50, 100, "All"]
+        ],
+        iDisplayLength: 10
+    });
+
+    function toggleAll(source) {
+        var checkboxes = document.getElementsByName("rowCheckbox");
+        for (var i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].checked = source.checked;
+        }
+    }
+
+function saveAction() {
+    var checkboxes = document.querySelectorAll('input[name="rowCheckbox"]:checked');
+    var selectedIds = [];
+
+    checkboxes.forEach(function (cb) {
+        selectedIds.push(cb.value);
+    });
+
+    if (selectedIds.length === 0) {
+        alert("Please select at least one record!");
+        return;
+    }
+
+    var selectedIdsString = selectedIds.join(",");
+
+
+    // Ajax call to controller
+    $.ajax({
+        url: '@Url.Action("GenerateSapExcel", "NISMCertifications")',
+        type: 'POST',
+        data: JSON.stringify({ ids: selectedIdsString }),
+        contentType: 'application/json; charset=utf-8',
+        xhrFields: {
+            responseType: 'blob'
+        },
+        success: function (blob, status, xhr) {
+            var link = document.createElement('a');
+            var url = window.URL.createObjectURL(blob);
+            link.href = url;
+
+            var filename = "NISM_SAP_File.xlsx";
+            var disposition = xhr.getResponseHeader('Content-Disposition');
+            if (disposition && disposition.indexOf('filename=') !== -1) {
+                filename = disposition.split('filename=')[1].replace(/"/g, '');
+            }
+
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            //alert("Excel file generated and downloaded successfully!");
+            alert("SAP records generated successfully!");
+            window.reload();
+        },
+        error: function (err) {
+            alert("Error generating Excel file!");
+        }
+    });
+}
+</script>
+
+

@@ -1,0 +1,228 @@
+﻿@model EDF.Web.Models.QuaterlyLabourCompliance.LocationAssignmentModel
+
+@{
+    ViewBag.Title = "EditLocationAssignment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Datatable script -->
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.0/xlsx.full.min.js"></script>
+
+<style>
+    .dropdown-menu > .active > a, .dropdown-menu > .active > a:focus, .dropdown-menu > .active > a:hover {
+        background-color: #0d6efd;
+    }
+
+    .bootstrap-select > .dropdown-toggle {
+        border: 1px solid #ccc;
+    }
+
+    .bootstrap-select .dropdown-toggle .filter-option-inner-inner {
+        color: #555;
+    }
+
+    .bootstrap-select > .dropdown-toggle.bs-placeholder, .bootstrap-select > .dropdown-toggle.bs-placeholder:active, .bootstrap-select > .dropdown-toggle.bs-placeholder:focus, .bootstrap-select > .dropdown-toggle.bs-placeholder:hover {
+        background-color: white;
+    }
+</style>
+
+
+<div class="mt-2">
+    <div class="card">
+        <div class="card-body">
+            <h4 class="card-title mb-3">Edit Location Assignment</h4>
+            <hr />
+
+            <form id="frmEditLocationAssignment" method="post">
+                <input type="hidden" id="assignmentId" name="assignmentId" value="@Model.id" />
+
+                <div class="row mb-3">
+                    <!-- Employee Dropdown -->
+                    <div class="col-md-4">
+                        <label for="empCode">Employee</label>
+                        <select class="selectpicker form-control" data-live-search="true" id="empCode" name="empCode" required>
+                            <option value="">Select</option>
+                            @foreach (var item in ViewBag.Emplst)
+                            {
+                                <option value="@item.employeecode" @(item.employeecode == Model.employeecode ? "selected" : "")>
+                                    @item.employeename, @item.employeecode
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Assignment Level -->
+                    <div class="col-md-4">
+                        <label for="assignmentLevel" class="form-label">Assignment Level</label>
+                        <select id="assignmentLevel" name="assignmentLevel" class="form-control" required>
+                            <option value="">-- Select Level --</option>
+                            <option value="ZONE" @(Model.assignment_level == "ZONE" ? "selected" : "")>Zone</option>
+                            <option value="REGION" @(Model.assignment_level == "REGION" ? "selected" : "")>Region</option>
+                            <option value="UFC" @(Model.assignment_level == "UFC" ? "selected" : "")>UFC</option>
+                        </select>
+                    </div>
+
+                    <!-- Level Code -->
+                    <div class="col-md-4">
+                        <label for="levelId" class="form-label">Select Location</label>
+                        <select id="levelId" name="levelId" class="form-control" required>
+                            <option value="@Model.level_code">@Model.level_code</option>
+                            <!-- Will be dynamically reloaded if user changes Level -->
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="roleType" class="form-label">Role Type</label>
+                        <select id="roleType" name="roleType" class="form-control" required>
+                            <option value="">-- Select Role --</option>
+                        </select>
+                    </div>
+
+                    <!-- Role Type -->
+                    @*<div class="col-md-4">
+                            <label for="roleType" class="form-label">Role Type</label>
+                            <select id="roleType" name="roleType" class="form-control" required>
+                                <option value="">-- Select Role --</option>
+                                <option value="CM" @(Model.role_type == "CM" ? "selected" : "")>Cluster Manager</option>
+                                <option value="ZH" @(Model.role_type == "ZH" ? "selected" : "")>ZONAL HEAD</option>
+                                <option value="RH" @(Model.role_type == "RH" ? "selected" : "")>REGIONAL HEAD</option>
+                            </select>
+                        </div>*@
+
+                    @*<option value="SPOC" @(Model.role_type == "SPOC" ? "selected" : "")>SPOC</option>
+                        <option value="ALT_SPOC" @(Model.role_type == "ALT_SPOC" ? "selected" : "")>Alternate SPOC</option>*@
+
+                    <!-- Effective From -->
+                    <div class="col-md-4">
+                        <label for="effectiveFrom" class="form-label">Effective From</label>
+                        <input type="date" id="effectiveFrom" name="effectiveFrom"
+                               class="form-control"
+                               value="@(Model.effective_from.HasValue ? Model.effective_from.Value.ToString("yyyy-MM-dd") : "")"
+                               required />
+                    </div>
+
+                    <!-- Effective To -->
+                    <div class="col-md-4">
+                        <label for="effectiveTo" class="form-label">Effective To</label>
+                        <input type="date" id="effectiveTo" name="effectiveTo"
+                               class="form-control"
+                               value="@(Model.effective_to.HasValue ? Model.effective_to.Value.ToString("yyyy-MM-dd") : "")" />
+                    </div>
+                </div>
+                <br /><br /><br /><br /><br />
+                <div class="row mb-3 mt-4">
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" class="btn btn-primary w-100 me-2" id="btnUpdate">Update Assignment</button>
+                        <button type="reset" class="btn btn-danger w-100" id="btnCancel">Cancel</button>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        $('.selectpicker').selectpicker();
+
+        // Load dependent locations dynamically based on selected level
+        $('#assignmentLevel').change(function () {
+            var level = $(this).val();
+            if (level) {
+                $.ajax({
+                    url: '/QuaterlyLabourComp/GetLocations',
+                    type: 'GET',
+                    data: { level: level },
+                    success: function (data) {
+                        $('#levelId').empty().append('<option value="">-- Select --</option>');
+                        $.each(data, function (i, item) {
+                            $('#levelId').append('<option value="' + item.code + '">' + item.name + '</option>');
+                        });
+                    }
+                });
+            }
+        });
+
+        function loadRoleTypeOptions(selectedLevel, selectedRole) {
+            var roleDropdown = $('#roleType');
+            roleDropdown.empty();
+            roleDropdown.append('<option value="">-- Select Role --</option>');
+
+            if (selectedLevel === "ZONE") {
+                roleDropdown.append('<option value="ZH">ZONAL HEAD</option>');
+            }
+            else if (selectedLevel === "REGION") {
+                roleDropdown.append('<option value="RH">REGIONAL HEAD</option>');
+            }
+            else if (selectedLevel === "UFC") {
+                roleDropdown.append('<option value="CM">Cluster Manager</option>');
+            }
+
+            // if edit page already has saved role, pre-select it
+            if (selectedRole) {
+                roleDropdown.val(selectedRole);
+            }
+        }
+
+        //  Trigger when assignmentLevel changes (for create/edit both)
+        $('#assignmentLevel').change(function () {
+            var selectedLevel = $(this).val();
+            loadRoleTypeOptions(selectedLevel, null);
+        });
+
+        //  On page load (Edit mode), prefill role dropdown automatically
+        var preSelectedLevel = '@Model.assignment_level';
+        var preSelectedRole = '@Model.role_type';
+
+        if (preSelectedLevel) {
+            loadRoleTypeOptions(preSelectedLevel, preSelectedRole);
+        }
+        // Save/Update assignment
+        $('#btnUpdate').click(function () {
+            var formData = {
+                id: $('#assignmentId').val(),
+                employeecode: $('#empCode').val(),
+                assignment_level: $('#assignmentLevel').val(),
+                level_code: $('#levelId').val(),
+                role_type: $('#roleType').val(),
+                effective_from: $('#effectiveFrom').val(),
+                effective_to: $('#effectiveTo').val()
+            };
+
+            $.ajax({
+                url: '/QuaterlyLabourComp/UpdateLocationAssignment',
+                type: 'POST',
+                data: formData,
+
+                 success: function (response) {
+                   console.log(response);
+                     if (response.Status) {
+                         alert(response.Message);
+                         window.location.href = '/QuaterlyLabourComp/LocationAssignmentList';
+                     } else {
+                         alert("Error: " + response.Message);
+                     }
+                 },
+                error: function () {
+                    alert("Error while updating assignment.");
+                }
+            });
+        });
+
+                    // Cancel button click
+  $("#btnCancel").click(function () {
+      if (confirm("Are you sure you want to cancel?")) {
+          window.location.href = '@Url.Action("LocationAssignmentList", "QuaterlyLabourComp")';
+      }
+  });
+    });
+</script>
+
+

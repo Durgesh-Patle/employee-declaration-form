@@ -1,0 +1,397 @@
+﻿@model EDF.Web.Models.ExitDeclaration.ExitDeclarationFormVM
+
+
+<style>
+    .subfields {
+        margin-left: 20px;
+        margin-top: 10px;
+        margin-bottom: 10px;
+        padding-left: 10px;
+    }
+</style>
+
+<!-- Nav tabs -->
+<ul class="nav nav-tabs" id="myTab">
+    @foreach (var module in Model.Modules)
+    {
+        var isActive = module == Model.Modules.First();
+        <li class="@(isActive ? "active" : "")">
+            <a href="#module-@module.module_id" data-toggle="tab">
+                @module.module_name
+            </a>
+        </li>
+    }
+</ul>
+
+
+<!-- Tab content -->
+
+<div class="tab-content mt-4" id="myTabContent">
+    @foreach (var module in Model.Modules)
+    {
+        var isActive = module == Model.Modules.First();
+        <div class="tab-pane @(isActive ? "active" : "")" id="module-@module.module_id">
+            <div class="row">
+
+                @foreach (var field in module.Fields)
+                {
+                    if (field.FieldTypeName == "heading")
+                    {
+                        <div class="col-md-12 mt-3">
+                            <h4>@field.FieldName</h4>
+                            <hr />
+                        </div>
+                    }
+
+                    else if (field.FieldTypeName == "readonlytable" &&
+                       module.module_name == "APPLICATION FOR INCLUSION IN THE GROUP MEDICLAIM (FAMILY FLOATER) POLICY")
+                    {
+                        <div class="col-md-12 mt-4">
+                            <h4>@field.FieldName</h4>
+                            <hr />
+                            @if (Model.NominationDetails != null && Model.NominationDetails.Any())
+                            {
+                                <table class="table table-bordered" data-fieldid="@field.FieldId" data-fieldname="@field.FieldName"
+                                       data-fieldtype="readonlytable" data-sort-order="@field.sort_order" data-ismandatory="@field.IsMandatory">
+                                    <thead>
+                                        <tr>
+                                            <th>Name of Dependent</th>
+                                            <th>DOB</th>
+                                            <th>Sex</th>
+                                            <th>Relation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var dep in Model.NominationDetails)
+                                        {
+                                            <tr>
+                                                <td>@dep.DependentName</td>
+                                                <td>@dep.Date_of_birth</td>
+                                                <td>@dep.Gender</td>
+                                                <td>@dep.Relation</td>
+                                            </tr>
+
+
+                                        }
+                                    </tbody>
+                                </table>
+                                <p class="text-danger"><i>NOTE: For any corrections, please update details in Nomination Master.</i></p>
+                            }
+                            else
+                            {
+                                <p class="text-danger">No dependent details available in Nomination Module.</p>
+                            }
+                        </div>
+                    }
+
+                    else
+                    {
+                        <div class="form-group col-md-11">
+                            @if (field.FieldTypeName != "checkbox" && field.FieldTypeName != "radio")
+                            {
+                                if (field.FieldTypeName != "readonlytext")
+                                {
+                                    <label>@field.FieldName</label>
+
+                                    if (field.IsMandatory)
+                                    {
+                                        <span class="text-danger">*</span>
+                                    }
+                                }
+                            }
+
+
+                            @if (field.FieldTypeName == "text")
+                            {
+                                <input type="text" class="form-control"
+                                       id="@field.FieldId"
+                                       name="@field.FieldName"
+                                       data-fieldid="@field.FieldId"
+                                       data-fieldname="@field.FieldName"
+                                       data-fieldtype="@field.FieldTypeName"
+                                       data-sort-order="@field.sort_order"
+                                       data-ismandatory="@field.IsMandatory"
+                                       value="@field.FieldValue"
+                                       @(field.IsMandatory ? "required" : "") />
+                            }
+
+
+                            else if (field.FieldTypeName == "readonlytext")
+                            {
+                                <input type="text" class="form-control"
+                                       id="@field.FieldId"
+                                       name="@field.FieldName"
+                                       data-fieldid="@field.FieldId"
+                                       data-fieldname="@field.FieldName"
+                                       data-fieldtype="@field.FieldTypeName"
+                                       data-sort-order="@field.sort_order"
+                                       data-ismandatory="@field.IsMandatory"
+                                       @*value="@field.FieldValue" readonly />*@
+                                       value="@field.FieldName" readonly />
+                            }
+
+
+                            else if (field.FieldTypeName == "date")
+                            {
+                                DateTime parsedDate;
+                                var dateValue = (!string.IsNullOrEmpty(field.FieldValue) && DateTime.TryParse(field.FieldValue, out parsedDate))
+                                                ? parsedDate.ToString("yyyy-MM-dd")
+                                                : "";
+
+                                <input type="date"
+                                       class="form-control"
+                                       id="field_@field.FieldId"
+                                       name="Fields[@field.FieldName]"
+                                       data-fieldid="@field.FieldId"
+                                       data-fieldname="@field.FieldName"
+                                       data-fieldtype="@field.FieldTypeName"
+                                       data-sort-order="@field.sort_order"
+                                       data-ismandatory="@field.IsMandatory"
+                                       value="@dateValue"
+                                       @(field.IsMandatory ? "required" : "") />
+                            }
+
+                            else if (field.FieldTypeName == "number")
+                            {
+                                <input type="number" class="form-control"
+                                       id="@field.FieldId"
+                                       name="@field.FieldName"
+                                       data-fieldid="@field.FieldId"
+                                       data-fieldname="@field.FieldName"
+                                       data-fieldtype="@field.FieldTypeName"
+                                       data-sort-order="@field.sort_order"
+                                       data-ismandatory="@field.IsMandatory"
+                                       value="@field.FieldValue"
+                                       @(field.IsMandatory ? "required" : "") />
+                            }
+                            else if (field.FieldTypeName == "password")
+                            {
+                                <input type="password" class="form-control"
+                                       id="@field.FieldId"
+                                       name="@field.FieldName"
+                                       data-fieldid="@field.FieldId"
+                                       data-fieldname="@field.FieldName"
+                                       data-fieldtype="@field.FieldTypeName"
+                                       data-sort-order="@field.sort_order"
+                                       data-ismandatory="@field.IsMandatory"
+                                       value="@field.FieldValue"
+                                       @(field.IsMandatory ? "required" : "") />
+                            }
+
+                            else if (field.FieldTypeName == "email")
+                            {
+                                <input type="email" class="form-control"
+                                       id="@field.FieldId"
+                                       name="@field.FieldName"
+                                       data-fieldid="@field.FieldId"
+                                       data-fieldname="@field.FieldName"
+                                       data-fieldtype="@field.FieldTypeName"
+                                       data-sort-order="@field.sort_order"
+                                       data-ismandatory="@field.IsMandatory"
+                                       value="@field.FieldValue"
+                                       @(field.IsMandatory ? "required" : "") />
+                            }
+
+
+                            else if (field.FieldTypeName == "radio")
+                            {
+                                foreach (var opt in field.Options)
+                                {
+                                    <div class="radio">
+                                        <label>
+                                            <input type="radio"
+                                                   name="@field.FieldName"
+                                                   value="@opt.OptionValue"
+                                                   data-fieldid="@field.FieldId"
+                                                   data-fieldname="@field.FieldName"
+                                                   data-fieldtype="@field.FieldTypeName"
+                                                   data-sort-order="@field.sort_order"
+                                                   data-ismandatory="@field.IsMandatory"
+                                                   @(opt.OptionValue == field.FieldValue ? "checked" : "")
+                                                   @(field.IsMandatory ? "required" : "") />
+
+                                            @opt.OptionName
+
+                                            @if (field.IsMandatory)
+                                            {<span class="text-danger">*</span>}
+                                        </label>
+                                    </div>
+                                }
+                            }
+
+
+                            else if (field.FieldTypeName == "checkbox")
+                            {
+                                <div class="form-group col-md-11">
+                                    <div class="form-check mb-2">
+                                        <!-- Hidden field ensures a value posts even if unchecked -->
+                                        <input type="hidden" name="Fields[@field.FieldId]" value="false" />
+
+                                        @{
+                                            var isChecked = !string.IsNullOrEmpty(field.FieldValue)
+                                                            && field.FieldValue.Equals("True", StringComparison.OrdinalIgnoreCase);
+                                        }
+
+                                        <input type="checkbox"
+                                               class="form-check-input"
+                                               id="field_@field.FieldId"
+                                               name="Fields[@field.FieldName]"
+                                               data-fieldid="@field.FieldId"
+                                               data-fieldname="@field.FieldName"
+                                               data-fieldtype="@field.FieldTypeName"
+                                               data-sort-order="@field.sort_order"
+                                               data-ismandatory="@field.IsMandatory"
+                                               value="true"
+                                               @(isChecked ? "checked" : "")
+                                               @(field.IsMandatory ? "required" : "") />
+
+                                        <label class="form-check-label" for="field_@field.FieldId">
+                                            @field.FieldName
+                                            @if (field.IsMandatory)
+                                            {<span class="text-danger">*</span>}
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+
+                            else if (field.FieldTypeName == "Select (Dropdown)")
+                            {
+                                <select class="form-control dynamic-dropdown"
+                                        id="@field.FieldId"
+                                        name="Fields[@field.FieldId]"
+                                        data-fieldid="@field.FieldId"
+                                        data-fieldname="@field.FieldName"
+                                        data-fieldtype="@field.FieldTypeName"
+                                        data-sort-order="@field.SortOrder"
+                                        data-ismandatory="@field.IsMandatory"
+                                        @(field.IsMandatory ? "required" : "")>
+                                    <option value="">Select</option>
+
+                                    @foreach (var opt in field.Options)
+                                    {
+                                        <option value="@opt.OptionId"
+                                                @(opt.OptionId.ToString() == field.FieldValue ? "selected" : "")>
+                                            @opt.OptionName
+                                        </option>
+                                    }
+                                </select>
+                                <span class="error-span text-danger" data-for="@field.FieldId"></span>
+
+                                // Render subfields for each option
+                                foreach (var opt in field.Options)
+                                {
+                                    var isVisible = (opt.OptionId.ToString() == field.FieldValue);
+
+                                    <div class="subfields"
+                                         data-parent="@field.FieldId"
+                                         data-option="@opt.OptionId"
+                                         style="@(isVisible ? "display:block;" : "display:none;")">
+
+                                        @foreach (var sf in opt.SubFields)
+                                        {
+                                            if (sf.SubFieldType == "text" || sf.SubFieldType == "number" || sf.SubFieldType == "date" ||
+                                                 sf.SubFieldType == "email" || sf.SubFieldType == "password")
+                                            {
+                                                <label>
+                                                    @sf.SubFieldName
+                                                    @if (sf.IsMandatory)
+                                                    {<span class="text-danger">*</span>}
+                                                </label>
+                                                <input type="@sf.SubFieldType"
+                                                       @*name="SubFields[@sf.SubFieldId]"*@
+                                                       name=" @sf.SubFieldName"
+                                                       value="@sf.SubFieldValue"
+                                                       class="form-control"
+                                                       data-subfieldid="@sf.SubFieldId"
+                                                       data-subfieldtype="@sf.SubFieldType"
+                                                       data-subfieldtypeid="@sf.SubFieldTypeId"
+                                                       data-ismandatory="@sf.IsMandatory"
+                                                       @(sf.IsMandatory ? "required" : "") />
+                                            }
+                                            else if (sf.SubFieldType == "checkbox")
+                                            {
+                                                <input type="checkbox"
+                                                       @*name="SubFields[@sf.SubFieldId]"*@
+                                                       name=" @sf.SubFieldName"
+                                                       class="form-check-input"
+                                                       value="true"
+                                                       @(sf.SubFieldValue == "true" ? "checked" : "")
+                                                       data-subfieldid="@sf.SubFieldId"
+                                                       data-subfieldtype="@sf.SubFieldType"
+                                                       data-subfieldtypeid="@sf.SubFieldTypeId"
+                                                       data-ismandatory="@sf.IsMandatory"
+                                                       @(sf.IsMandatory ? "required" : "") />
+                                                <label>
+                                                    @sf.SubFieldName
+                                                    @if (sf.IsMandatory)
+                                                    {<span class="text-danger">*</span>}
+                                                </label>
+                                                <br />
+                                            }
+                                            else if (sf.SubFieldType == "radio")
+                                            {
+                                                <input type="radio"
+                                                       @*name="SubFields[@sf.SubFieldId]"*@
+                                                       name=" @sf.SubFieldName"
+                                                       class="form-check-input"
+                                                       value="@sf.SubFieldValue"
+                                                       @(sf.SubFieldValue == "on" ? "checked" : "")
+                                                       data-subfieldid="@sf.SubFieldId"
+                                                       data-subfieldtype="@sf.SubFieldType"
+                                                       data-subfieldtypeid="@sf.SubFieldTypeId"
+                                                       data-ismandatory="@sf.IsMandatory"
+                                                       @(sf.IsMandatory ? "required" : "") />
+                                                <label>
+                                                    @sf.SubFieldName
+                                                    @if (sf.IsMandatory)
+                                                    {<span class="text-danger">*</span>}
+                                                </label>
+                                                <br />
+                                            }
+                                            else if (sf.SubFieldType == "heading")
+                                            {
+                                                <h4>@sf.SubFieldName</h4>
+                                            }
+                                            else if (sf.SubFieldType == "readonlytext")
+                                            {
+                                                <input type="text"
+                                                       @*name="SubFields[@sf.SubFieldId]"*@
+                                                       name=" @sf.SubFieldName"
+                                                       value="@sf.SubFieldValue"
+                                                       class="form-control"
+                                                       data-subfieldid="@sf.SubFieldId"
+                                                       data-subfieldtype="@sf.SubFieldType"
+                                                       data-subfieldtypeid="@sf.SubFieldTypeId"
+                                                       data-ismandatory="@sf.IsMandatory" readonly />
+                                            }
+
+                                            <span class="error-span text-danger" data-for="@sf.SubFieldId"></span>
+                                        }
+                                    </div>
+                                }
+                            }
+
+                        </div>
+                    }
+
+                }
+            </div>
+        </div>
+    }
+</div>
+
+
+<script>
+    $(document).on("change", ".dynamic-dropdown", function () {
+        var fieldId = $(this).data("fieldid");
+        var selectedOption = $(this).val();
+
+        // hide all subfields of this field first
+        $(".subfields[data-parent='" + fieldId + "']").hide();
+
+        if (selectedOption) {
+            // show subfields for the selected option
+            $(".subfields[data-parent='" + fieldId + "'][data-option='" + selectedOption + "']").show();
+        }
+    });
+</script>

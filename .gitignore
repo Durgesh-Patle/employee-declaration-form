@@ -1,0 +1,78 @@
+## Ignore Visual Studio temporary files, build results, and user-specific files
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio cache/options
+.vs/
+*.VC.db
+*.VC.VC.opendb
+
+# ASP.NET specific
+*.pdb
+*.cache
+*.dbmdl
+*.publishsettings
+*.pubxml
+*.pubxml.user
+
+# IIS Express
+.vs/config/applicationhost.config
+
+# NuGet
+packages/
+*.nupkg
+*.snupkg
+# Keep packages.config if present
+!packages.config
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Rider / Resharper
+_ReSharper*/
+*.DotSettings.user
+
+# Visual Studio Code
+.vscode/
+
+# Test results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+# Entity Framework
+*.edmx.diagram
+
+# Backup & temp files
+*.bak
+*.tmp
+*.temp
+
+# Azure
+*.azurePubxml
+
+# Publish output
+publish/
+*.Publish.xml
+
+# Others
+*.exe
+*.dll
+
+# But allow important DLLs if needed (uncomment if required)
+#!bin/YourImportantLibrary.dll

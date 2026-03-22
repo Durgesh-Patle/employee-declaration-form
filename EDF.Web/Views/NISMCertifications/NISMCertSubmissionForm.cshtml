@@ -1,0 +1,602 @@
+﻿@model EDF.Web.Models.ExitDeclaration.ExitDeclarationFormVM
+@{
+    ViewBag.Title = "NISMCertSubmissionForm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .req {
+        color: red;
+    }
+</style>
+<div class="mt-2">
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title mb-3">NISM Certification Submission Form</h5>
+            <hr />
+            @*<form id="nismform" method="post" enctype="multipart/form-data" action="/NISMCertifications/SubmitNismCerts">*@
+            <form id="nismform" enctype="multipart/form-data">
+                <div class="row g-3">
+                    <input type="hidden" name="employee_email" id="employee_email" value="@Model.employee_email">
+                    <div class="col-md-6">
+                        <label for="employeeCode">Employee Code <span class="req">*</span></label>
+                        <input type="text" class="form-control" id="employeeCode" name="employeecode" value="@Model.employeecode" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="employeeName">Employee Name <span class="req">*</span></label>
+                        <input type="text" class="form-control" id="employeeName" name="employeeName" value="@Model.employeename" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="designation">Designation <span class="req">*</span></label>
+                        <input type="text" class="form-control" id="designation" name="designation" value="@Model.designation" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="department">Department <span class="req">*</span></label>
+                        <input type="text" class="form-control" id="department" name="department" value="@Model.department" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="subdepartment">Sub Department <span class="req">*</span></label>
+                        <input type="text" name="subdepartment" id="subdepartment" value="@Model.sub_department" class="form-control" readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="role">Role<span class="req">*</span></label>
+                        <input type="text" name="role" id="role" value="@Model.role" class="form-control" readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="dateOfAppointments">Date of Appointment <span class="req">*</span></label>
+                        <input type="text" class="form-control" id="dateOfAppointments" name="date_of_appointment"
+                               value="@(Model.date_of_appointment.HasValue ? Model.date_of_appointment.Value.ToString("dd-MM-yyyy") : "")" readonly>
+                        @*value="@(Model.date_of_appointment.HasValue ? Model.date_of_appointment.Value.ToString("yyyy-MM-dd") : "")" readonly>*@
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="exitdate">Date of Retirement <span class="req">*</span></label>
+                        <input type="text" class="form-control" id="exitdate" name="exitdate"
+                               value="@(Model.exitdate.HasValue ? Model.exitdate.Value.ToString("dd-MM-yyyy") : "")" readonly>
+                        @*value="@(Model.date_of_appointment.HasValue ? Model.date_of_appointment.Value.ToString("yyyy-MM-dd") : "")" readonly>*@
+                    </div>
+
+                </div>
+                <hr />
+                <div class="row g-3">
+                    <h5 class="pt-3"><strong>NISM Certification Details</strong></h5>
+                    <div class="col-md-6">
+                        <label class="form-label" for="nismtype">NISM Certification Name <span class="req">*</span></label>
+                        <select name="nismtype" id="nismtype" class="form-control" required>
+                            <option value="">Select Certification Type</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="certificationnumber">NISM Enrolment Number (10 digits) <span class="req">*</span></label>
+                        <input type="text" name="certificationnumber" id="certificationnumber" maxlength="10" pattern="\d{10}"
+                               class="form-control" placeholder="e.g. 1234567890" required />
+                    </div>
+                    @*<div class="col-md-6">
+                            <label class="form-label" for="issuedate">Certificate Issue Date <span class="req">*</span></label>
+                            <input type="date" name="issuedate" id="issuedate" class="form-control" required />
+                        </div>*@
+                    <div class="col-md-6">
+                        <label class="form-label" for="validfromdate">Certificate Valid From <span class="req">*</span></label>
+                        @*<input type="date" name="validfromdate" id="validfromdate" class="form-control" required />*@
+                        <input type="text"
+                               name="validfromdate"
+                               id="validfromdate"
+                               class="form-control datepicker"
+                               placeholder="dd/mm/yyyy"
+                               autocomplete="off"
+                               required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="tilldate">Certificate Till Date (Expiry Date)<span class="req">*</span></label>
+                        @*<input type="date" name="tilldate" id="tilldate" class="form-control" required />*@
+                        <input type="text"
+                               name="tilldate"
+                               id="tilldate"
+                               class="form-control datepicker"
+                               placeholder="dd/mm/yyyy"
+                               autocomplete="off"
+                               required />
+                    </div>
+                    @* Show form only if allowed *@
+                    @if (ViewBag.AllowForm)
+                    {
+                        @* Show reimbursement fields only if eligible for renewal *@
+                        if (ViewBag.ShowReimbursement)
+                        {
+                            <div class="col-md-6">
+                                <label class="form-label" for="applyforreimbursement">Apply for Reimbursement?</label>
+                                <select name="applyforreimbursement" id="applyforreimbursement" class="form-control">
+                                    <option value="" selected>Select</option>
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 reimbursement-field d-none">
+                                <label class="form-label" for="nismreimbursementtype">NISM Certification Type <span class="req">*</span></label>
+                                <select name="nismreimbursementtype" id="nismreimbursementtype" class="form-select">
+                                    <option value="">Select Certification Type</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 reimbursement-field d-none">
+                                <label class="form-label" for="certificationamount">Certification Amount (₹)</label>
+                                <input type="text" id="certificationamount" name="certificationamount" class="form-control" readonly />
+                            </div>
+                        }
+                        @* Upload Certificate & Submit *@
+                        <div class="col-md-6">
+                            <label class="form-label" for="certificatefile">
+                                Upload Certificate (PDF only) <span class="req">*</span>
+                            </label>
+                            <input type="file"
+                                   name="certificatefile"
+                                   id="certificatefile"
+                                   class="form-control"
+                                   accept="application/pdf,.pdf"
+                                   required />
+                            <div class="form-text">
+                                Max size 5MB. Password-protected PDFs not allowed.
+                            </div>
+                        </div>
+                        @*<div class="col-md-6">
+                                <div class="form-text mt-2 text-danger">
+                                    Note: Please ensure the uploaded document is correct and not password protected.
+                                </div>
+                            </div>*@
+                        if (ViewBag.ShowReimbursement)
+                        {
+                            <div class="col-md-6" id="issuedReceiptWrapper">
+                                <label class="form-label" for="issuedReceiptFile">
+                                    NISM-issued receipt (PDF only) <span class="req">*</span>
+                                </label>
+                                <input type="file"
+                                       name="issuedReceiptFile"
+                                       id="issuedReceiptFile"
+                                       class="form-control"
+                                       accept="application/pdf,.pdf" />
+                                <div class="form-text">
+                                    Max size 5MB. Password-protected PDFs not allowed.
+                                </div>
+                            </div>
+                        }
+                        <div class="col-md-12">
+                            <div class="form-text mt-2 text-danger">
+                                Note: Please ensure the uploaded document is correct and not password protected.
+                            </div>
+                        </div>
+                        <div class="d-flex mt-3">
+                            <button type="button" class="btn btn-primary me-2" id="btnsubmit">Submit</button>
+                            <button type="reset" class="btn btn-danger" id="btnCancel">Back</button>
+                        </div>
+                    }
+                    else
+                    {
+                        @* Not allowed to submit yet, show message *@
+                        <div class="col-md-12">
+                            <div class="alert alert-warning mt-2">@ViewBag.RenewalMessage</div>
+                        </div>
+                        <input type="hidden"
+                               id="renewalMessageHidden"
+                               value="@ViewBag.RenewalMessage" />
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+@*Date Pickerr*@
+<link rel="stylesheet"
+      href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+@* Password Protected File cheack *@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+
+<script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
+</script>
+<script>
+    //$(".datepicker").datepicker({
+    //    dateFormat: "dd/mm/yy",
+    //    changeMonth: true,
+    //    changeYear: true,
+    //    yearRange: "1900:2100"
+
+    //});
+
+    $(".datepicker").datepicker({
+        dateFormat: "dd/mm/yy",
+        changeMonth: true,
+        changeYear: true,
+        yearRange: "1900:2100",
+
+        onSelect: function () {
+            validateCertificateDates();
+        }
+    });
+
+    function parseDDMMYYYY(dateStr) {
+        if (!dateStr) return null;
+        const parts = dateStr.split('/');
+        if (parts.length !== 3) return null;
+
+        const d = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const y = parseInt(parts[2], 10);
+
+        const date = new Date(y, m, d);
+        if (date.getFullYear() !== y || date.getMonth() !== m || date.getDate() !== d)
+            return null;
+
+        date.setHours(0, 0, 0, 0);
+        return date;
+    }
+
+    debugger
+    function validateCertificateDates() {
+
+        const fromDate = parseDDMMYYYY($("#validfromdate").val());
+        const tillDate = parseDDMMYYYY($("#tilldate").val());
+
+        if (!fromDate || !tillDate) return true;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (tillDate <= fromDate) {
+            alert("⚠️ Till Date must be greater than Valid From Date.");
+            $("#tilldate").val("");
+            return false;
+        }
+
+        if (tillDate <= today) {
+            alert("⚠️ Till Date must be a future date.");
+            $("#tilldate").val("");
+            return false;
+        }
+
+        const maxDate = new Date(fromDate);
+        maxDate.setFullYear(maxDate.getFullYear() + 3);
+
+        //console.log(maxDate, "maxDate");
+        //console.log(tillDate, "tillDate");
+
+        if (tillDate < maxDate) {
+            alert("⚠️ Certificate validity cannot exceed 3 years.");
+            $("#tilldate").val("");
+            return false;
+        }
+        return true;
+    }
+
+
+    $(document).ready(function () {
+        window.onload = function () {
+            var el = document.getElementById("renewalMessageHidden");
+            if (el) {
+                var msg = el.value;
+                if (msg && msg.trim() !== "") {
+                    alert(msg);
+                }
+            }
+        };
+
+
+        //$("#validfromdate, #tilldate").on("change", function () {
+        //    alert("Date Changessssss...")
+        //    validateCertificateDates();
+        //});
+
+
+        const reimbursementSelect = $("#applyforreimbursement");
+        const reimbursementFields = $(".reimbursement-field");
+        const nismReimbursementType = $("#nismreimbursementtype");
+        const certAmount = $("#certificationamount");
+        const nismType = $("#nismtype");
+        const issuedReceiptWrapper = $("#issuedReceiptWrapper");
+        const issuedReceiptInput = $("#issuedReceiptFile");
+        // Initially hide
+        issuedReceiptWrapper.hide();
+        reimbursementSelect.on("change", function () {
+            if (this.value === "yes") {
+                reimbursementFields.removeClass("d-none");
+                issuedReceiptWrapper.show();
+            } else {
+                reimbursementFields.addClass("d-none");
+                nismReimbursementType.val("");
+                certAmount.val("");
+                issuedReceiptWrapper.hide();
+                issuedReceiptInput.val("");
+            }
+        });
+        // When reimbursement type is changed, set amount from data-amount attribute
+        nismReimbursementType.on("change", function () {
+            //const amount = $(this).find(":selected").data("amount");
+            //certAmount.val(amount || "");
+            const selectedOption = $(this).find(":selected");
+            // const amount = selectedOption.length ? selectedOption.data("amount") : "";
+            const amount = selectedOption.length ? selectedOption.attr("data-amount") : "";
+            certAmount.val(amount != null && amount !== undefined ? amount : "");
+        });
+        // When NISM type changes, fetch reimbursement types dynamically
+        nismType.on("change", function () {
+            const selected = $(this).val();
+            // Reset reimbursement select and fields
+            reimbursementSelect.val("");
+            reimbursementFields.addClass("d-none");
+            nismReimbursementType.empty().append('<option value="">Select Certification Type</option>');
+            certAmount.val("");
+            loadReimbursementTypes(selected);
+        });
+        function loadReimbursementTypes(selected) {
+            if (selected) {
+                $.ajax({
+                    url: '@Url.Action("GetReimbursementTypes", "NISMCertifications")',
+                    type: 'GET',
+                    data: { nismType: selected },
+                    success: function (response) {
+                        nismReimbursementType.empty().append('<option value="">Select Certification Type</option>');
+                        if (response.success && response.data && response.data.length > 0) {
+                            $.each(response.data, function (i, item) {
+                                nismReimbursementType.append(
+                                    `<option value="${item.cert_name_id}" data-amount="${item.cert_amount}">
+                                    ${item.cert_name}
+                                 </option>`
+                                );
+                            });
+                        }
+                    },
+                    error: function () {
+                        alert("Error fetching reimbursement types. Please try again.");
+                    }
+                });
+            } else {
+                nismReimbursementType.empty().append('<option value="">Select Certification Type</option>');
+            }
+        }
+        //form validations
+        $('#nismtype').change(function () {
+            var selectedCert = $(this).val();
+            //console.log(selectedCert)
+            if (selectedCert) {
+                window.location.href = '@Url.Action("NISMCertSubmissionForm", "NISMCertifications")' + '?nismType=' + encodeURIComponent(selectedCert);
+            }
+        });
+        // Load initial NISM certifications based on department
+        const department = '@Model.department';
+        const selectedCert = '@ViewBag.SelectedCert';
+        if (department) {
+            $.ajax({
+                url: '@Url.Action("GetCertDropDownValues", "NISMCertifications")',
+                type: 'GET',
+                data: { department: department },
+                success: function (response) {
+                    nismType.empty().append('<option value="">Select Certification Type</option>');
+                    if (response.success && response.data && response.data.length > 0) {
+                        $.each(response.data, function (i, item) {
+                            nismType.append(`<option value="${item}">${item}</option>`);
+                        });
+                        // AFTER populating options, set the selected value
+                        //if (selectedCert) {
+                        // nismType.val(selectedCert);
+                        //}
+                        if (selectedCert) {
+                            nismType.val(selectedCert);
+                            // Manually call your reimbursement-loading function
+                            loadReimbursementTypes(selectedCert);
+                        }
+                    }
+                },
+                error: function () {
+                    alert("Error fetching certifications. Please try again.");
+                }
+            });
+        }
+        // Helper function to check if PDF is password protected
+        async function isPasswordProtectedPdf(file) {
+            try {
+                const buffer = await file.arrayBuffer();
+                await pdfjsLib.getDocument({ data: buffer }).promise;
+                return false;
+            } catch (err) {
+                return err.name === "PasswordException";
+            }
+        }
+        /* FILE CHANGE VALIDATION FOR CERTIFICATE */
+        $("#certificatefile").on("change", async function () {
+            const file = this.files[0];
+            if (!file) return;
+            /* PDF only */
+            if (file.type !== "application/pdf") {
+                alert("Only PDF files are allowed.");
+                $(this).val("");
+                return;
+            }
+            /* Size check */
+            if (file.size > 5 * 1024 * 1024) {
+                alert("PDF size must be less than 5MB.");
+                $(this).val("");
+                return;
+            }
+            /* Password protection check */
+            const isProtected = await isPasswordProtectedPdf(file);
+            if (isProtected) {
+                alert("Password-protected PDF files are not allowed.");
+                $(this).val("");
+                return;
+            }
+            // All validations passed
+            // alert("File validation successful. Ready for submission.");
+        });
+
+        /* FILE CHANGE VALIDATION FOR RECEIPT (SAME LOGIC) */
+        $("#issuedReceiptFile").on("change", async function () {
+            const file = this.files[0];
+            if (!file) return;
+            /* PDF only */
+            if (file.type !== "application/pdf") {
+                alert("Only PDF files are allowed for receipt.");
+                $(this).val("");
+                return;
+            }
+            /* Size check */
+            if (file.size > 5 * 1024 * 1024) {
+                alert("Receipt PDF size must be less than 5MB.");
+                $(this).val("");
+                return;
+            }
+            /* Password protection check */
+            const isProtected = await isPasswordProtectedPdf(file);
+            if (isProtected) {
+                alert("Password-protected PDF files are not allowed for receipt.");
+                $(this).val("");
+                return;
+            }
+            // All validations passed
+            // alert("Receipt file validation successful. Ready for submission.");
+        });
+
+        // Submit handler
+        //debugger
+        function convertToISO(dateStr) {
+            if (!dateStr) return null;
+            // Handle both / and - separators
+            const normalized = dateStr.replace(/-/g, '/');
+            const parts = normalized.split("/");
+            if (parts.length !== 3) return null;
+            const day = parts[0].padStart(2, '0');
+            const month = parts[1].padStart(2, '0');
+            const year = parts[2];
+            return `${year}-${month}-${day}`; // yyyy-MM-dd
+        }
+        $("#btnsubmit").click(async function (e) {
+            e.preventDefault();
+            var model = {
+                employee_email: $("#employee_email").val(),
+                employeecode: $("#employeeCode").val(),
+                employeename: $("#employeeName").val(),
+                designation: $("#designation").val(),
+                department: $("#department").val(),
+                sub_department: $("#subdepartment").val(),
+                role: $("#role").val(),
+                date_of_appointment: convertToISO($("#dateOfAppointments").val()),
+                exitdate: convertToISO($("#exitdate").val()),
+                nismtype: $("#nismtype").val(),
+                certificationnumber: $("#certificationnumber").val(),
+                //validfromdate: $("#validfromdate").val(),
+                //tilldate: $("#tilldate").val(),
+                validfromdate: convertToISO($("#validfromdate").val()),
+                tilldate: convertToISO($("#tilldate").val()),
+                applyforreimbursement: $("#applyforreimbursement").val() || null,
+                nismreimbursementtype: $("#nismreimbursementtype").val() || null,
+                certificationamount: $("#certificationamount").val() || null
+            };
+            //debugger
+            //console.log(model, "Model.......");
+            // Validation
+            if (!model.nismtype) {
+                alert("Please select a NISM Certification.");
+                $("#nismtype").focus();
+                return false;
+            }
+            if (!model.certificationnumber || !/^\d{10}$/.test(model.certificationnumber)) {
+                alert("Certification Number must be 10 digits.");
+                $("#certificationnumber").focus();
+                return false;
+            }
+            if (!model.validfromdate) {
+                alert("Please enter Certificate Valid From date.");
+                $("#validfromdate").focus();
+                return false;
+            }
+            if (!model.tilldate) {
+                alert("Please enter Certificate Till Date.");
+                $("#tilldate").focus();
+                return false;
+            }
+            if (model.applyforreimbursement === "yes" && !model.nismreimbursementtype) {
+                alert("Please select Reimbursement Certification Type.");
+                $("#nismreimbursementtype").focus();
+                return false;
+            }
+            // File validation for Certificate
+            const fileInput = $("#certificatefile")[0].files[0];
+            //console.log(fileInput, "fileInput.......");
+            if (!fileInput) {
+                alert("Please upload certificate PDF.");
+                return false;
+            }
+            const isProtected = await isPasswordProtectedPdf(fileInput);
+            if (isProtected) {
+                alert("Password-protected PDF files are not allowed.");
+                //alert("Password-protected PDF files are not allowed. Please remove the password and upload the document again")
+
+                return false;
+            }
+            // File validation for Receipt (if applying for reimbursement)
+            let receiptFileInput = null;
+            if (model.applyforreimbursement === "yes") {
+                receiptFileInput = $("#issuedReceiptFile")[0].files[0];
+                if (!receiptFileInput) {
+                    alert("Please upload NISM-issued receipt PDF.");
+                    return false;
+                }
+                /* FINAL SAFETY CHECK for receipt file */
+                if (receiptFileInput.type !== "application/pdf") {
+                    alert("Receipt must be a PDF file.");
+                    return false;
+                }
+                if (receiptFileInput.size > 5 * 1024 * 1024) {
+                    alert("Receipt PDF size must be less than 5MB.");
+                    return false;
+                }
+                const receiptIsProtected = await isPasswordProtectedPdf(receiptFileInput);
+                if (receiptIsProtected) {
+                    alert("Password-protected receipt PDF files are not allowed.");
+                    //alert("Password-protected PDF files are not allowed. Please remove the password and upload the document again")
+                    return false;
+                }
+            }
+            // Use FormData for file upload
+            var formData = new FormData();
+            for (var key in model) {
+                formData.append(key, model[key]);
+            }
+            formData.append("certificatefile", fileInput);
+            if (receiptFileInput) {
+                formData.append("issuedReceiptFile", receiptFileInput);
+            }
+            //console.log(formData, "formData");
+            $.ajax({
+                url: '/NISMCertifications/SubmitNismCerts',
+                type: "POST",
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    //console.log(response)
+                    if (response.Status) {
+                        alert(response.Message);
+                        $("#nismform")[0].reset();
+                        $(".reimbursement-field").addClass("d-none");
+                        window.location.href = '@Url.Action("GetNISMCertSaveList", "NISMCertifications")';
+                    } else {
+                        alert(response.Message);
+                        // Do not reset or redirect on server-side error - allow user to correct
+                    }
+                },
+                error: function (xhr, status, error) {
+                    //console.error(xhr, status, error);
+                    alert("Something went wrong while submitting the certificate.");
+                }
+            });
+        });
+        // Cancel handler
+        $("#btnCancel").click(function () {
+            window.location.href = '@Url.Action("GetNISMCertSaveList", "NISMCertifications")';
+        });
+    });
+</script>

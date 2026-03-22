@@ -1,0 +1,66 @@
+﻿@model IEnumerable<EDF.Web.Models.QuarterlyDeclGiftDataList>
+
+
+<table class="table table-hover table-bordered" id="tblReport">
+    <thead>
+        <tr style="background-color:darkgrey">
+            <th>Employee Id</th>
+            <th>Employee Name</th>
+            <th>Designation</th>
+            <th>Department</th>
+            <th>Band</th>
+            <th>Submission_Period</th>
+            <th>Submission date</th>
+            <th>Sequence No.</th>
+            <th>Selected Option</th>
+            <th>Action Date</th>
+            <th>Arn Number</th>
+            <th>Name of MFD/ Distributor</th>
+            <th>Description of Gift/ Reward</th>
+            <th>Amount of Gift/ Reward</th>
+            <th>Occasion</th>
+            <th>Is Submitted</th>
+
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var created_date = item.created_date?.ToString("dd/MM/yyyy");
+            <tr>
+                <td>@item.employeecode</td>
+                <td>@item.employeename</td>
+                <td>@item.designation</td>
+                <td>@item.department</td>
+                <td>@item.band</td>
+
+
+                @if (!string.IsNullOrWhiteSpace(@item.elg_period))
+                {
+                    <td>
+                        @item.period_flag (@item.elg_period)
+                    </td>
+                }
+                else
+                {
+                    <td>
+                        @item.period_flag
+                    </td>
+                }
+
+                <td>@created_date</td>
+                <td>@item.seq_no</td>
+                <td>@item.selected_option</td>
+                <td>@item.action_date</td>
+                <td>@item.arn_no</td>
+                <td>@item.distributor_name</td>
+                <td>@item.gift_desc</td>
+                <td>@item.gift_amt</td>
+                <td>@item.occasion</td>
+                <td>@item.is_submitted</td>
+
+            </tr>
+        }
+    </tbody>
+</table>

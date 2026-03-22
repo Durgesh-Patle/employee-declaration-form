@@ -1,0 +1,492 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<!-- Datatable script -->
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.0/xlsx.full.min.js"></script>
+
+<style>
+    .dropdown-menu > .active > a, .dropdown-menu > .active > a:focus, .dropdown-menu > .active > a:hover {
+        background-color: #0d6efd;
+    }
+
+    .bootstrap-select > .dropdown-toggle {
+        border: 1px solid #ccc;
+    }
+
+    .bootstrap-select .dropdown-toggle .filter-option-inner-inner {
+        color: #555;
+    }
+
+    .bootstrap-select > .dropdown-toggle.bs-placeholder, .bootstrap-select > .dropdown-toggle.bs-placeholder:active, .bootstrap-select > .dropdown-toggle.bs-placeholder:focus, .bootstrap-select > .dropdown-toggle.bs-placeholder:hover {
+        background-color: white;
+    }
+</style>
+<header><h4><b>Form Reports</b></h4></header>
+<hr>
+<div class="row m-0">
+    <div class="row">
+
+
+        <div class="col-md-3 mt-3" id="">
+            <label for="">Report Type</label>
+            <select id="reportType" class="form-select">
+                <option value="">Select Report </option>
+                @foreach (var item in ViewBag.formType)
+                {
+                    <option value="@item.form_code"> @item.form_name Report</option>
+                }
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3 mt-3">
+            <label for="">From Date</label>
+            <input type="date" id="fromDate" class="form-control">
+        </div>
+        <div class="col-md-3 mt-3">
+            <label for="">To Date</label>
+            <input type="date" id="toDate" class="form-control">
+        </div>
+
+        <div class="col-md-3 mt-3">
+            <label for="employeeCodeSearch">Employee</label>
+
+            <select class="selectpicker form-control" data-live-search="true" id="employeeCodeSearch">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.EmpName)
+                {
+                    <option value="@item.employeecode">@item.employeename, @item.employeecode</option>
+                }
+            </select>
+        </div>
+
+
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-3 mt-3">
+            <label for="">Designation</label>
+            <select id="designationSearch" class="form-select">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.designation)
+                {
+                    <option value="@item.attribute_type_unit_desc"> @item.attribute_type_unit_desc</option>
+                }
+
+            </select>
+
+        </div>
+        <div class="col-md-3 mt-3">
+            <label for="">Band</label>
+            <select id="bandSearch" class="form-select">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.band)
+                {
+                    <option value="@item.attribute_type_unit_desc"> @item.attribute_type_unit_desc</option>
+                }
+
+            </select>
+        </div>
+
+        <div class="col-md-3 mt-3">
+            <label for="">Department</label>
+            <select id="departmentSearch" class="form-select">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.department)
+                {
+                    <option value="@item.attribute_type_unit_desc"> @item.attribute_type_unit_desc</option>
+                }
+
+            </select>
+
+        </div>
+
+
+        <div class="col-md-3 mt-3" id="nAStatus">
+            <label for="">Status</label>
+            @*<select id="applicableSearch" class="form-select">
+                    <option value="">Select</option>
+
+                    @foreach (var item in ViewBag.lstnotapplicable)
+                    {
+                        <option value="@item.not_applicable">
+                            @if (item.not_applicable == true)
+                            {
+                                @Html.Raw("Not Applicable")
+                            }
+                            else
+                            {
+                                @Html.Raw("Not Submitted")
+                            }
+                        </option>
+                    }
+                </select>*@
+
+            <select id="isSubmittedSearch" class="form-select">
+                <option value="0">All</option>
+                @foreach (var item in ViewBag.statusDrp)
+                {
+                    <option value="@item.id"> @item.status</option>
+                }
+            </select>
+
+        </div>
+
+    </div>
+    <div class="row">
+
+        <div class="col-md-3 mt-3" id="searchPeriodFlagDiv" style="display:none;">
+            <label for="">Submisssion Period</label>
+            <select id="search_period_flag" class="form-select">
+                <option value="">Select</option>
+                @foreach (var item in ViewBag.periodFlag)
+                {
+                    <option value="@item.elg_period"> @item.period_flag</option>
+                }
+
+            </select>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-md-12 mt-3" style="text-align:right;">
+            <button class="btn btn-primary" id="btnSearch">Search</button>
+            <button class="btn btn-secondary" id="btnClear">Clear</button>
+            <button class="btn btn-success" id="btnExportExcel" onclick="exportfn()">Export to Excel</button>
+        </div>
+    </div>
+</div>
+
+<form action="/Report/ReportExportToExcel" method="post" id="exportexcel_form" style="display:none" target="_blank">
+    <input type="hidden" name="report_type" />
+    <input type="hidden" name="employeeCodeSearch" />
+    <input type="hidden" name="from_date" />
+    <input type="hidden" name="to_date" />
+    <input type="hidden" name="search_band" />
+    <input type="hidden" name="departmentSearch" />
+    <input type="hidden" name="designationSearch" />
+    <input type="hidden" name="is_submitted" />
+    <input type="hidden" name="search_period_flag" />
+    <input type="hidden" name="is_search_not_applicable" />
+
+</form>
+
+<div class="table-responsive mt-5" style="border: 1px solid #ccc; padding: 1%; display:none;" id="TableData">
+
+
+</div>
+
+
+
+<script>
+
+    $("#btnClear").click(function () {
+        // Reset all filter elements
+        $("#fromDate").val('');
+        $("#toDate").val('');
+        $("#employeeCodeSearch").val('');
+        $("#designationSearch").val('');
+        $("#bandSearch").val('');
+        $("#departmentSearch").val('');
+        $("#isSubmittedSearch").val('0');
+        $("#search_period_flag").val('');
+
+        // Trigger change event for selectpicker elements to update their UI
+        $('.selectpicker').selectpicker('refresh');
+
+        // Perform search again to fetch all data
+        //$("#btnSearch").click();
+        // Reload the page
+        location.reload();
+    });
+
+
+    $("#btnExportExcel").click(function () {
+        var reportType = $("#reportType").val();
+        if (reportType == "" || reportType == null) {
+            alert("Please select Report type");
+            return;
+        }
+
+        let employeeCodeSearch = $("#employeeCodeSearch").val();
+        let from_date = $("#fromDate").val();
+        let to_date = $("#toDate").val();
+        let search_band = $("#bandSearch").val();
+        let departmentSearch = $("#departmentSearch").val();
+        let designationSearch = $("#designationSearch").val();
+        let p_is_submitted = $("#isSubmittedSearch").val();
+        let search_period_flag = $("#search_period_flag").val();
+        // let is_search_not_applicable = $("#applicableSearch").val();
+
+
+
+        $("#exportexcel_form input[name=report_type]").val(reportType);
+        $("#exportexcel_form input[name=employeeCodeSearch]").val(employeeCodeSearch);
+        $("#exportexcel_form input[name=from_date]").val(from_date);
+        $("#exportexcel_form input[name=to_date]").val(to_date);
+        $("#exportexcel_form input[name=search_band]").val(search_band);
+        $("#exportexcel_form input[name=departmentSearch]").val(departmentSearch);
+        $("#exportexcel_form input[name=designationSearch]").val(designationSearch);
+        $("#exportexcel_form input[name=is_submitted]").val(p_is_submitted);
+        $("#exportexcel_form input[name=search_period_flag]").val(search_period_flag);
+        $("#exportexcel_form input[name=is_search_not_applicable]").val(p_is_submitted);
+
+
+        $("#exportexcel_form").submit();
+
+    })
+
+
+    $("#btnSearch").click(function () {
+        var reportType = $("#reportType").val();
+        var urlType = "";
+        var obj = {};
+
+        // Get form values
+        var from_date = $("#fromDate").val();
+        var to_date = $("#toDate").val();
+        var employeeCodeSearch = $("#employeeCodeSearch").val();
+        var designationSearch = $("#designationSearch").val();
+        var search_band = $("#bandSearch").val();
+        var departmentSearch = $("#departmentSearch").val();
+        var p_is_submitted = $("#isSubmittedSearch").val();
+
+        // Assign form values to obj
+        obj.from_date = from_date;
+        obj.to_date = to_date;
+        obj.employeeCodeSearch = employeeCodeSearch;
+        obj.search_band = search_band;
+        obj.designationSearch = designationSearch;
+        obj.departmentSearch = departmentSearch;
+
+        // Determine URL and extra parameters based on report type
+        if (reportType === "#NDOA#") {
+            urlType = "/Report/_NonDisclosureReport";
+            obj.is_submitted = p_is_submitted;
+        } else if (reportType === "#FORM2A#") {
+            urlType = "/Report/_Form2AReport";
+            obj.is_search_not_applicable = p_is_submitted;
+            obj.search_period_flag = $("#search_period_flag").val();
+        } else if (reportType === "#FORM5#") {
+            urlType = "/Report/_Form5Report";
+            obj.is_search_not_applicable = p_is_submitted;
+            obj.search_period_flag = $("#search_period_flag").val();
+        }
+        else if (reportType === "#AFCOBLA#") {
+            urlType = "/Report/_AffirCompOblRpt";
+            obj.p_status = p_is_submitted;
+            obj.search_period_flag = $("#search_period_flag").val();
+        }
+        else if (reportType === "#QDGRF#") {
+            urlType = "/Report/_QtrlyDeclFormRpt";
+            obj.p_status = p_is_submitted;
+            obj.search_period_flag = $("#search_period_flag").val();
+        }
+
+        else if (reportType === "#ADUAFP#") {
+            urlType = "/Report/_AntiFrdDecFormRpt";
+            obj.is_submitted = p_is_submitted;
+            //obj.search_period_flag = $("#search_period_flag").val();
+        }
+
+        else if (reportType === "#ACTACRG#") {
+            urlType = "/Report/_AffConCftFormRpt";
+            obj.is_submitted = p_is_submitted;
+            //obj.search_period_flag = $("#search_period_flag").val();
+        }
+        else if (reportType === "#ADUCOI#") {
+            urlType = "/Report/_AnnDecConIntFormRpt";
+            obj.is_submitted = p_is_submitted;
+            //obj.search_period_flag = $("#search_period_flag").val();
+        }
+
+        else if (reportType === "#ABDER#") {
+            urlType = "/Report/_AntiBriberyDecFormRpt";
+            obj.is_submitted = p_is_submitted;
+            //obj.search_period_flag = $("#search_period_flag").val();
+        }
+
+        else if (reportType === "#COER#") {
+            urlType = "/Report/_CodeOfEthicsFormRpt";
+            obj.is_submitted = p_is_submitted;
+            //obj.search_period_flag = $("#search_period_flag").val();
+        }
+
+        else if (reportType === "#HODF#") {
+            urlType = "/Report/_ConOfIntHODFormRpt";
+            obj.is_submitted = p_is_submitted;
+            //obj.search_period_flag = $("#search_period_flag").val();
+        }
+
+        else if (reportType === "#ABDHR#") {
+            urlType = "/Report/_AntiBriberyDecHODFormRpt";
+            obj.is_submitted = p_is_submitted;
+            //obj.search_period_flag = $("#search_period_flag").val();
+        }
+
+        else if (reportType === "#AFDHR#") {
+            urlType = "/Report/_AntiFrdDecHODFormRpt";
+            obj.is_submitted = p_is_submitted;
+            //obj.search_period_flag = $("#search_period_flag").val();
+        }
+
+        else {
+            alert("Please select Report type");
+            return; // Exit if report type is invalid
+        }
+
+        console.log("urlType: " + urlType);
+        console.log("obj: ", obj);
+
+        // Show loading indicator
+        $("#dloading").show();
+
+        $("#TableData").show();
+        // AJAX call to fetch the data
+        $.ajax({
+            url: urlType,
+            type: "GET",
+            data: obj,
+            dataType: "html",
+            success: function (result) {
+                $("#TableData").html(result); // Populate the table with the result
+                $('#tblReport').DataTable({
+                    searching: true,
+                    scrollX: true,
+                    scrollY: true,
+                    aLengthMenu: [
+                        [5, 10, 50, 100, -1],
+                        [5, 10, 50, 100, "All"]
+                    ],
+                    iDisplayLength: 5
+                });
+                $("#dloading").hide(); // Hide loading indicator
+            },
+            error: function (xhr, status, error) {
+                console.log("Error: " + error);
+                $("#dloading").hide(); // Hide loading indicator in case of error
+            }
+        });
+    });
+
+
+
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker();
+    });
+
+
+    $("#reportType").change(function () {
+        var reportcode = $(this).val();
+
+        $("#search_period_flag").html(""); // Clear previous options
+        $("#employeeCodeSearch").html(""); // Clear previous options
+        $("#isSubmittedSearch").html(""); // Clear previous options
+        $.ajax({
+            url: "/Report/GetEmployeeNameByFormCode",
+            type: "POST",
+            data: { formcode: reportcode },
+            success: function (result) {
+                console.log(result);
+
+                if (result != null && result != undefined && result.length > 0) {
+                    // Add the 'Select' option with proper closing tag
+                    $("#employeeCodeSearch").append('<option value="">Select</option>');
+
+                    // Append new options
+                    for (var i = 0; i < result.length; i++) {
+                        var option = '<option value="' + result[i].employeecode + '">' + result[i].employeename + ',' + result[i].employeecode + '</option>';
+                        $("#employeeCodeSearch").append(option);
+                    }
+                    $('.selectpicker').selectpicker('refresh'); // Refresh the selectpicker
+                }
+                else {
+                    $("#employeeCodeSearch").append('<option value=""> Select </option>');
+                    $('.selectpicker').selectpicker('refresh'); // Refresh the selectpicker
+                }
+            },
+            error: function (err) {
+                console.error(err.message);
+            },
+        });
+
+        $.ajax({
+            url: "/Report/GetStatusByFormCode",
+            type: "POST",
+            data: { formcode: reportcode },
+            success: function (result) {
+                console.log(result);
+
+                if (result != null && result != undefined && result.length > 0) {
+                    // Add the 'Select' option with proper closing tag
+                    $("#isSubmittedSearch").append('<option value="0">All</option>');
+
+                    // Append new options
+                    for (var i = 0; i < result.length; i++) {
+                        var option = '<option value="' + result[i].id + '">' + result[i].status + '</option>';
+                        $("#isSubmittedSearch").append(option);
+                    }
+                    //$('.selectpicker').selectpicker('refresh'); // Refresh the selectpicker
+                }
+                //else {
+                //    //$("#employeeCodeSearch").append('<option value=""> Select </option>');
+                //    //$('.selectpicker').selectpicker('refresh'); // Refresh the selectpicker
+                //}
+            },
+            error: function (err) {
+                console.error(err.message);
+            },
+        });
+
+        if (reportcode != '#NDOA#') {
+            //$("#isSubmittedSearch").hide();
+            //$("#applicableSearch").show();
+            $("#searchPeriodFlagDiv").show();
+
+            $.ajax({
+                url: "/Report/GetElgPerionByFormCode",
+                type: "POST",
+                data: { formcode: reportcode },
+                success: function (result) {
+                    console.log(result);
+
+                    if (result != null && result != undefined && result.length > 0) {
+                        // Add the 'Select' option with proper closing tag
+                        $("#search_period_flag").append('<option value="">Select</option>');
+
+                        // Append new options
+                        for (var i = 0; i < result.length; i++) {
+                            var option = '<option value="' + result[i].elg_period + '">' + result[i].period_flag + '</option>';
+                            $("#search_period_flag").append(option);
+                        }
+                        $('.selectpicker').selectpicker('refresh'); // Refresh the selectpicker
+                    }
+                    //else {
+                    //    $("#search_period_flag").append('<option value=""> Select </option>');
+                    //    $('.selectpicker').selectpicker('refresh'); // Refresh the selectpicker
+                    //}
+                },
+                error: function (err) {
+                    console.error(err.message);
+                },
+            });
+        }
+        else {
+            //$("#applicableSearch").hide()
+            //$("#isSubmittedSearch").show()
+            $("#searchPeriodFlagDiv").hide()
+        }
+    });
+
+</script>

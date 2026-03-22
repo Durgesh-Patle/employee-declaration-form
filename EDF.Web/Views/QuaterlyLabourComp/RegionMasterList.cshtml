@@ -1,0 +1,203 @@
+﻿@model IEnumerable<EDF.Web.Models.QuaterlyLabourCompliance.RegionMasterModel>
+
+@{
+    ViewBag.Title = "RegionMasterList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int i = 1;
+}
+
+
+<style>
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 25px;
+    }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 25px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+    input:checked + .slider {
+        background-color: #28a745;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+    .inactive-row {
+        background-color: #E2E2E2 !important;
+    }
+
+    a.disabled {
+        pointer-events: none;
+        opacity: 0.6;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="card-title mb-0">Quaterly Labour Compliance Region List</h4>
+                    <a href="/QuaterlyLabourComp/RegionMaster" class="btn btn-secondary mt-4">+</a>
+                </div>
+
+                <div class="card-body">
+                    <div class="table-responsive w-100">
+                        <table id="regionMasterTable" class="table table-hover table-bordered w-100">
+                            <thead>
+                                <tr style="background-color:#193984;color:white">
+                                    <th>S. No.</th>
+                                    <th>Region Name</th>
+                                    <th>Zone Name</th>
+                                    <th>Is Active</th>
+                                    <th>Action</th>
+
+                                </tr>
+                            </thead>
+                            @if (Model != null)
+                            {
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        var rowClass = item.is_active ? "" : "inactive-row";
+                                        var disabled = item.is_active ? "" : "disabled";
+
+                                        <tr class="@rowClass">
+                                            <td>@(i++)</td>
+                                            <td>@item.Region_Name</td>
+                                            <td>@item.Zone_Code</td>
+                                            <td>
+                                                @*<label class="switch">
+                                                        <input type="checkbox"
+                                                               class="toggle-active"
+                                                               data-id="@item.Id"
+                                                               @(item.is_active ? "checked" : "") />
+                                                        <span class="slider round"></span>
+                                                    </label>*@
+
+                                                <label class="switch">
+                                                    <input type="checkbox"
+                                                           class="toggle-active"
+                                                           data-certid="@item.Id"
+                                                           @(item.is_active ? "checked" : "") />
+                                                    <span class="slider round"></span>
+                                                </label>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("EditRegionMaster","QuaterlyLabourComp",new { id = item.Id })"
+                                                   class="btn btn-sm btn-primary @disabled"
+                                                   @(item.is_active ? "" : "disabled")>
+                                                    Edit
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            }
+                            else
+                            {
+                                <p class="text-center">No Data Found !!</p>
+                            }
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        // Initialize DataTable
+        $("#regionMasterTable").DataTable({
+            searching: true,
+            scrollX: true,
+            scrollY: true,
+            info: true,
+            autoWidth: false,
+            responsive: true,
+            aLengthMenu: [
+                [5, 10, 50, 100, -1],
+                [5, 10, 50, 100, "All"]
+            ],
+            iDisplayLength: 10
+        });
+
+        // Toggle Active/Inactive
+        debugger
+    $(document).on("change", ".toggle-active", function () {
+    var checkbox = $(this);
+        var regionId = checkbox.data("certid");
+    var status = checkbox.is(":checked");
+    debugger
+    var message = status
+        ? "Are you sure you want to Activate this record?"
+        : "Are you sure you want to Deactivate this record?";
+        debugger
+    if (!confirm(message)) {
+        checkbox.prop("checked", !status);
+        return;
+    }
+    debugger
+    $.ajax({
+    url: '@Url.Action("ToggleRegionMaster", "QuaterlyLabourComp")',
+    type: "POST",
+    data: {
+        id: regionId,
+        IsActive: status
+    },
+    success: function (response) {
+        if (response.Status) {
+            location.reload();
+        } else {
+            checkbox.prop("checked", !status);
+            alert(response.Message || "Failed to update status.");
+        }
+    },
+    error: function () {
+        alert("Something went wrong!");
+        checkbox.prop("checked", !status);
+    }
+});
+
+    });
+});
+
+</script>
+
+
+

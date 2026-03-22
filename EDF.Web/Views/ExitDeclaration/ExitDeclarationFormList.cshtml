@@ -1,0 +1,186 @@
+﻿@model IEnumerable<EDF.Web.Models.ExitDeclaration.ExitDeclarationModel>
+
+@{
+    ViewBag.Title = "ExitDeclarationFormList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int i = 1;
+}
+
+<style>
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 25px;
+    }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 25px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+    input:checked + .slider {
+        background-color: #28a745;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+    .inactive-row {
+        background-color: #E2E2E2 !important;
+    }
+
+    a.disabled {
+        pointer-events: none;
+        opacity: 0.6;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="card-title">Exit Declaration Created Form List</h4>
+                    <a href="/ExitDeclaration/ExitDeclarationFormCreation" class="btn btn-secondary mt-4">+</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive w-100">
+                        <table id="exitDeclarationTable" class="table table-hover table-bordered w-100">
+                            <thead>
+                                <tr style="background-color:#193984;color:white">
+                                    <th>S. No.</th>
+                                    <th>Separation Name</th>
+                                    <th>Module Name</th>
+                                    <th>Is Active</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    var rowClass = item.IsActive ? "" : "inactive-row";
+                                    var disabled = item.IsActive ? "" : "disabled";
+
+                                    <tr class="@rowClass">
+                                        <td>@(i++)</td>
+                                        <td>@item.SeparationType</td>
+                                        <td>@item.ModuleName</td>
+                                        <td>
+                                            <label class="switch">
+                                                <input type="checkbox"
+                                                       class="toggle-active"
+                                                       data-separationid="@item.SeparationId"
+                                                       data-moduleid="@item.ModuleId"
+                                                       @(item.IsActive ? "checked" : "") />
+                                                <span class="slider round"></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action(
+                                                "UpdateExitDeclaration",
+                                                "ExitDeclaration",
+                                                new {
+                                                    separationId = item.SeparationId,
+                                                    moduleId = item.ModuleId
+                                                })"
+                                               class="btn btn-sm btn-primary @disabled"
+                                               @(item.IsActive ? "" : "disabled")>
+                                                Edit
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        // Initialize DataTable
+        $("#exitDeclarationTable").DataTable({
+            searching: true,
+            scrollX: true,
+            scrollY: true,
+            info: true,
+            autoWidth: false,
+            responsive: true,
+            aLengthMenu: [
+                [5, 10, 50, 100, -1],
+                [5, 10, 50, 100, "All"]
+            ],
+            iDisplayLength: 10
+        });
+        // Toggle Active/Inactive
+        $(document).on("change", ".toggle-active", function () {
+            var checkbox = $(this);
+            var separationId = checkbox.data("separationid"),
+                moduleId = checkbox.data("moduleid"),
+                status = checkbox.is(":checked");
+
+            var message = status
+                ? "Are you sure you want to Activate this record?"
+                : "Are you sure you want to Deactivate this record?";
+
+            if (!confirm(message)) {
+                checkbox.prop("checked", !status);
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("ToggleActive", "ExitDeclaration")',
+                type: "POST",
+                data: {
+                    separationId: separationId,
+                    moduleId: moduleId,
+                    IsActive: status
+                },
+                success: function (response) {
+                    if (response.response.Status === true) {
+                        location.reload();
+                    } else {
+                        checkbox.prop("checked", !status);
+                    }
+                },
+                error: function () {
+                    alert("Something went wrong!");
+                    checkbox.prop("checked", !status);
+                }
+            });
+        });
+    });
+</script>

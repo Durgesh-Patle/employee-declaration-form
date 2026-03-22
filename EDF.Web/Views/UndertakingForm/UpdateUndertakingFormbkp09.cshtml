@@ -1,0 +1,202 @@
+﻿@model dynamic
+@{
+    ViewBag.Title = "UpdateUndertakingForm";
+    var employee = Model.employee_details;
+    //var jsonModules = Model.modulewise_details;
+}
+
+<style>
+    .module-tabs .module-tab-btn {
+        /*        border: 1px solid #d0d7de;*/
+        background-color: #f8f9fa;
+        color: #495057;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+        .module-tabs .module-tab-btn:hover {
+            background-color: #e2e6ea;
+        }
+
+        .module-tabs .module-tab-btn.active {
+            background-color: #0d6efd;
+            color: #fff;
+            border-color: #0d6efd;
+        }
+
+    .module-form {
+        transition: all 0.3s;
+    }
+</style>
+
+<div class="container mt-3" style="border:1px solid #ccc; padding:15px;">
+    <div class="d-flex align-items-center mb-2">
+        <img src="~/Content/images/uti_logo.png" alt="UTI Logo" style="height:50px; margin-right:10px;" />
+        <h4 class="flex-grow-1 text-center">Undertaking Form</h4>
+    </div>
+
+    <hr style="border:2px solid black;" />
+
+    <!-- ================= EMPLOYEE DETAILS ================= -->
+    <div class="row mb-3">
+        <input type="hidden" value="@employee.id" name="Id" id="formId" />
+
+        <div class="col-md-6">
+            <label>Employee Code <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" value="@employee.employeecode" readonly />
+        </div>
+        <div class="col-md-6">
+            <label>Employee Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" value="@employee.employeename" readonly />
+        </div>
+        <div class="col-md-6">
+            <label>Designation <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" value="@employee.designation" readonly />
+        </div>
+        <div class="col-md-6">
+            <label>Department <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" value="@employee.department" readonly />
+        </div>
+        <div class="col-md-6">
+            <label>Last Place Of Posting <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" value="@employee.last_place_of_posting" readonly />
+        </div>
+        <div class="col-md-6">
+            <label>Date Of Appointment <span class="text-danger">*</span></label>
+            <input type="text" class="form-control"
+                   value="@employee.date_of_appointment.ToString("yyyy-MM-dd")"
+                   readonly />
+        </div>
+
+    </div>
+
+    <hr />
+
+    <h5 class="pt-3"><strong>FILLED BY EMPLOYEE </strong></h5><br>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label>Mobile Number</label>
+            <input type="text" class="form-control" value="@employee.contact_number" />
+        </div>
+        <div class="col-md-6">
+            <label>Alternative Contact Number</label>
+            <input type="text" class="form-control" value="@employee.alternate_contact_number" />
+        </div>
+        <div class="col-md-6">
+            <label>Personal Email Id</label>
+            <input type="text" class="form-control" value="@employee.personalemailaddress" />
+        </div>
+        <div class="col-md-6">
+            <label>Permanent Address</label>
+            <input type="text" class="form-control" value="@employee.permanent_address" />
+        </div>
+        <div class="col-md-6">
+            <label>Current Address</label>
+            <input type="text" class="form-control" value="@employee.current_address" />
+        </div>
+        @{
+            string relievingDateStr = "";
+            var dateStr = employee.date_of_relieving?.ToString(); // "{16-09-2025}"
+            if (!string.IsNullOrEmpty(dateStr))
+            {
+                // Remove braces
+                dateStr = dateStr.Trim('{', '}');
+
+                DateTime parsedDate;
+                if (DateTime.TryParseExact(dateStr, "dd-MM-yyyy", null, System.Globalization.DateTimeStyles.None, out parsedDate))
+                {
+                    relievingDateStr = parsedDate.ToString("yyyy-MM-dd"); // browser-friendly format
+                }
+            }
+        }
+        <div class="col-md-6">
+            <label>Date Of Relieving</label>
+            <input type="date" class="form-control" value="@relievingDateStr" />
+        </div>
+
+        <div class="col-md-6">
+            <label>Total Period Of Service</label>
+            <input type="text" class="form-control" value="@employee.total_period_of_service" readonly />
+        </div>
+
+        <div class="col-md-6">
+            <label>Separation Type</label>
+            @{
+                string separationName = "";
+                string separationId = "";
+                if (ViewBag.seprationType != null)
+                {
+                    foreach (var st in ViewBag.seprationType)
+                    {
+                        if (Convert.ToInt32(st.dropdown_key) == Convert.ToInt32(employee.sepration_type))
+                        {
+                            separationName = st.dropdown_name;
+                            separationId = st.dropdown_key.ToString();
+                            break;
+                        }
+                    }
+                }
+            }
+            <input type="hidden" id="separationType" value="@separationId" />
+            <input type="text" class="form-control" value="@separationName" readonly />
+        </div>
+
+    </div>
+
+    <div id="dynamicFormContainer">
+        <!-- Dynamic content (tabs + fields) will load here -->
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="mt-3">
+        <button type="button" class="btn btn-success action-btn" data-action="Update">Update</button>
+        <button type="button" class="btn btn-secondary action-btn" id="btnCancel" data-action="Cancel">Cancel</button>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+    function loadDynamicForm(sepId, formId) {
+        if (!sepId || !formId) {
+            console.warn("Separation ID or Form ID not found!", sepId, formId);
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("LoadUpdateDynamicUndertakingForm", "UndertakingForm")',
+            type: 'GET',
+            data: { separationId: sepId, formId: formId },
+            success: function (result) {
+                $("#dynamicFormContainer").html(result);
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX Error: ", status, error, xhr.responseText);
+                alert("Error in LoadDynamicForm: " + xhr.responseText);
+            }
+        });
+    }
+
+    var initialSepId = $("#separationType").val();
+    var formId = $("#formId").val();
+    console.log("Initial load -> SepId:", initialSepId, " FormId:", formId);
+
+    loadDynamicForm(initialSepId, formId);
+
+    $("#separationType").change(function () {
+        var sepId = $(this).val();
+        var formId = $("#formId").val();
+        console.log("Changed -> SepId:", sepId, " FormId:", formId);
+        loadDynamicForm(sepId, formId);
+    });
+
+    $("#btnCancel").on("click", function () {
+        if (confirm("Are you sure you want to cancel?")) {
+            window.location.href = '@Url.Action("UndertakingFormEmpList", "UndertakingForm")';
+        }
+    });
+});
+
+</script>

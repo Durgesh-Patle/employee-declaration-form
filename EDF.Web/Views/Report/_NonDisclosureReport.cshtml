@@ -1,0 +1,38 @@
+﻿@model IEnumerable<EDF.Web.Models.NonDisclosureFormModelRpt>
+
+
+<table class="table table-sm small" id="tblReport" cellspacing="0" width="100%">
+
+
+    <thead>
+        <tr>
+            <th scope="col">ECode</th>
+            <th scope="col">Employee Name</th>
+            <th scope="col">Designation</th>
+            <th scope="col">Department</th>
+            <th scope="col">Submitted Date&Time</th>
+
+            @*<th scope="col">As On Date</th>*@
+            <th scope="col">Is Submitted</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+
+            <tr>
+                <td>@item.employee_code</td>
+                <td>@item.employee_name</td>
+                <td>@item.designation</td>
+                <td>@item.department</td>
+
+                <td>@item.created_date1</td>
+                @*<td>@item.asondate</td>*@
+                <td>@item.is_submitted</td>
+            </tr>
+        }
+
+    </tbody>
+
+</table>
